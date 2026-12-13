@@ -1,5 +1,5 @@
 import "./App.css";
-import { useEffect, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { BranchDialogs } from "./components/BranchDialogs";
 import { BranchesPane } from "./components/BranchesPane";
 import { BranchSwitch } from "./components/BranchSwitch";
@@ -32,11 +32,17 @@ const SIDEBAR_MAX = 560;
 /** dragging the edge this far below the minimum hides the sidebar */
 const SIDEBAR_HIDE_AT = SIDEBAR_MIN - 80;
 
+/** the sidebar's edge is being dragged: it hides and shows at once, without the slide */
+let dragging = false;
+
 /** Drag the sidebar's edge: resize between the limits, hide past the minimum, back when dragged out again. ypacapy's. */
 function startSideResize(e: ReactMouseEvent) {
   e.preventDefault();
   const x0 = e.clientX;
   const w0 = useSidebar.getState().width;
+  const panel = e.currentTarget.parentElement;
+  dragging = true;
+  panel?.setAttribute("data-drag", "");
   document.body.classList.add("col-resizing");
   const move = (ev: MouseEvent) => {
     const w = w0 + ev.clientX - x0;
@@ -46,6 +52,8 @@ function startSideResize(e: ReactMouseEvent) {
     window.removeEventListener("mousemove", move);
     window.removeEventListener("mouseup", up);
     document.body.classList.remove("col-resizing");
+    panel?.removeAttribute("data-drag");
+    dragging = false;
   };
   window.addEventListener("mousemove", move);
   window.addEventListener("mouseup", up);
@@ -116,6 +124,18 @@ export default function App() {
   const fetchMinutes = useStore((s) => s.settings.sync.fetchMinutes);
   const sideHidden = useSidebar((s) => s.hidden);
   const sideWidth = useSidebar((s) => s.width);
+  // Hiding or showing the sidebar slides its column (App.css); the sidebar clips its content only while it moves or
+  // is hidden, so its resize grip can still reach past the edge. A drag hides it at once (no slide while dragging).
+  const [sideMoving, setSideMoving] = useState(false);
+  const sideWas = useRef(sideHidden);
+  useLayoutEffect(() => {
+    if (sideWas.current === sideHidden) return;
+    sideWas.current = sideHidden;
+    if (dragging || matchMedia("(prefers-reduced-motion: reduce)").matches) return setSideMoving(false);
+    setSideMoving(true);
+    const t = setTimeout(() => setSideMoving(false), 260);
+    return () => clearTimeout(t);
+  }, [sideHidden]);
   const [osDark, setOsDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   useEffect(() => {
@@ -188,7 +208,7 @@ export default function App() {
       {repo ? (
         <>
           <Rail root={repo.root} />
-          <div className={sideHidden ? "panel no-side" : "panel"}>
+          <div className={sideHidden ? "panel no-side" : "panel"} data-moving={sideMoving ? "" : undefined}>
             <Pane repo={repo} />
             {!sideHidden && <div className="side-resize" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" onMouseDown={startSideResize} />}
             <LogBar />

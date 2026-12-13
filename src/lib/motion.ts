@@ -1,5 +1,5 @@
-// The moves that are not plain CSS transitions: the sidebar sliding out and back (⌘\, the rail's toggle) and the
-// tree rows gliding when a folder opens or closes. Ported from the preview's page.js (setSide, glide). Only
+// The moves that are not plain CSS transitions: the tree rows gliding when a folder opens or closes. Ported from the
+// preview's page.js (glide). The sidebar's slide is a CSS transition on the panel's columns (App.css). Only
 // transforms and opacity move. Nothing here touches the DOM until it is called.
 
 import { flushSync } from "react-dom";
@@ -8,69 +8,6 @@ const still = () => typeof matchMedia === "function" && matchMedia("(prefers-red
 const tok = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const ms = (n: string) => parseFloat(tok(n)) || 0;
 const timing = (dur: string): KeyframeAnimationOptions => ({ duration: ms(dur), easing: tok("--ease-out") || "ease-out" });
-
-let sliding = false;
-
-/** the sidebar's column when shown: --side-w on .app, capped at 260px under 1200px wide, as App.css lays it out */
-function shownWidth(): number {
-  const app = document.querySelector<HTMLElement>(".app");
-  const w = parseFloat(app ? getComputedStyle(app).getPropertyValue("--side-w") : "") || 296;
-  return matchMedia("(max-width: 1200px)").matches ? Math.min(w, 260) : w;
-}
-
-/**
- * Slide the sidebar out to the left, the work area following it, or play the same move back. While it slides the
- * sidebar lies over the panel's left edge (.side-sliding), so the work area changes width once, when the sidebar is
- * out of the way: hiding, at the start, under the sidebar; showing, at the end. `apply(hidden)` puts the new state
- * in the store; the caller wraps it in flushSync so the panel's columns change before the next frame.
- */
-export function slideSide(show: boolean, apply: (hidden: boolean) => void): void {
-  if (sliding) return;
-  const side = document.querySelector<HTMLElement>(".app > .panel > .sidebar");
-  const work = document.querySelector<HTMLElement>(".app > .panel > .work");
-  if (still() || !side || !work || typeof side.animate !== "function") {
-    apply(!show);
-    return;
-  }
-  const done = () => {
-    side.classList.remove("side-sliding");
-    side.style.width = "";
-    sliding = false;
-  };
-  // a hidden sidebar is display: none, so its width comes from the column it will get back (App.css: --side-w, at
-  // most 260px in a narrower window)
-  const w = show ? shownWidth() : side.offsetWidth;
-  side.style.width = `${w}px`;
-  side.classList.add("side-sliding");
-  if (!w || !side.offsetWidth) {
-    // nothing to see move (a window too narrow for the sidebar)
-    done();
-    apply(!show);
-    return;
-  }
-  const opt = timing("--dur-long");
-  sliding = true;
-  if (show) {
-    const a = side.animate([{ transform: `translateX(${-w}px)` }, { transform: "none" }], opt);
-    const b = work.animate([{ transform: "none" }, { transform: `translateX(${w}px)` }], opt);
-    a.onfinish = () => {
-      apply(false);
-      b.cancel();
-      done();
-    };
-    a.oncancel = () => {
-      apply(false);
-      b.cancel();
-      done();
-    };
-  } else {
-    apply(true);
-    work.animate([{ transform: `translateX(${w}px)` }, { transform: "none" }], opt);
-    const a = side.animate([{ transform: "none" }, { transform: `translateX(${-w}px)` }], opt);
-    a.onfinish = done;
-    a.oncancel = done;
-  }
-}
 
 /**
  * Where tree rows go between two layouts, by key (data-glide): `moved` holds the rows in both whose top changed, with

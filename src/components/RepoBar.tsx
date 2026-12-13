@@ -1,7 +1,5 @@
 import "./RepoBar.css";
-import { flushSync } from "react-dom";
 import { create } from "zustand";
-import { slideSide } from "../lib/motion";
 import { keyLabel } from "../lib/platform";
 import { useStore } from "../store";
 import type { MenuItem } from "../store/types";
@@ -10,11 +8,11 @@ import { SplitButton } from "./SplitButton";
 
 export const SIDEBAR_DEFAULT = 296;
 /** The sidebar shown or hidden (⌘\, the rail's toggle, dragging its edge past the minimum) and its width; the
- *  window's own state, not a setting. The toggle slides it (lib/motion.ts); dragging sets it at once. */
+ *  window's own state, not a setting. Its column slides (App.css); dragging sets it at once. */
 export const useSidebar = create<{ hidden: boolean; width: number; toggle: () => void; set: (p: { hidden?: boolean; width?: number }) => void }>()((set, get) => ({
   hidden: false,
   width: SIDEBAR_DEFAULT,
-  toggle: () => slideSide(get().hidden, (h) => flushSync(() => set({ hidden: h }))),
+  toggle: () => set({ hidden: !get().hidden }),
   set: (p) => set(p),
 }));
 

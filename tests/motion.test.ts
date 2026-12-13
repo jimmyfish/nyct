@@ -1,18 +1,17 @@
 // Row glide plan (src/lib/motion.ts): given each row's top before and after a re-render, which rows slide and by how
-// much, which rows appear and which go away. Only the pure planner is tested; glideRows and slideSide need a DOM.
+// much, which rows appear and which go away. Only the pure planner is tested; glideRows needs a DOM.
 // Outside src/ on purpose so tsc (include: ["src"]) doesn't see bun:test. Run: bun test tests/
 
 import { describe, expect, test } from "bun:test";
-import { glidePlan, glideRows, slideSide } from "../src/lib/motion";
+import { glidePlan, glideRows } from "../src/lib/motion";
 
 /** a Map from [key, top] pairs, in the order given */
 const tops = (...pairs: Array<[string, number]>) => new Map<string, number>(pairs);
 
 describe("module", () => {
-  test("imports without a DOM and exports the DOM helpers as functions", () => {
+  test("imports without a DOM and exports the DOM helper as a function", () => {
     expect(typeof glidePlan).toBe("function");
     expect(typeof glideRows).toBe("function");
-    expect(typeof slideSide).toBe("function");
   });
 });
 

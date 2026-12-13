@@ -4,27 +4,34 @@
 .boot { height: 100%; background: var(--color-canvas); }
 body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-select: none; -webkit-user-select: none; }
 /* the panel: the pane's sidebar and work area, then the log bar under the work area only. The sidebar is as wide as
- * its edge was dragged (--side-w, set on .app) */
-.app > .panel { position: relative; grid-template-columns: var(--side-w, 296px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+ * its edge was dragged (--side-w, set on .app; --side-col is that, capped in a narrower window) */
+.app { --side-col: var(--side-w, 296px); }
+.app > .panel { position: relative; grid-template-columns: var(--side-col) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .app > .panel > .sidebar { grid-row: 1 / -1; }
 .app > .panel > .work { grid-row: 1; }
 /* the drag grip on the sidebar's edge (the kit's .side-resize, placed on the panel since the panes draw the sidebar) */
-.app > .panel > .side-resize { right: auto; left: calc(var(--side-w, 296px) - 4px); }
-/* the sidebar hidden (the rail's toggle, ⌘\): its column goes and the work area takes the width. While it slides
- * (lib/motion.ts) it is laid over the panel's left edge, so the work area under it never changes size mid-move */
-.app > .panel.no-side { grid-template-columns: minmax(0, 1fr); }
-.app > .panel.no-side > .sidebar:not(.side-sliding) { display: none; }
-.app > .panel > .sidebar.side-sliding { position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; background: var(--color-paper); }
+.app > .panel > .side-resize { right: auto; left: calc(var(--side-col) - 4px); }
+/* Hiding the sidebar slides (ypacapy's): its column goes to 0px over --dur-short and the work area follows. The
+ * sidebar stays laid out and painted, its content keeping the column's width, so the edge uncovers rows already
+ * drawn instead of a blank box filling in. It clips only while it moves or is hidden; dragging moves it at once. */
+.app > .panel { transition: grid-template-columns var(--dur-short) var(--ease-out); }
+.app > .panel > .sidebar { transition: visibility 0s; }
+.app > .panel > .sidebar > * { min-width: var(--side-col); }
+.app > .panel.no-side { grid-template-columns: 0px minmax(0, 1fr); }
+.app > .panel.no-side > .sidebar, .app > .panel[data-moving] > .sidebar { overflow: clip; }
+.app > .panel.no-side > .sidebar { visibility: hidden; transition: visibility 0s linear var(--dur-short); }
+.app > .panel[data-moving] > .side-resize { display: none; }
+.app > .panel[data-drag], .app > .panel[data-drag] > .sidebar { transition: none; }
+@media (prefers-reduced-motion: reduce) { .app > .panel, .app > .panel > .sidebar { transition: none; } }
 .app > .panel > .work { background: var(--color-paper); color: var(--color-ink); }
 /* a repository not read yet, or one that can't be read */
 .app-state { grid-column: 1 / -1; display: grid; }
 .app-state .error-box > .ico { width: 28px; height: 28px; color: var(--color-error); }
 .app-state .actions { margin-top: var(--space-sm); }
 @media (max-width: 1200px) {
-  .app > .panel { grid-template-columns: min(var(--side-w, 296px), 260px) minmax(0, 1fr); }
-  .app > .panel > .side-resize { left: calc(min(var(--side-w, 296px), 260px) - 4px); }
+  .app { --side-col: min(var(--side-w, 296px), 260px); }
 }
 @media (max-width: 60rem) {
-  .app > .panel { grid-template-columns: minmax(0, 1fr); }
+  .app > .panel, .app > .panel.no-side { grid-template-columns: minmax(0, 1fr); }
   .app > .panel > .sidebar, .app > .panel > .side-resize { display: none; }
 }
