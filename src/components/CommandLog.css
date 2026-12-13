@@ -53,7 +53,7 @@ body.row-resizing, body.row-resizing * { cursor: row-resize !important; user-sel
 .log-head h2 { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-md); font-weight: 600; max-width: none; }
 .log-head .muted { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .log-reads { display: flex; align-items: center; gap: var(--space-2xs); color: var(--color-ink-2); white-space: nowrap; cursor: pointer; }
-.log-reads input { accent-color: var(--color-accent); margin: 0; }
+.log-reads input { margin: 0; }
 .log-reads input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .log-scroll { flex: 1; min-height: 0; overflow: auto; }
 .log-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }

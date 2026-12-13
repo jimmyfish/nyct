@@ -4,7 +4,7 @@
 
 /* file rows: the include checkbox, the status letter and the name; the tree's folder rows say where it is */
 .row-check { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; margin-left: var(--space-3xs); cursor: pointer; }
-.row-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
+.row-check input { margin: 0; cursor: pointer; }
 .row-check input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .row.file .row-main { padding-left: var(--space-3xs); }
 /* a file tree with checkboxes (Changes, a submodule's Changes): each row moves in 24px a level, its checkbox with it,
