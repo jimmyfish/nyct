@@ -1,0 +1,3 @@
+/* StashPane: the sidebar's foot (what is in Changes now) and Apply. Its rows are History's two-line rows
+ * (HistoryPane.css), its field and file head CommitInfo's. Rules from .hallmark/build/nyct.css; .side-foot is also
+ * Changes' (the merge foot) and a submodule repository's: a candidate for styles.css. */

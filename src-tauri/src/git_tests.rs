@@ -1,0 +1,614 @@
+//! Tests for the git functions added with the React frontend: stashes, discard, reword, remotes, identity,
+//! .gitignore, conflicts and submodules. Each test builds its own throwaway repositories in the system temp folder.
+//! The helpers are a copy of tests.rs's, kept here so this file stands on its own.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Once;
+
+use crate::git;
+
+static SETUP: Once = Once::new();
+static COUNTER: AtomicUsize = AtomicUsize::new(0);
+
+/// Keeps the user's global and system git config out of the tests, and lets local submodules clone.
+/// GIT_CONFIG_GLOBAL is /dev/null, as tests.rs sets it: both modules share one process, so they must agree.
+/// git refuses file:// (and plain path) submodule clones unless protocol.file.allow is "always". nyct's own git calls
+/// take no extra -c flags from the tests, so the setting goes in GIT_CONFIG_COUNT/KEY/VALUE, which every git process
+/// started from here (and the clones `git submodule` starts in turn) reads.
+fn setup() {
+    SETUP.call_once(|| {
+        std::env::set_var("GIT_CONFIG_GLOBAL", "/dev/null");
+        std::env::set_var("GIT_CONFIG_NOSYSTEM", "1");
+        std::env::set_var("GIT_CONFIG_COUNT", "1");
+        std::env::set_var("GIT_CONFIG_KEY_0", "protocol.file.allow");
+        std::env::set_var("GIT_CONFIG_VALUE_0", "always");
+    });
+}
+
+/// A temp folder that is deleted when the test ends, pass or fail.
+struct Tmp(PathBuf);
+
+impl Tmp {
+    fn new(tag: &str) -> Tmp {
+        setup();
+        let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+        // a prefix of its own: tests.rs counts from 0 too, in the same process
+        let dir = std::env::temp_dir().join(format!("nyct-gitt-{tag}-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Tmp(dir)
+    }
+    fn path(&self, sub: &str) -> PathBuf {
+        self.0.join(sub)
+    }
+}
+
+impl Drop for Tmp {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// Plain git for test setup, outside nyct's command log.
+fn sh(dir: &Path, args: &[&str]) -> String {
+    let out = Command::new("git").arg("-C").arg(dir).args(args).env("LC_ALL", "C").output().unwrap();
+    assert!(out.status.success(), "git {args:?} failed: {}", String::from_utf8_lossy(&out.stderr));
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
+/// Whether git succeeds, for checks that expect a failure (a ref that should be gone).
+fn sh_ok(dir: &Path, args: &[&str]) -> bool {
+    Command::new("git").arg("-C").arg(dir).args(args).env("LC_ALL", "C").output().unwrap().status.success()
+}
+
+fn s(p: &Path) -> &str {
+    p.to_str().unwrap()
+}
+
+fn init(dir: &Path) {
+    std::fs::create_dir_all(dir).unwrap();
+    sh(dir, &["init", "-q", "-b", "main"]);
+    configure(dir);
+}
+
+fn configure(dir: &Path) {
+    sh(dir, &["config", "user.name", "nyct test"]);
+    sh(dir, &["config", "user.email", "test@nyct.invalid"]);
+    sh(dir, &["config", "commit.gpgsign", "false"]);
+    sh(dir, &["config", "tag.gpgsign", "false"]);
+}
+
+fn write(dir: &Path, file: &str, text: &str) {
+    std::fs::write(dir.join(file), text).unwrap();
+}
+
+fn read(dir: &Path, file: &str) -> String {
+    std::fs::read_to_string(dir.join(file)).unwrap()
+}
+
+fn commit_file(dir: &Path, file: &str, text: &str, message: &str) -> String {
+    write(dir, file, text);
+    sh(dir, &["add", "--", file]);
+    sh(dir, &["commit", "-q", "-m", message]);
+    sh(dir, &["rev-parse", "HEAD"])
+}
+
+/// A repo on main with one commit, pushed to a bare `origin` with upstream set.
+fn with_origin(t: &Tmp) -> (PathBuf, PathBuf) {
+    let origin = t.path("origin.git");
+    let repo = t.path("repo");
+    sh(&t.0, &["init", "-q", "--bare", "-b", "main", s(&origin)]);
+    init(&repo);
+    commit_file(&repo, "a.txt", "one\n", "first");
+    sh(&repo, &["remote", "add", "origin", s(&origin)]);
+    sh(&repo, &["push", "-q", "-u", "origin", "main"]);
+    (repo, origin)
+}
+
+fn clean(dir: &Path) -> bool {
+    sh(dir, &["status", "--porcelain", "--untracked-files=all"]).is_empty()
+}
+
+fn stash_hashes(dir: &Path) -> Vec<String> {
+    sh(dir, &["stash", "list", "--format=%H"]).lines().map(str::to_string).collect()
+}
+
+fn paths(p: &[&str]) -> Vec<String> {
+    p.iter().map(|x| x.to_string()).collect()
+}
+
+fn opts(prune: bool, tags: bool) -> git::RemoteOpts {
+    git::RemoteOpts { rebase: false, prune, tags, force: false }
+}
+
+// ---------- stashes ----------
+
+#[test]
+fn stash_push_with_paths_takes_only_those_files() {
+    let t = Tmp::new("stash-paths");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    commit_file(&r, "b.txt", "two\n", "second");
+    write(&r, "a.txt", "a changed\n");
+    write(&r, "b.txt", "b changed\n");
+
+    let hash = git::stash_push(s(&r), "only a", &paths(&["a.txt"]), false).unwrap();
+    assert_eq!(stash_hashes(&r), vec![hash.clone()]);
+    assert!(sh(&r, &["stash", "list", "--format=%s"]).contains("only a"));
+    assert_eq!(read(&r, "a.txt"), "one\n");
+    assert_eq!(read(&r, "b.txt"), "b changed\n", "a file not named stays as it was");
+}
+
+#[test]
+fn stash_push_untracked_flag_decides_whether_new_files_go_too() {
+    let t = Tmp::new("stash-untracked");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+
+    write(&r, "a.txt", "changed\n");
+    write(&r, "new.txt", "brand new\n");
+    let with = git::stash_push(s(&r), "with new", &[], true).unwrap();
+    assert!(clean(&r), "untracked true takes the new file as well");
+    assert!(!r.join("new.txt").exists());
+
+    write(&r, "a.txt", "changed again\n");
+    write(&r, "new2.txt", "left behind\n");
+    let without = git::stash_push(s(&r), "without new", &[], false).unwrap();
+    assert_eq!(read(&r, "a.txt"), "one\n");
+    assert_eq!(read(&r, "new2.txt"), "left behind\n", "untracked false leaves new files alone");
+
+    let list = stash_hashes(&r);
+    assert_eq!(list.len(), 2);
+    assert!(list.contains(&with) && list.contains(&without));
+    assert_ne!(with, without);
+}
+
+#[test]
+fn stash_files_and_diff_cover_tracked_and_untracked_parts() {
+    let t = Tmp::new("stash-files");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    write(&r, "a.txt", "changed\n");
+    write(&r, "new.txt", "brand new\n");
+    let hash = git::stash_push(s(&r), "both kinds", &[], true).unwrap();
+
+    let files = git::stash_files(s(&r), &hash).unwrap();
+    let a = files.iter().find(|f| f.path == "a.txt").expect("the tracked file is listed");
+    assert_eq!((a.add, a.del), (Some(1), Some(1)));
+    let n = files.iter().find(|f| f.path == "new.txt").expect("the untracked file is listed");
+    assert_eq!(n.add, Some(1));
+    assert_eq!(files.len(), 2, "{:?}", files.iter().map(|f| &f.path).collect::<Vec<_>>());
+
+    let d = git::stash_diff(s(&r), &hash, "a.txt").unwrap();
+    assert!(d.contains("\n-one") && d.contains("\n+changed"), "{d}");
+    let d = git::stash_diff(s(&r), &hash, "new.txt").unwrap();
+    assert!(d.contains("\n+brand new"), "{d}");
+}
+
+#[test]
+fn stash_branch_checks_out_a_new_branch_with_the_changes_and_drops_the_stash() {
+    let t = Tmp::new("stash-branch");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    write(&r, "a.txt", "changed\n");
+    let hash = git::stash_push(s(&r), "for a branch", &[], false).unwrap();
+    // main moves on, so the branch must start from the stash's own base
+    commit_file(&r, "b.txt", "two\n", "second");
+
+    git::stash_branch(s(&r), &hash, "from-stash").unwrap();
+    assert_eq!(sh(&r, &["rev-parse", "--abbrev-ref", "HEAD"]), "from-stash");
+    assert_eq!(read(&r, "a.txt"), "changed\n");
+    assert!(!r.join("b.txt").exists(), "the branch starts where the stash was made");
+    assert!(stash_hashes(&r).is_empty());
+}
+
+// ---------- discard ----------
+
+#[test]
+fn discard_with_stash_first_keeps_everything_in_a_stash() {
+    let t = Tmp::new("discard-stash");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    write(&r, "a.txt", "changed\n");
+    write(&r, "new.txt", "brand new\n");
+
+    let hash = git::discard(s(&r), &paths(&["a.txt", "new.txt"]), true).unwrap().expect("stash_first returns the stash");
+    assert!(clean(&r));
+    assert_eq!(stash_hashes(&r), vec![hash.clone()]);
+
+    // nothing lost: the stash brings both back
+    git::stash_apply(s(&r), &hash).unwrap();
+    assert_eq!(read(&r, "a.txt"), "changed\n");
+    assert_eq!(read(&r, "new.txt"), "brand new\n");
+}
+
+#[test]
+fn discard_without_stash_returns_none_and_leaves_stashes_alone() {
+    let t = Tmp::new("discard-plain");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    commit_file(&r, "b.txt", "two\n", "second");
+    write(&r, "b.txt", "keep me\n");
+    let kept = git::stash_push(s(&r), "older stash", &[], false).unwrap();
+
+    write(&r, "a.txt", "changed\n");
+    write(&r, "b.txt", "not discarded\n");
+    write(&r, "new.txt", "brand new\n");
+    assert_eq!(git::discard(s(&r), &paths(&["a.txt", "new.txt"]), false).unwrap(), None);
+    assert_eq!(read(&r, "a.txt"), "one\n");
+    assert!(!r.join("new.txt").exists(), "a new file is discarded by deleting it");
+    assert_eq!(read(&r, "b.txt"), "not discarded\n", "only the named files are touched");
+    assert_eq!(stash_hashes(&r), vec![kept]);
+}
+
+// ---------- reword ----------
+
+#[test]
+fn reword_head_changes_the_message_only() {
+    let t = Tmp::new("reword-head");
+    let r = t.path("repo");
+    init(&r);
+    let first = commit_file(&r, "a.txt", "one\n", "first");
+    let old = commit_file(&r, "b.txt", "two\n", "second");
+    let tree = sh(&r, &["rev-parse", "HEAD^{tree}"]);
+
+    let new = git::reword(s(&r), &old, "second, reworded\n\nwith a body").unwrap();
+    assert_ne!(new, old);
+    assert_eq!(sh(&r, &["rev-parse", "HEAD"]), new);
+    assert_eq!(sh(&r, &["log", "-1", "--format=%B"]), "second, reworded\n\nwith a body");
+    assert_eq!(sh(&r, &["rev-parse", "HEAD^{tree}"]), tree);
+    assert_eq!(sh(&r, &["rev-parse", "HEAD~1"]), first);
+    assert_eq!(sh(&r, &["rev-parse", "--abbrev-ref", "HEAD"]), "main", "still on the branch, not detached");
+}
+
+#[test]
+fn reword_an_older_unpushed_commit_keeps_later_commits() {
+    let t = Tmp::new("reword-older");
+    let (r, _) = with_origin(&t);
+    let pushed = sh(&r, &["rev-parse", "HEAD"]);
+    let second = commit_file(&r, "b.txt", "two\n", "second");
+    commit_file(&r, "c.txt", "three\n", "third");
+    let tree = sh(&r, &["rev-parse", "HEAD^{tree}"]);
+    let second_tree = sh(&r, &["rev-parse", "HEAD~1^{tree}"]);
+
+    let head = git::reword(s(&r), &second, "second, reworded").unwrap();
+    assert_eq!(sh(&r, &["rev-parse", "HEAD"]), head);
+    assert_eq!(sh(&r, &["rev-list", "--count", "HEAD"]), "3");
+    assert_eq!(sh(&r, &["log", "-1", "--format=%s", "HEAD"]), "third");
+    assert_eq!(sh(&r, &["log", "-1", "--format=%s", "HEAD~1"]), "second, reworded");
+    assert_ne!(sh(&r, &["rev-parse", "HEAD~1"]), second);
+    assert_eq!(sh(&r, &["rev-parse", "HEAD~2"]), pushed, "the pushed commit is untouched");
+    assert_eq!(sh(&r, &["rev-parse", "HEAD^{tree}"]), tree);
+    assert_eq!(sh(&r, &["rev-parse", "HEAD~1^{tree}"]), second_tree);
+    assert_eq!(sh(&r, &["rev-parse", "--abbrev-ref", "HEAD"]), "main");
+    assert!(clean(&r));
+}
+
+#[test]
+fn reword_refuses_a_pushed_commit() {
+    let t = Tmp::new("reword-pushed");
+    let (r, _) = with_origin(&t);
+    let pushed = sh(&r, &["rev-parse", "HEAD"]);
+    assert!(git::reword(s(&r), &pushed, "rewritten").is_err(), "HEAD is on origin/main");
+
+    commit_file(&r, "b.txt", "two\n", "second");
+    let head = sh(&r, &["rev-parse", "HEAD"]);
+    assert!(git::reword(s(&r), &pushed, "rewritten").is_err(), "an older pushed commit");
+    assert_eq!(sh(&r, &["rev-parse", "HEAD"]), head);
+    assert_eq!(sh(&r, &["log", "-1", "--format=%s", "HEAD~1"]), "first");
+}
+
+// ---------- remotes ----------
+
+#[test]
+fn fetch_with_prune_drops_a_branch_deleted_on_the_remote() {
+    let t = Tmp::new("prune");
+    let (r, origin) = with_origin(&t);
+    let other = t.path("other");
+    sh(&t.0, &["clone", "-q", s(&origin), s(&other)]);
+    configure(&other);
+    sh(&other, &["switch", "-q", "-c", "gone"]);
+    commit_file(&other, "g.txt", "g\n", "doomed");
+    sh(&other, &["push", "-q", "-u", "origin", "gone"]);
+    sh(&r, &["fetch", "-q"]);
+    assert!(sh_ok(&r, &["rev-parse", "--verify", "-q", "refs/remotes/origin/gone"]));
+    sh(&other, &["push", "-q", "origin", "--delete", "gone"]);
+
+    git::remote_op(s(&r), "fetch", &opts(true, false)).unwrap();
+    assert!(!sh_ok(&r, &["rev-parse", "--verify", "-q", "refs/remotes/origin/gone"]));
+    assert!(sh_ok(&r, &["rev-parse", "--verify", "-q", "refs/remotes/origin/main"]));
+}
+
+#[test]
+fn push_with_tags_sends_an_annotated_tag() {
+    let t = Tmp::new("push-tags");
+    let (r, origin) = with_origin(&t);
+    let head = commit_file(&r, "b.txt", "two\n", "second");
+    sh(&r, &["tag", "-a", "v1", "-m", "release one"]);
+
+    git::remote_op(s(&r), "push", &opts(false, true)).unwrap();
+    assert_eq!(sh(&origin, &["rev-parse", "main"]), head);
+    assert_eq!(sh(&origin, &["cat-file", "-t", "v1"]), "tag");
+    assert_eq!(sh(&origin, &["rev-parse", "v1^{commit}"]), head);
+}
+
+#[test]
+fn remotes_add_set_url_and_remove() {
+    let t = Tmp::new("remotes");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    // local bare repos as URLs: nothing here may reach the network
+    let (one, two, three) = (t.path("one.git"), t.path("two.git"), t.path("three.git"));
+    for p in [&one, &two, &three] {
+        sh(&t.0, &["init", "-q", "--bare", s(p)]);
+    }
+    assert!(git::remotes_list(s(&r)).unwrap().is_empty());
+
+    git::remote_add(s(&r), "origin", s(&one)).unwrap();
+    let list = git::remotes_list(s(&r)).unwrap();
+    assert_eq!(list.len(), 1);
+    assert_eq!((list[0].name.as_str(), list[0].fetch_url.as_str(), list[0].push_url.as_str()), ("origin", s(&one), s(&one)));
+
+    git::remote_set_url(s(&r), "origin", s(&two)).unwrap();
+    git::remote_add(s(&r), "upstream", s(&three)).unwrap();
+    let list = git::remotes_list(s(&r)).unwrap();
+    assert_eq!(list.len(), 2);
+    let origin = list.iter().find(|x| x.name == "origin").unwrap();
+    assert_eq!(origin.fetch_url, s(&two));
+    assert_eq!(origin.push_url, s(&two));
+    assert_eq!(list.iter().find(|x| x.name == "upstream").unwrap().fetch_url, s(&three));
+
+    git::remote_remove(s(&r), "origin").unwrap();
+    let list = git::remotes_list(s(&r)).unwrap();
+    assert_eq!(list.iter().map(|x| x.name.as_str()).collect::<Vec<_>>(), vec!["upstream"]);
+    assert!(git::remote_remove(s(&r), "origin").is_err());
+}
+
+// ---------- identity ----------
+
+#[test]
+fn identity_set_get_and_unset_in_the_repository() {
+    let t = Tmp::new("identity");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+
+    git::identity_set(Some(s(&r)), "Ada Lovelace", "ada@example.invalid", true).unwrap();
+    let id = git::identity_get(Some(s(&r))).unwrap();
+    assert_eq!(id.name.as_deref(), Some("Ada Lovelace"));
+    assert_eq!(id.email.as_deref(), Some("ada@example.invalid"));
+    assert!(id.sign);
+    assert_eq!(sh(&r, &["config", "--local", "user.name"]), "Ada Lovelace", "written to the repository's own config");
+
+    git::identity_set(Some(s(&r)), "Ada Lovelace", "ada@example.invalid", false).unwrap();
+    assert!(!git::identity_get(Some(s(&r))).unwrap().sign);
+
+    // the global config is /dev/null here (setup), so once the repo's own values go nothing is left
+    let global = git::identity_get(None).unwrap();
+    assert_eq!((global.name, global.email), (None, None));
+    assert_ne!(id.scope, global.scope, "a repository identity says it came from the repository");
+
+    git::identity_unset_repo(s(&r)).unwrap();
+    assert!(!sh_ok(&r, &["config", "--local", "user.name"]));
+    assert!(!sh_ok(&r, &["config", "--local", "user.email"]));
+    let id = git::identity_get(Some(s(&r))).unwrap();
+    assert_eq!((id.name, id.email), (None, None));
+}
+
+// identity_set(None, ..) writes the global config. It is not tested: GIT_CONFIG_GLOBAL is one process-wide value
+// shared with tests.rs (and /dev/null cannot be written), and pointing it at a temp file for one test would race the
+// tests running beside it. The user's own ~/.gitconfig must never be touched.
+
+// ---------- .gitignore ----------
+
+#[test]
+fn ignore_read_write_and_add() {
+    let t = Tmp::new("ignore");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    assert_eq!(git::ignore_read(s(&r)).unwrap(), "", "no .gitignore reads as empty");
+
+    git::ignore_write(s(&r), "target/").unwrap();
+    assert_eq!(read(&r, ".gitignore").trim_end(), "target/");
+    assert_eq!(git::ignore_read(s(&r)).unwrap().trim_end(), "target/");
+
+    // the file had no final newline: the pattern still lands on a line of its own
+    git::ignore_add(s(&r), "*.log").unwrap();
+    assert_eq!(read(&r, ".gitignore").lines().collect::<Vec<_>>(), vec!["target/", "*.log"]);
+    assert_eq!(git::ignore_read(s(&r)).unwrap().lines().collect::<Vec<_>>(), vec!["target/", "*.log"]);
+    write(&r, "debug.log", "x\n");
+    assert!(sh_ok(&r, &["check-ignore", "-q", "debug.log"]));
+}
+
+// ---------- conflicts ----------
+
+#[test]
+fn conflict_sides_then_resolve_with_clears_the_conflict() {
+    let t = Tmp::new("sides");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "f.txt", "base\n", "base");
+    sh(&r, &["switch", "-q", "-c", "feat"]);
+    commit_file(&r, "f.txt", "feat\n", "feat change");
+    commit_file(&r, "n.txt", "theirs only\n", "feat adds n");
+    sh(&r, &["switch", "-q", "main"]);
+    commit_file(&r, "f.txt", "main\n", "main change");
+    commit_file(&r, "n.txt", "ours only\n", "main adds n");
+    assert!(git::merge(s(&r), "feat").is_err());
+
+    let (base, ours, theirs) = git::conflict_sides(s(&r), "f.txt").unwrap();
+    assert_eq!((base.as_str(), ours.as_str(), theirs.as_str()), ("base\n", "main\n", "feat\n"));
+    // added on both sides: there is no base
+    let (base, ours, theirs) = git::conflict_sides(s(&r), "n.txt").unwrap();
+    assert_eq!((base.as_str(), ours.as_str(), theirs.as_str()), ("", "ours only\n", "theirs only\n"));
+
+    git::resolve_with(s(&r), "f.txt", "main and feat\n").unwrap();
+    assert_eq!(read(&r, "f.txt"), "main and feat\n");
+    let unmerged = sh(&r, &["ls-files", "-u"]);
+    assert!(!unmerged.contains("f.txt"), "{unmerged}");
+    assert!(unmerged.contains("n.txt"), "the other file is still in conflict");
+    assert_eq!(sh(&r, &["show", ":f.txt"]), "main and feat", "the resolved text is staged");
+
+    git::resolve_with(s(&r), "n.txt", "both\n").unwrap();
+    assert!(sh(&r, &["ls-files", "-u"]).is_empty());
+    assert!(!git::snapshot(s(&r)).unwrap().changes.iter().any(|c| c.kind == "conflict"));
+}
+
+// ---------- submodules ----------
+
+/// A superproject on main with one submodule at `lib`, cloned from a bare `lib.git`; the superproject is pushed to
+/// `super.git`. Returns (superproject, lib.git, super.git, the commit the superproject records for lib).
+fn with_submodule(t: &Tmp) -> (PathBuf, PathBuf, PathBuf, String) {
+    let lib_origin = t.path("lib.git");
+    sh(&t.0, &["init", "-q", "--bare", "-b", "main", s(&lib_origin)]);
+    let lib_work = t.path("lib-work");
+    init(&lib_work);
+    commit_file(&lib_work, "lib.txt", "v1\n", "lib one");
+    sh(&lib_work, &["remote", "add", "origin", s(&lib_origin)]);
+    sh(&lib_work, &["push", "-q", "-u", "origin", "main"]);
+
+    let sup_origin = t.path("super.git");
+    sh(&t.0, &["init", "-q", "--bare", "-b", "main", s(&sup_origin)]);
+    let sup = t.path("super");
+    init(&sup);
+    commit_file(&sup, "readme.txt", "super\n", "super one");
+    sh(&sup, &["submodule", "add", "-q", s(&lib_origin), "lib"]);
+    sh(&sup, &["commit", "-q", "-m", "add lib"]);
+    sh(&sup, &["remote", "add", "origin", s(&sup_origin)]);
+    sh(&sup, &["push", "-q", "-u", "origin", "main"]);
+    // commits made inside the submodule need an author too
+    configure(&sup.join("lib"));
+    let recorded = sh(&sup, &["rev-parse", "HEAD:lib"]);
+    (sup, lib_origin, sup_origin, recorded)
+}
+
+fn sub<'a>(list: &'a [git::Submodule], path: &str) -> &'a git::Submodule {
+    list.iter().find(|m| m.path == path).unwrap_or_else(|| panic!("no submodule {path}"))
+}
+
+#[test]
+fn submodule_list_reports_ok_moved_unpushed_dirty_and_new() {
+    let t = Tmp::new("sub-states");
+    let (sup, lib_origin, _, l1) = with_submodule(&t);
+    let lib = sup.join("lib");
+
+    let list = git::submodule_list(s(&sup)).unwrap();
+    assert_eq!(list.len(), 1);
+    let m = sub(&list, "lib");
+    assert_eq!(m.name, "lib");
+    assert!(m.url.as_deref().unwrap_or("").ends_with("lib.git"), "{:?}", m.url);
+    assert_eq!(m.state, "ok");
+    assert_eq!(m.recorded.as_deref(), Some(l1.as_str()));
+    assert_eq!(m.head.as_deref(), Some(l1.as_str()));
+    assert_eq!((m.ahead, m.behind, m.dirty, m.unpushed), (0, 0, 0, 0));
+
+    // a commit inside the submodule: it moves past the recorded commit and is not on its upstream yet
+    let l2 = commit_file(&lib, "lib.txt", "v2\n", "lib two");
+    let list = git::submodule_list(s(&sup)).unwrap();
+    let m = sub(&list, "lib");
+    assert_eq!(m.state, "moved");
+    assert_eq!(m.recorded.as_deref(), Some(l1.as_str()));
+    assert_eq!(m.head.as_deref(), Some(l2.as_str()));
+    assert_eq!((m.ahead, m.behind), (1, 0));
+    assert_eq!(m.branch.as_deref(), Some("main"));
+    assert_eq!(m.upstream.as_deref(), Some("origin/main"));
+    assert_eq!((m.unpushed, m.behind_upstream), (1, 0));
+
+    sh(&lib, &["push", "-q"]);
+    let list = git::submodule_list(s(&sup)).unwrap();
+    let m = sub(&list, "lib");
+    assert_eq!(m.unpushed, 0);
+    assert_eq!(m.state, "moved", "pushing does not record it in the superproject");
+
+    write(&lib, "lib.txt", "edited, not committed\n");
+    assert_eq!(sub(&git::submodule_list(s(&sup)).unwrap(), "lib").dirty, 1);
+
+    // added and staged, not yet committed in the superproject
+    sh(&sup, &["submodule", "add", "-q", s(&lib_origin), "lib2"]);
+    let list = git::submodule_list(s(&sup)).unwrap();
+    assert_eq!(list.len(), 2);
+    assert_eq!(sub(&list, "lib2").state, "new");
+}
+
+#[test]
+fn submodule_in_a_fresh_clone_is_uninit_until_updated() {
+    let t = Tmp::new("sub-uninit");
+    let (_, _, sup_origin, l1) = with_submodule(&t);
+    let clone = t.path("clone");
+    sh(&t.0, &["clone", "-q", s(&sup_origin), s(&clone)]);
+
+    let list = git::submodule_list(s(&clone)).unwrap();
+    let m = sub(&list, "lib");
+    assert_eq!(m.state, "uninit");
+    assert_eq!(m.recorded.as_deref(), Some(l1.as_str()));
+
+    git::submodule_update(s(&clone), &paths(&["lib"])).unwrap();
+    assert_eq!(read(&clone.join("lib"), "lib.txt"), "v1\n");
+    let list = git::submodule_list(s(&clone)).unwrap();
+    let m = sub(&list, "lib");
+    assert_eq!(m.state, "ok");
+    assert_eq!(m.head.as_deref(), Some(l1.as_str()));
+}
+
+#[test]
+fn submodule_record_stages_the_submodule_commit() {
+    let t = Tmp::new("sub-record");
+    let (sup, _, _, l1) = with_submodule(&t);
+    let l2 = commit_file(&sup.join("lib"), "lib.txt", "v2\n", "lib two");
+    assert_ne!(l1, l2);
+
+    git::submodule_record(s(&sup), &paths(&["lib"])).unwrap();
+    assert_eq!(sh(&sup, &["diff", "--cached", "--name-only"]), "lib");
+    assert!(sh(&sup, &["ls-files", "-s", "lib"]).contains(&l2));
+    assert_eq!(sh(&sup, &["rev-parse", "HEAD:lib"]), l1, "recorded in the index only, not committed");
+}
+
+#[test]
+fn submodule_update_checks_out_the_recorded_commit() {
+    let t = Tmp::new("sub-update");
+    let (sup, _, _, l1) = with_submodule(&t);
+    let lib = sup.join("lib");
+    commit_file(&lib, "lib.txt", "v2\n", "lib two");
+
+    git::submodule_update(s(&sup), &paths(&["lib"])).unwrap();
+    assert_eq!(sh(&lib, &["rev-parse", "HEAD"]), l1);
+    assert_eq!(read(&lib, "lib.txt"), "v1\n");
+    assert_eq!(sub(&git::submodule_list(s(&sup)).unwrap(), "lib").state, "ok");
+}
+
+#[test]
+fn switch_branch_with_submodules_moves_them_to_the_branch_record() {
+    let t = Tmp::new("sub-switch");
+    let (sup, _, _, l1) = with_submodule(&t);
+    let lib = sup.join("lib");
+    sh(&sup, &["branch", "old"]);
+    // main records a newer lib commit than old does
+    let l2 = commit_file(&lib, "lib.txt", "v2\n", "lib two");
+    sh(&sup, &["add", "lib"]);
+    sh(&sup, &["commit", "-q", "-m", "bump lib"]);
+    assert_eq!(sh(&lib, &["rev-parse", "HEAD"]), l2);
+
+    git::switch_branch(s(&sup), "old", true).unwrap();
+    assert_eq!(sh(&sup, &["rev-parse", "--abbrev-ref", "HEAD"]), "old");
+    assert_eq!(sh(&lib, &["rev-parse", "HEAD"]), l1, "a plain switch would have left lib at main's commit");
+    assert_eq!(read(&lib, "lib.txt"), "v1\n");
+}
+
+// ---------- the git nyct runs ----------
+
+#[test]
+fn git_tool_names_a_path_and_a_version() {
+    let tool = git::git_tool().unwrap();
+    assert!(!tool.path.is_empty());
+    assert!(tool.version.chars().any(|c| c.is_ascii_digit()), "{}", tool.version);
+}

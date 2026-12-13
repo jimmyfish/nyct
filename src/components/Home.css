@@ -1,0 +1,5 @@
+/* Home.tsx: nyct's additions to Home (nyct.css). .home, .projects, .project-card and .recent are the shared kit */
+.home .mono { color: var(--color-muted); }
+.home .recent td.url { font-family: var(--font-ui); font-size: var(--text-md); }
+.home-actions kbd { margin-left: var(--space-2xs); background: transparent; color: inherit; border-color: var(--color-on-accent-rule); }
+.home .project-card--new .ico { width: 18px; height: 18px; }

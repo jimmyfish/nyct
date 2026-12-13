@@ -1,0 +1,598 @@
+{
+ "branch": "spring-sale",
+ "status": [
+  "M  .gitmodules",
+  " M README.md",
+  " M cart",
+  " M catalog",
+  " M inventory",
+  " D legacy-import",
+  " M mailer",
+  " M payments",
+  " M reviews",
+  " M search",
+  " M shipping",
+  " M storefront",
+  "AM ui-kit"
+ ],
+ "subs": [
+  {
+   "path": "cart",
+   "recorded": "5e5a551",
+   "mapped": true,
+   "staged": "",
+   "current": "9261ad4",
+   "branch": "master",
+   "dirty": 2,
+   "ahead": 3,
+   "behind": 0,
+   "upstream": "origin/master",
+   "upAB": "0\t4",
+   "last": "1794630639|Merged in fix/cart-badge",
+   "log": [
+    {
+     "h": "9261ad4",
+     "a": "Sekar",
+     "t": 1794630639,
+     "s": "Merged in fix/cart-badge"
+    },
+    {
+     "h": "d95ac57",
+     "a": "Wilmer",
+     "t": 1794622805,
+     "s": "Save for later"
+    },
+    {
+     "h": "7bf5ce5",
+     "a": "Rin",
+     "t": 1794614971,
+     "s": "Merge the guest cart on sign-in"
+    }
+   ],
+   "files": [
+    {
+     "st": " M",
+     "path": "CHANGELOG.md",
+     "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex bf06b27..cd76727 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -2,3 +2,4 @@\n - Merge the guest cart on sign-in\n - Save for later\n - Merged in fix/cart-badge\n+- Work in progress: weekly digest"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule.go",
+     "diff": "diff --git a/digest/schedule.go b/digest/schedule.go\nnew file mode 100644\nindex 0000000..e59ccd0\n--- /dev/null\n+++ b/digest/schedule.go\n@@ -0,0 +1,12 @@\n+package digest\n+\n+import \"time\"\n+\n+// Next returns when a customer's weekly digest goes out: their picked day, at 08:00 their time.\n+func Next(day time.Weekday, loc *time.Location, now time.Time) time.Time {\n+\tt := time.Date(now.Year(), now.Month(), now.Day(), 8, 0, 0, 0, loc)\n+\tfor t.Weekday() != day || !t.After(now) {\n+\t\tt = t.AddDate(0, 0, 1)\n+\t}\n+\treturn t\n+}\n"
+    }
+   ]
+  },
+  {
+   "path": "catalog",
+   "recorded": "11aa15d",
+   "mapped": true,
+   "staged": "",
+   "current": "c1259f9",
+   "branch": "fix/sku-validation",
+   "dirty": 3,
+   "ahead": 1,
+   "behind": 0,
+   "upstream": null,
+   "upAB": null,
+   "last": "1794693311|Validate the SKU format",
+   "log": [
+    {
+     "h": "c1259f9",
+     "a": "Rin",
+     "t": 1794693311,
+     "s": "Validate the SKU format"
+    }
+   ],
+   "files": [
+    {
+     "st": " M",
+     "path": "CHANGELOG.md",
+     "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex c4aff1a..ddad099 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -1,2 +1,3 @@\n - Product catalog API\n - Validate the SKU format\n+- Work in progress: weekly digest"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule.go",
+     "diff": "diff --git a/digest/schedule.go b/digest/schedule.go\nnew file mode 100644\nindex 0000000..e59ccd0\n--- /dev/null\n+++ b/digest/schedule.go\n@@ -0,0 +1,12 @@\n+package digest\n+\n+import \"time\"\n+\n+// Next returns when a customer's weekly digest goes out: their picked day, at 08:00 their time.\n+func Next(day time.Weekday, loc *time.Location, now time.Time) time.Time {\n+\tt := time.Date(now.Year(), now.Month(), now.Day(), 8, 0, 0, 0, loc)\n+\tfor t.Weekday() != day || !t.After(now) {\n+\t\tt = t.AddDate(0, 0, 1)\n+\t}\n+\treturn t\n+}\n"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule_test.go",
+     "diff": "diff --git a/digest/schedule_test.go b/digest/schedule_test.go\nnew file mode 100644\nindex 0000000..a298800\n--- /dev/null\n+++ b/digest/schedule_test.go\n@@ -0,0 +1,13 @@\n+package digest\n+\n+import (\n+\t\"testing\"\n+\t\"time\"\n+)\n+\n+func TestNextSkipsToday(t *testing.T) {\n+\tmonday9am := time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC)\n+\tif got := Next(time.Monday, time.UTC, monday9am); !got.After(monday9am) {\n+\t\tt.Fatalf(\"got %v\", got)\n+\t}\n+}\n"
+    }
+   ]
+  },
+  {
+   "path": "inventory",
+   "recorded": "43152df",
+   "mapped": true,
+   "staged": "",
+   "current": "4f72152",
+   "branch": "release/2.4",
+   "dirty": 1,
+   "ahead": 12,
+   "behind": 0,
+   "upstream": "origin/release/2.4",
+   "upAB": "0\t3",
+   "last": "1794493544|Fix negative stock after refunds",
+   "log": [
+    {
+     "h": "4f72152",
+     "a": "Wilmer",
+     "t": 1794493544,
+     "s": "Fix negative stock after refunds"
+    },
+    {
+     "h": "21716a8",
+     "a": "Rin",
+     "t": 1794485710,
+     "s": "Keep stock history"
+    },
+    {
+     "h": "b98ed30",
+     "a": "Ayu",
+     "t": 1794477876,
+     "s": "Stock per size"
+    },
+    {
+     "h": "6a0bb8c",
+     "a": "Tomasz",
+     "t": 1794470042,
+     "s": "Merged in release/2.3"
+    },
+    {
+     "h": "c44bf6f",
+     "a": "Sekar",
+     "t": 1794462208,
+     "s": "Batch updates from the scanner"
+    },
+    {
+     "h": "dfe18e4",
+     "a": "Wilmer",
+     "t": 1794454374,
+     "s": "Transfers between warehouses"
+    },
+    {
+     "h": "bbdf89c",
+     "a": "Rin",
+     "t": 1794446540,
+     "s": "Nightly stock report"
+    },
+    {
+     "h": "d926cb3",
+     "a": "Ayu",
+     "t": 1794438706,
+     "s": "Merged in main"
+    },
+    {
+     "h": "8fdcdcb",
+     "a": "Tomasz",
+     "t": 1794430872,
+     "s": "Count returns back in"
+    },
+    {
+     "h": "dbb78d2",
+     "a": "Sekar",
+     "t": 1794423038,
+     "s": "Low-stock alerts"
+    },
+    {
+     "h": "237408b",
+     "a": "Wilmer",
+     "t": 1794415204,
+     "s": "Release reservations after 15 minutes"
+    },
+    {
+     "h": "64e2ffe",
+     "a": "Rin",
+     "t": 1794407370,
+     "s": "Reserve stock at checkout (1)"
+    }
+   ],
+   "files": [
+    {
+     "st": " M",
+     "path": "CHANGELOG.md",
+     "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 32f0b0a..05e844f 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -11,3 +11,4 @@\n - Stock per size\n - Keep stock history\n - Fix negative stock after refunds\n+- Work in progress: weekly digest"
+    }
+   ]
+  },
+  {
+   "path": "legacy-import",
+   "recorded": "8a2922b",
+   "mapped": false,
+   "staged": "",
+   "state": "not-initialised"
+  },
+  {
+   "path": "mailer",
+   "recorded": "28ce405",
+   "mapped": true,
+   "staged": "",
+   "current": "ad3da33",
+   "branch": "feat/weekly-digest",
+   "dirty": 5,
+   "ahead": 8,
+   "behind": 0,
+   "upstream": "origin/feat/weekly-digest",
+   "upAB": "6\t0",
+   "last": "1794387785|Merged in main",
+   "log": [
+    {
+     "h": "ad3da33",
+     "a": "Sekar",
+     "t": 1794387785,
+     "s": "Merged in main"
+    },
+    {
+     "h": "999a8f9",
+     "a": "Wilmer",
+     "t": 1794379951,
+     "s": "Test the digest with an empty week"
+    },
+    {
+     "h": "2c0de21",
+     "a": "Rin",
+     "t": 1794372117,
+     "s": "Log every digest sent"
+    },
+    {
+     "h": "c5f7536",
+     "a": "Ayu",
+     "t": 1794364283,
+     "s": "Send at 08:00 local time"
+    },
+    {
+     "h": "3601d01",
+     "a": "Tomasz",
+     "t": 1794356449,
+     "s": "Skip the digest when nothing changed"
+    },
+    {
+     "h": "b92e8a7",
+     "a": "Sekar",
+     "t": 1794348615,
+     "s": "Store the digest preference"
+    },
+    {
+     "h": "2a86a0d",
+     "a": "Wilmer",
+     "t": 1794340781,
+     "s": "Let each customer pick the digest day"
+    },
+    {
+     "h": "6a07da2",
+     "a": "Rin",
+     "t": 1794332947,
+     "s": "Weekly digest email"
+    }
+   ],
+   "files": [
+    {
+     "st": " M",
+     "path": "CHANGELOG.md",
+     "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 703e4e5..1bf42ca 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -8,3 +8,4 @@\n - Log every digest sent\n - Test the digest with an empty week\n - Merged in main\n+- Work in progress: weekly digest"
+    },
+    {
+     "st": "??",
+     "path": "config/digest.yaml",
+     "diff": "diff --git a/config/digest.yaml b/config/digest.yaml\nnew file mode 100644\nindex 0000000..2ab4603\n--- /dev/null\n+++ b/config/digest.yaml\n@@ -0,0 +1,3 @@\n+send_at: \"08:00\"\n+default_day: monday\n+skip_when_empty: true\n"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule.go",
+     "diff": "diff --git a/digest/schedule.go b/digest/schedule.go\nnew file mode 100644\nindex 0000000..e59ccd0\n--- /dev/null\n+++ b/digest/schedule.go\n@@ -0,0 +1,12 @@\n+package digest\n+\n+import \"time\"\n+\n+// Next returns when a customer's weekly digest goes out: their picked day, at 08:00 their time.\n+func Next(day time.Weekday, loc *time.Location, now time.Time) time.Time {\n+\tt := time.Date(now.Year(), now.Month(), now.Day(), 8, 0, 0, 0, loc)\n+\tfor t.Weekday() != day || !t.After(now) {\n+\t\tt = t.AddDate(0, 0, 1)\n+\t}\n+\treturn t\n+}\n"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule_test.go",
+     "diff": "diff --git a/digest/schedule_test.go b/digest/schedule_test.go\nnew file mode 100644\nindex 0000000..a298800\n--- /dev/null\n+++ b/digest/schedule_test.go\n@@ -0,0 +1,13 @@\n+package digest\n+\n+import (\n+\t\"testing\"\n+\t\"time\"\n+)\n+\n+func TestNextSkipsToday(t *testing.T) {\n+\tmonday9am := time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC)\n+\tif got := Next(time.Monday, time.UTC, monday9am); !got.After(monday9am) {\n+\t\tt.Fatalf(\"got %v\", got)\n+\t}\n+}\n"
+    },
+    {
+     "st": "??",
+     "path": "docs/digest.md",
+     "diff": "diff --git a/docs/digest.md b/docs/digest.md\nnew file mode 100644\nindex 0000000..3091d10\n--- /dev/null\n+++ b/docs/digest.md\n@@ -0,0 +1,3 @@\n+# Weekly digest\n+\n+One email a week with new arrivals and price drops on saved products. Customers pick the day.\n"
+    }
+   ]
+  },
+  {
+   "path": "payments",
+   "recorded": "8940717",
+   "mapped": true,
+   "staged": "",
+   "current": "56efccb",
+   "branch": "master",
+   "dirty": 3,
+   "ahead": 6,
+   "behind": 0,
+   "upstream": "origin/master",
+   "upAB": "0\t2",
+   "last": "1794019587|Merged in fix/refund-rounding",
+   "log": [
+    {
+     "h": "56efccb",
+     "a": "Rin",
+     "t": 1794019587,
+     "s": "Merged in fix/refund-rounding"
+    },
+    {
+     "h": "5352326",
+     "a": "Ayu",
+     "t": 1794011753,
+     "s": "Update the HTTP client"
+    },
+    {
+     "h": "a20261a",
+     "a": "Tomasz",
+     "t": 1794003919,
+     "s": "Split refunds into their own module"
+    },
+    {
+     "h": "6ea317d",
+     "a": "Sekar",
+     "t": 1793996085,
+     "s": "Log the decline reason"
+    },
+    {
+     "h": "7c275c3",
+     "a": "Wilmer",
+     "t": 1793988251,
+     "s": "Drop the test merchant id"
+    },
+    {
+     "h": "318be7c",
+     "a": "Rin",
+     "t": 1793980417,
+     "s": "Move provider keys to the secret store (1)"
+    }
+   ],
+   "files": [
+    {
+     "st": " M",
+     "path": "CHANGELOG.md",
+     "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 930945f..4d4a8b1 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -6,3 +6,4 @@\n - Split refunds into their own module\n - Update the HTTP client\n - Merged in fix/refund-rounding\n+- Work in progress: weekly digest"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule.go",
+     "diff": "diff --git a/digest/schedule.go b/digest/schedule.go\nnew file mode 100644\nindex 0000000..e59ccd0\n--- /dev/null\n+++ b/digest/schedule.go\n@@ -0,0 +1,12 @@\n+package digest\n+\n+import \"time\"\n+\n+// Next returns when a customer's weekly digest goes out: their picked day, at 08:00 their time.\n+func Next(day time.Weekday, loc *time.Location, now time.Time) time.Time {\n+\tt := time.Date(now.Year(), now.Month(), now.Day(), 8, 0, 0, 0, loc)\n+\tfor t.Weekday() != day || !t.After(now) {\n+\t\tt = t.AddDate(0, 0, 1)\n+\t}\n+\treturn t\n+}\n"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule_test.go",
+     "diff": "diff --git a/digest/schedule_test.go b/digest/schedule_test.go\nnew file mode 100644\nindex 0000000..a298800\n--- /dev/null\n+++ b/digest/schedule_test.go\n@@ -0,0 +1,13 @@\n+package digest\n+\n+import (\n+\t\"testing\"\n+\t\"time\"\n+)\n+\n+func TestNextSkipsToday(t *testing.T) {\n+\tmonday9am := time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC)\n+\tif got := Next(time.Monday, time.UTC, monday9am); !got.After(monday9am) {\n+\t\tt.Fatalf(\"got %v\", got)\n+\t}\n+}\n"
+    }
+   ]
+  },
+  {
+   "path": "reviews",
+   "recorded": "1294fb5",
+   "mapped": true,
+   "staged": "",
+   "current": "83cc3ca",
+   "branch": "master",
+   "dirty": 1,
+   "ahead": 5,
+   "behind": 0,
+   "upstream": "origin/master",
+   "upAB": "0\t7",
+   "last": "1794219354|Hide reviews older than two years",
+   "log": [
+    {
+     "h": "83cc3ca",
+     "a": "Ayu",
+     "t": 1794219354,
+     "s": "Hide reviews older than two years"
+    },
+    {
+     "h": "a379b11",
+     "a": "Tomasz",
+     "t": 1794211520,
+     "s": "Merged in main"
+    },
+    {
+     "h": "0ba7423",
+     "a": "Sekar",
+     "t": 1794203686,
+     "s": "Sort by most helpful"
+    },
+    {
+     "h": "9d5b79d",
+     "a": "Wilmer",
+     "t": 1794195852,
+     "s": "Report a review"
+    },
+    {
+     "h": "e97f4f4",
+     "a": "Rin",
+     "t": 1794188018,
+     "s": "Photos in reviews"
+    }
+   ],
+   "files": [
+    {
+     "st": " M",
+     "path": "CHANGELOG.md",
+     "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 899616c..3ef16bc 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -4,3 +4,4 @@\n - Sort by most helpful\n - Merged in main\n - Hide reviews older than two years\n+- Work in progress: weekly digest"
+    }
+   ]
+  },
+  {
+   "path": "search",
+   "recorded": "69d518f",
+   "mapped": true,
+   "staged": "",
+   "current": "7362b7a",
+   "branch": "master",
+   "dirty": 2,
+   "ahead": 4,
+   "behind": 0,
+   "upstream": "origin/master",
+   "upAB": "0\t1",
+   "last": "1794090093|Merged in main",
+   "log": [
+    {
+     "h": "7362b7a",
+     "a": "Tomasz",
+     "t": 1794090093,
+     "s": "Merged in main"
+    },
+    {
+     "h": "1966e94",
+     "a": "Sekar",
+     "t": 1794082259,
+     "s": "Boost products in stock"
+    },
+    {
+     "h": "24dfb8e",
+     "a": "Wilmer",
+     "t": 1794074425,
+     "s": "Typo tolerance"
+    },
+    {
+     "h": "d5a6d24",
+     "a": "Rin",
+     "t": 1794066591,
+     "s": "Retry when the index is busy"
+    }
+   ],
+   "files": [
+    {
+     "st": " M",
+     "path": "CHANGELOG.md",
+     "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 043ca8f..2f162d0 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -3,3 +3,4 @@\n - Typo tolerance\n - Boost products in stock\n - Merged in main\n+- Work in progress: weekly digest"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule.go",
+     "diff": "diff --git a/digest/schedule.go b/digest/schedule.go\nnew file mode 100644\nindex 0000000..e59ccd0\n--- /dev/null\n+++ b/digest/schedule.go\n@@ -0,0 +1,12 @@\n+package digest\n+\n+import \"time\"\n+\n+// Next returns when a customer's weekly digest goes out: their picked day, at 08:00 their time.\n+func Next(day time.Weekday, loc *time.Location, now time.Time) time.Time {\n+\tt := time.Date(now.Year(), now.Month(), now.Day(), 8, 0, 0, 0, loc)\n+\tfor t.Weekday() != day || !t.After(now) {\n+\t\tt = t.AddDate(0, 0, 1)\n+\t}\n+\treturn t\n+}\n"
+    }
+   ]
+  },
+  {
+   "path": "shipping",
+   "recorded": "4154f90",
+   "mapped": true,
+   "staged": "",
+   "current": "4154f90",
+   "branch": "master",
+   "dirty": 2,
+   "ahead": 0,
+   "behind": 0,
+   "upstream": "origin/master",
+   "upAB": "0\t6",
+   "last": "1793886409|Print shipping labels",
+   "log": [],
+   "files": [
+    {
+     "st": " M",
+     "path": "CHANGELOG.md",
+     "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 699a23f..cf5fb8c 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -1,2 +1,3 @@\n - Carrier rates\n - Print shipping labels\n+- Work in progress: weekly digest"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule.go",
+     "diff": "diff --git a/digest/schedule.go b/digest/schedule.go\nnew file mode 100644\nindex 0000000..e59ccd0\n--- /dev/null\n+++ b/digest/schedule.go\n@@ -0,0 +1,12 @@\n+package digest\n+\n+import \"time\"\n+\n+// Next returns when a customer's weekly digest goes out: their picked day, at 08:00 their time.\n+func Next(day time.Weekday, loc *time.Location, now time.Time) time.Time {\n+\tt := time.Date(now.Year(), now.Month(), now.Day(), 8, 0, 0, 0, loc)\n+\tfor t.Weekday() != day || !t.After(now) {\n+\t\tt = t.AddDate(0, 0, 1)\n+\t}\n+\treturn t\n+}\n"
+    }
+   ]
+  },
+  {
+   "path": "storefront",
+   "recorded": "50f71f9",
+   "mapped": true,
+   "staged": "",
+   "current": "33f6340",
+   "branch": "perf/product-page",
+   "dirty": 2,
+   "ahead": 7,
+   "behind": 0,
+   "upstream": null,
+   "upAB": null,
+   "last": "1794176267|Read the currency from the cookie",
+   "log": [
+    {
+     "h": "33f6340",
+     "a": "Wilmer",
+     "t": 1794176267,
+     "s": "Read the currency from the cookie"
+    },
+    {
+     "h": "d1897f6",
+     "a": "Rin",
+     "t": 1794168433,
+     "s": "Remove the old carousel"
+    },
+    {
+     "h": "8af6264",
+     "a": "Ayu",
+     "t": 1794160599,
+     "s": "Compress the hero image"
+    },
+    {
+     "h": "2df6e27",
+     "a": "Tomasz",
+     "t": 1794152765,
+     "s": "Fix price rounding on small screens"
+    },
+    {
+     "h": "218e4cb",
+     "a": "Sekar",
+     "t": 1794144931,
+     "s": "Show delivery dates"
+    },
+    {
+     "h": "ff038a5",
+     "a": "Wilmer",
+     "t": 1794137097,
+     "s": "Sticky add-to-cart button"
+    },
+    {
+     "h": "73382d4",
+     "a": "Rin",
+     "t": 1794129263,
+     "s": "Lazy-load product photos"
+    }
+   ],
+   "files": [
+    {
+     "st": " M",
+     "path": "CHANGELOG.md",
+     "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex ca7f061..67b3251 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -6,3 +6,4 @@\n - Compress the hero image\n - Remove the old carousel\n - Read the currency from the cookie\n+- Work in progress: weekly digest"
+    },
+    {
+     "st": "??",
+     "path": "digest/schedule.go",
+     "diff": "diff --git a/digest/schedule.go b/digest/schedule.go\nnew file mode 100644\nindex 0000000..e59ccd0\n--- /dev/null\n+++ b/digest/schedule.go\n@@ -0,0 +1,12 @@\n+package digest\n+\n+import \"time\"\n+\n+// Next returns when a customer's weekly digest goes out: their picked day, at 08:00 their time.\n+func Next(day time.Weekday, loc *time.Location, now time.Time) time.Time {\n+\tt := time.Date(now.Year(), now.Month(), now.Day(), 8, 0, 0, 0, loc)\n+\tfor t.Weekday() != day || !t.After(now) {\n+\t\tt = t.AddDate(0, 0, 1)\n+\t}\n+\treturn t\n+}\n"
+    }
+   ]
+  },
+  {
+   "path": "ui-kit",
+   "recorded": "eae9f46",
+   "mapped": true,
+   "staged": "A",
+   "current": "3615ff2",
+   "branch": "next",
+   "dirty": 0,
+   "ahead": 2,
+   "behind": 0,
+   "upstream": "origin/next",
+   "upAB": "0\t0",
+   "last": "1794313362|Toast messages",
+   "log": [
+    {
+     "h": "3615ff2",
+     "a": "Wilmer",
+     "t": 1794313362,
+     "s": "Toast messages"
+    },
+    {
+     "h": "8d11647",
+     "a": "Rin",
+     "t": 1794305528,
+     "s": "Date picker"
+    }
+   ],
+   "files": []
+  }
+ ]
+}

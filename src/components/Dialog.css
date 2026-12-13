@@ -1,0 +1,9 @@
+/* Dialog.tsx: .backdrop, .dialog and their open and close motion are the shared kit (styles.css). Here: the asks'
+ * head, which a dialog with an icon wears too (nyct.css) */
+.backdrop > .dialog:focus { outline: none; }
+.ask-head { display: flex; gap: var(--space-sm); align-items: flex-start; }
+.ask-head h3 { margin: 0 0 var(--space-3xs); font-size: var(--text-xl); font-weight: 600; line-height: 1.25; max-width: none; }
+.ask-head p { color: var(--color-muted); }
+.ask-badge { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: var(--color-accent-soft); color: var(--color-link); }
+.ask-badge[data-tone="danger"] { background: color-mix(in srgb, var(--color-error) 12%, var(--color-paper)); color: var(--color-error); }
+.ask-badge .ico { width: 20px; height: 20px; }

@@ -1,0 +1,3 @@
+/* SplitButton.tsx: the joined button's menu, under it at the right edge. .joined and .joined-tail are the shared kit. */
+.joined .menu { top: calc(100% + var(--space-2xs)); right: 0; }
+.joined-tail .ico { width: 14px; height: 14px; }

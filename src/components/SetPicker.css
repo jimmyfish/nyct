@@ -1,0 +1,39 @@
+/* SetPicker.tsx: ypacapy's Settings dropdown (SetPicker.css, and the scheme picker's .ths rules it sits on).
+ * Preview .hallmark/preview/settings.html (Appearance: scheme menu, font menu, font search, size menu). */
+/* the trigger: a field holding the value and a chevron */
+.ths { position: relative; }
+.field.ths-trigger { display: flex; align-items: center; gap: var(--space-xs); width: 200px; padding-right: 10px; text-align: left; cursor: default; }
+.ths-trigger .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ths-trigger .ico { width: 14px; height: 14px; flex-shrink: 0; color: var(--color-muted); }
+.ths-trigger[aria-expanded="true"] { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+/* fixed to the window (top or bottom and left set inline from the trigger), so the Settings scroll box never grows to hold it */
+.menu.ths-menu { position: fixed; top: auto; right: auto; width: 300px; padding: 0; overflow: hidden; }
+.ths-menu .search { margin: var(--space-xs); flex: none; }
+.ths-list { position: relative; max-height: 320px; overflow: auto; overscroll-behavior: contain; padding: 0 var(--space-2xs) var(--space-2xs); }
+.ths-group { padding: var(--space-xs) var(--space-xs) var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
+.ths-list button { width: 100%; }
+.ths-list button .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ths-list button .name mark { background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.ths-list button[aria-selected="true"] { font-weight: 600; }
+.ths-list button[aria-selected="true"] > .ico { color: var(--color-ok); }
+/* the row the arrow keys are on: same fill as hover, so mouse and keyboard read alike */
+.ths-list button.active { background: var(--color-paper-3); }
+.ths-list button .tick-gap { width: 16px; flex-shrink: 0; }
+.ths-empty { padding: var(--space-sm); color: var(--color-muted); font-size: var(--text-sm); }
+/* trigger: glyph, value, chevron */
+.ths-trigger .lead { display: grid; place-items: center; flex-shrink: 0; }
+.ths-trigger .lead .ico { width: 16px; height: 16px; color: var(--color-muted); }
+.ths-trigger .name.unset { color: var(--color-muted); font-weight: 400; }
+/* rows: muted text on the right, the unset row muted, a "Use "…"" row in the link colour */
+.ths-list button .meta { margin-left: auto; padding-left: var(--space-sm); color: var(--color-muted); font: var(--text-xs) var(--font-mono); white-space: nowrap; }
+.ths-list button .name.unset { color: var(--color-muted); }
+.ths-list button .name.use { color: var(--color-link); }
+.ths-list button .name.use q { color: var(--color-ink); font-weight: 600; }
+.ths-list button .name.use q::before { content: "\201C"; }
+.ths-list button .name.use q::after { content: "\201D"; }
+/* Settings > Appearance: the font and size triggers and their menus */
+.set-dlg .ths-trigger.set-font { width: 220px; }
+.set-dlg .ths-trigger.set-size { width: 72px; font-variant-numeric: tabular-nums; }
+.menu.ths-menu.set-size-menu { width: 112px; }
+.set-size-menu .ths-list { padding-top: var(--space-2xs); font-variant-numeric: tabular-nums; }
+.set-font-menu .ths-list .name { font-size: var(--text-md); }

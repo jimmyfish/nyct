@@ -1,0 +1,30 @@
+/* App.tsx: the window's layout (nyct.css's shell additions). .app, .rail, .panel, .sidebar and .work are the shared kit */
+.app { position: relative; }
+.work { position: relative; }
+.boot { height: 100%; background: var(--color-canvas); }
+body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-select: none; -webkit-user-select: none; }
+/* the panel: the pane's sidebar and work area, then the log bar under the work area only. The sidebar is as wide as
+ * its edge was dragged (--side-w, set on .app) */
+.app > .panel { position: relative; grid-template-columns: var(--side-w, 296px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.app > .panel > .sidebar { grid-row: 1 / -1; }
+.app > .panel > .work { grid-row: 1; }
+/* the drag grip on the sidebar's edge (the kit's .side-resize, placed on the panel since the panes draw the sidebar) */
+.app > .panel > .side-resize { right: auto; left: calc(var(--side-w, 296px) - 4px); }
+/* the sidebar hidden (the rail's toggle, ⌘\): its column goes and the work area takes the width. While it slides
+ * (lib/motion.ts) it is laid over the panel's left edge, so the work area under it never changes size mid-move */
+.app > .panel.no-side { grid-template-columns: minmax(0, 1fr); }
+.app > .panel.no-side > .sidebar:not(.side-sliding) { display: none; }
+.app > .panel > .sidebar.side-sliding { position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; background: var(--color-paper); }
+.app > .panel > .work { background: var(--color-paper); color: var(--color-ink); }
+/* a repository not read yet, or one that can't be read */
+.app-state { grid-column: 1 / -1; display: grid; }
+.app-state .error-box > .ico { width: 28px; height: 28px; color: var(--color-error); }
+.app-state .actions { margin-top: var(--space-sm); }
+@media (max-width: 1200px) {
+  .app > .panel { grid-template-columns: min(var(--side-w, 296px), 260px) minmax(0, 1fr); }
+  .app > .panel > .side-resize { left: calc(min(var(--side-w, 296px), 260px) - 4px); }
+}
+@media (max-width: 60rem) {
+  .app > .panel { grid-template-columns: minmax(0, 1fr); }
+  .app > .panel > .sidebar, .app > .panel > .side-resize { display: none; }
+}

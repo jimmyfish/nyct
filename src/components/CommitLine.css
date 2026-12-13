@@ -1,0 +1,31 @@
+/* CommitLine: the summary in one filled field beside Commit, the description joined under it. From the preview's
+ * nyct.css (the commit line). */
+.commit-line { align-items: flex-start; }
+/* the commit box sits at the bottom of the work area, under the diff: a rule above it, room under it; the branch
+ * line that now opens the work area takes the top room the commit box had */
+.work > .commit-line { flex-shrink: 0; padding: var(--space-sm) var(--space-md) var(--space-md); border-top: 1px solid var(--color-rule); }
+.work > .req-title:first-child { padding-top: var(--space-md); }
+/* down there its menu opens upward, over the diff, never off the window's foot (beats SplitButton.css's .joined .menu
+ * by specificity, not by file order) */
+.work > .commit-line .joined .menu { top: auto; bottom: calc(100% + var(--space-2xs)); }
+.cl-box { flex: 1; min-width: 0; display: flex; flex-direction: column; border-radius: var(--radius-control); }
+.cl-box:focus-within { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.commit-line .url-field { gap: var(--space-2xs); padding-right: var(--space-sm); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.commit-line .url-field:focus-within { outline: none; }
+.cl-desc {
+  display: block; width: 100%; min-height: 48px; max-height: 176px; resize: none; overflow-y: auto;
+  border: 1px solid var(--url-edge); border-top-color: var(--color-rule); border-radius: 0 0 var(--radius-control) var(--radius-control);
+  background: var(--color-paper-3); color: var(--color-ink); padding: var(--space-2xs) var(--space-sm) var(--space-xs);
+  font: var(--text-sm)/1.5 var(--font-ui); outline: none;
+}
+.cl-desc::placeholder { color: var(--color-muted); }
+.commit-line .url-field > input:first-child { padding-left: var(--space-sm); }
+.cl-desc:disabled { color: var(--color-muted); cursor: not-allowed; }
+.cl-mode { padding: 0 var(--space-xs) 0 var(--space-sm); font-weight: 700; color: var(--color-warn); }
+.cl-count { flex-shrink: 0; color: var(--color-muted); font-size: var(--text-xs); font-family: var(--font-mono); }
+.cl-count.is-over { color: var(--color-error); font-weight: 600; }
+.commit-line .url-field input:disabled { color: var(--color-ink-2); }
+.commit-line .url-field input::placeholder { color: var(--color-placeholder); }
+/* Commit with no summary: the empty field says so in its placeholder */
+.commit-line .url-field input[aria-invalid="true"]::placeholder { color: var(--color-error); }
+.commit-line .btn--primary[aria-disabled="true"] { filter: none; }

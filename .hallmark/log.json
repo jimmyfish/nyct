@@ -1,0 +1,191 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen: title strip, icon rail, sidebar and work area",
+  "theme": "brand: the ypacapy and voidHTTP kit (by request)",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "the commit line under the tabs bar",
+  "nav": "title strip of repository tabs, icon rail (Changes, History, Branches, Command log)",
+  "footer": "none (app); a last-command bar at the foot of the work area",
+  "imagery": "product built: real diff, real conflict, real command timings",
+  "photos": [],
+  "entry": "changes.html",
+  "fingerprint": "kit-commit-line-branch-picker-status-letters",
+  "sections": [
+   "home",
+   "changes",
+   "changes-empty",
+   "history",
+   "branches with merge forecast",
+   "merge conflict",
+   "switch branch",
+   "discard ask",
+   "merge ask",
+   "cancel-merge ask",
+   "command log"
+  ],
+  "signature": "the commit line: the summary in one filled field beside Commit, the branch picker and Push where voidHTTP keeps its environment",
+  "waived": [
+   "24b",
+   "39b",
+   "72"
+  ],
+  "prompt": "rework the nyct git client preview using ypacapy and voidHTTP as reference",
+  "date": "2026-12-11"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen: top bar, the board, two-column work area",
+  "theme": "wayfind",
+  "axes": "light/mono/cool",
+  "hero": "the board under the top bar",
+  "nav": "top bar with repo, joined tab cells, command log, find",
+  "footer": "none (app)",
+  "imagery": "product built: real diff, real conflict, real command timings",
+  "photos": [],
+  "entry": "changes.html",
+  "fingerprint": "wayfind-board-ink-plates-amber-figures",
+  "sections": [
+   "changes",
+   "changes-empty",
+   "history",
+   "branches",
+   "conflict",
+   "welcome",
+   "switch dialog",
+   "palette",
+   "merge ask",
+   "discard ask",
+   "command log"
+  ],
+  "signature": "the board: four departure-board cells, each with its one action",
+  "waived": [
+   "72",
+   "39b"
+  ],
+  "prompt": "redesign the nyct git client preview; easy version control, not a pretty graph",
+  "date": "2026-12-11"
+ },
+ {
+  "shape": "app screen: toolbar + three tabs + work pane",
+  "theme": "custom (plain desktop client)",
+  "axes": "light+dark/system-sans/one-accent",
+  "hero": "Changes tab: status sentences, file checkboxes, commit box, diff with line picking",
+  "nav": "toolbar: repository, branch popover, one labelled sync button, log, command palette",
+  "footer": "none (app)",
+  "imagery": "none, the product itself",
+  "photos": [],
+  "entry": "function-first rewrite after the line map was turned down",
+  "fingerprint": "plain-client-tabs-sync-undo",
+  "sections": [
+   "changes",
+   "history",
+   "branches",
+   "command log",
+   "conflict panel",
+   "dialogs"
+  ],
+  "signature": "plain sentences that say where the branch stands, each with the one button that acts on it; destructive steps undoable",
+  "waived": [
+   "1",
+   "72",
+   "39b"
+  ],
+  "prompt": "easy-to-use git client, function before looks, like Fork/GitKraken/lazygit/Sourcetree",
+  "date": "2026-12-11",
+  "mode": "build"
+ },
+ {
+  "shape": "app-screen: line map over a route strip and the stop detail, no ref sidebar",
+  "theme": "custom: printed line map (warm paper and ink, night map in dark mode)",
+  "axes": "light+dark/system-sans/chromatic-lines",
+  "hero": "n/a (app screen)",
+  "nav": "unified toolbar; the map is the branch list",
+  "footer": "none (app)",
+  "imagery": "product itself, real repository",
+  "photos": [],
+  "entry": "tauri desktop app ui/",
+  "fingerprint": "line-map+octilinear-branches+interchange-merges+terminus-forecast+route-strip",
+  "sections": [
+   "toolbar",
+   "line map with termini, tags, remotes, you-are-here",
+   "route strip with lineage figures",
+   "changes panel and composer",
+   "stop detail with files and diff",
+   "palette",
+   "drag-to-merge card"
+  ],
+  "signature": "the repository as a line map, each terminus carrying its merge forecast",
+  "waived": [
+   "1",
+   "72",
+   "39b"
+  ],
+  "prompt": "Fork-like build rejected: do not look like Fork",
+  "date": "2026-12-11",
+  "mode": "build"
+ },
+ {
+  "shape": "app-screen: three-pane Git client (refs sidebar, graph history over a commit/changes split)",
+  "theme": "Console (re-dialled: graphite, system faces, native vibrancy)",
+  "axes": "dark/system-sans/chromatic-amber",
+  "hero": "n/a (app screen)",
+  "nav": "unified macOS toolbar over a translucent ref sidebar",
+  "footer": "none (app)",
+  "imagery": "product itself, real repository",
+  "photos": [],
+  "entry": "tauri desktop app ui/",
+  "fingerprint": "graph-lineage-trace+merge-forecast+line-staging",
+  "sections": [
+   "sidebar refs with forecast badges",
+   "toolbar",
+   "history graph",
+   "commit inspector with lineage figures",
+   "changes with composer",
+   "diff with line picking",
+   "palette",
+   "drag-to-merge card"
+  ],
+  "signature": "merge forecast on every branch and on drag, lineage trace in the graph",
+  "waived": [
+   "1",
+   "72",
+   "39b"
+  ],
+  "prompt": "real Tauri app after the web preview was judged boring",
+  "date": "2026-12-11",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "hero": "none",
+  "nav": "toolbar over a ref sidebar",
+  "footer": "status bar of keys",
+  "imagery": "product built",
+  "photos": [],
+  "entry": "index.html",
+  "fingerprint": "app/three-pane/graph-list/inspector/composer/statusbar",
+  "sections": [
+   "toolbar",
+   "ref sidebar",
+   "history graph",
+   "inspector",
+   "composer",
+   "status bar"
+  ],
+  "signature": "lineage trace on a grey commit graph",
+  "waived": [
+   "72"
+  ],
+  "prompt": "desktop Git client on Tauri, like Fork, GitKraken, lazygit, Sourcetree",
+  "date": "2026-12-11",
+  "mode": "build"
+ }
+]

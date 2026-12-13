@@ -1,0 +1,21 @@
+/* Notices.tsx: ypacapy's toast, stacked, with a close button and git's words under an error */
+.notices {
+  position: fixed; bottom: var(--space-lg); left: 50%; transform: translateX(-50%); z-index: var(--z-toast);
+  display: grid; gap: var(--space-xs); width: max-content; max-width: min(560px, calc(100vw - 32px));
+}
+.notice {
+  display: flex; align-items: flex-start; gap: var(--space-xs); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  border-radius: var(--radius-control); background: var(--color-ink); color: var(--color-paper); box-shadow: 0 8px 24px var(--color-shadow);
+  animation: notice-in var(--dur-short) var(--ease-out) backwards;
+}
+.notice > .ico { margin-top: 3px; }
+.notice[data-tone="ok"] > .ico { color: var(--color-ok); }
+.notice[data-tone="warn"] > .ico { color: var(--color-warn); }
+.notice[data-tone="error"] > .ico { color: var(--color-error); }
+.notice-text { display: grid; gap: var(--space-3xs); min-width: 0; padding-top: 1px; }
+.notice-detail { max-height: 4.5em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--text-xs)/1.5 var(--font-mono); opacity: 0.8; }
+.notice .icon-btn { min-width: 24px; min-height: 24px; color: inherit; }
+.notice .icon-btn:hover { background: color-mix(in srgb, var(--color-paper) 16%, transparent); }
+.notice .icon-btn .ico { width: 14px; height: 14px; }
+@keyframes notice-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .notice { animation: none; } }

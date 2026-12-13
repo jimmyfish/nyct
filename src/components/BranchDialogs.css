@@ -1,0 +1,12 @@
+/* BranchDialogs: the asks' own additions. Reset's choice of what happens to the commits' edits sits in the asks'
+ * filled list (.ask-rows), one radio per line. */
+.bd-modes { display: grid; border-radius: var(--radius-control); background: var(--color-paper-3); }
+.dialog label.bd-mode { display: flex; align-items: flex-start; gap: var(--space-xs); margin: 0; padding: var(--space-xs) var(--space-sm); color: var(--color-ink-2); cursor: pointer; }
+.bd-mode + .bd-mode { border-top: 1px solid var(--color-rule); }
+.bd-mode input { margin: 3px 0 0; accent-color: var(--color-accent); cursor: pointer; }
+.bd-mode input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.bd-mode > span { display: grid; gap: var(--space-3xs); }
+.bd-mode b { color: var(--color-ink); font-weight: 600; }
+.bd-mode > span > span { color: var(--color-muted); font-size: var(--text-sm); }
+.bd-mode[data-tone="danger"] input:checked + span b { color: var(--color-error); }
+.dialog .bd-desc { min-height: 72px; resize: vertical; padding: var(--space-xs) var(--space-sm); font: var(--text-md)/1.5 var(--font-ui); }

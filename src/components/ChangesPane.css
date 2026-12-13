@@ -1,0 +1,36 @@
+/* ChangesPane: the changed files in the sidebar, the branch line, the file head and the empty states. From the
+ * preview's nyct.css. .side-acts, .rt-end, .sub-tools, .file-head, .dstat and the empty-state icon are also History's
+ * (HistoryPane.css, CommitInfo.css), with the same values: candidates for styles.css. */
+
+/* file rows: the include checkbox, the status letter and the name; the tree's folder rows say where it is */
+.row-check { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; margin-left: var(--space-3xs); cursor: pointer; }
+.row-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
+.row-check input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.row.file .row-main { padding-left: var(--space-3xs); }
+/* a file tree with checkboxes (Changes, a submodule's Changes): each row moves in 24px a level, its checkbox with it,
+ * so a child's box sits under its folder's caret. Down from each open folder's checkbox a guide line runs beside
+ * everything inside it */
+.tree .row:has(> .row-check)::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--space-3xs) + 13.5px); width: var(--indent, 0px); /* centred under the box: 2 + 14 - 0.5, crisp at 2x */ pointer-events: none;
+  background: repeating-linear-gradient(to right, var(--color-edge-soft) 0 1px, transparent 1px 24px);
+}
+
+/* the foot of the sidebar: the last commit, while it can still be undone */
+
+/* the branch line's right end: what main has, and Merge main in */
+
+/* the Diff / Whole file bar and the file head */
+.fh-tip { margin-left: auto; color: var(--color-muted); font-size: var(--text-sm); }
+
+/* empty states: nothing changed, nothing to commit */
+.es-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: var(--space-2xs); border-radius: 12px; background: var(--color-accent-soft); color: var(--color-link); }
+.es-big { gap: var(--space-xs); }
+.es-big strong { font-size: var(--text-xl); }
+.es-big > span:not(.es-icon):not(.es-actions) { max-width: 48ch; }
+.es-actions { display: flex; gap: var(--space-xs); margin-top: var(--space-sm); }
+
+@media (max-width: 1200px) {
+  .fh-tip { display: none; }
+  .rt-end > span { display: none; }
+  .sub-tools .btn { padding: 0 var(--space-xs); }
+}

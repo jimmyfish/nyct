@@ -1,0 +1,31 @@
+/* ConflictPane: the lines both sides share, then yours and theirs side by side, and the Result editor. From the
+ * preview's nyct.css (Merge conflict); the sidebar rows and .side-foot are ChangesPane.css. */
+/* a file's folder after its name in the conflict list, cut from the left */
+.row-dir { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-muted); font-size: var(--text-sm); direction: rtl; text-align: left; }
+.side-foot--merge { color: var(--color-ink-2); background: var(--color-paper-3); }
+.side-foot--merge > .ico { color: var(--color-warn); }
+
+.shared { flex: 0 0 auto; max-height: 35%; }
+.shared .diff { background: var(--color-paper-3); }
+.shared-note { padding: var(--space-2xs) var(--space-sm); border-top: 1px solid var(--color-rule); color: var(--color-muted); font-size: var(--text-sm); }
+.sides { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); }
+.side { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--color-rule); border-radius: var(--radius-control); overflow: hidden; }
+.side-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 48px; padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-sm); border-bottom: 1px solid var(--color-rule); background: var(--color-paper-3); }
+.sb-title { display: grid; min-width: 0; }
+.sb-title h3 { font-size: var(--text-md); font-weight: 600; max-width: none; }
+.sb-title span { color: var(--color-muted); font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn-sub { margin-left: var(--space-2xs); padding-left: var(--space-xs); border-left: 1px solid var(--color-rule); color: var(--color-muted); font-size: var(--text-sm); }
+.ln-only { background: var(--only-bg); }
+.ln-only .no { background: var(--only-no); color: var(--color-ink); font-weight: 600; }
+.ln-only .sign { color: var(--color-warn); font-weight: 700; }
+
+/* Result: the file's resolved text, edited by hand in the code font */
+.cx-text {
+  flex: 1; min-height: 0; width: 100%; resize: none; border: none; outline: none; padding: var(--space-xs) var(--space-sm);
+  background: var(--color-paper); color: var(--color-ink); font: var(--text-code)/1.65 var(--font-mono); white-space: pre; overflow: auto;
+}
+.cx-result:focus-within { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+@media (max-width: 60rem) {
+  .sides { grid-template-columns: minmax(0, 1fr); }
+}

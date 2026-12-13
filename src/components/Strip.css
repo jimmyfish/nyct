@@ -1,0 +1,28 @@
+/* Strip.tsx: the title strip's own rules (nyct.css). .app-strip, .ptabs, .ptab, .proj-tile and .strip-end are the
+ * shared kit */
+:root[data-platform="windows"] .app-strip, :root[data-platform="linux"] .app-strip { padding-left: var(--space-md); }
+.ptab.menu-open { background: var(--color-paper-2); }
+/* the open repository's tab joins the panel under it: it drops to the strip's foot, squares its bottom, and its
+ * feet flare out into the panel with a concave 10px curve (no 90° corner), so tab and panel read as one sheet */
+.ptab--project[aria-current="page"] { position: relative; align-self: flex-end; height: 40px; padding-bottom: var(--space-2xs); border-radius: 10px 10px 0 0; } /* 4px from the strip's top, 8px over the label, 4px under it keeps it level with the other tabs: (44 - 36) / 2 */
+.ptab--project[aria-current="page"]::before, .ptab--project[aria-current="page"]::after {
+  content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none;
+}
+.ptab--project[aria-current="page"]::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--color-paper) 10px); }
+.ptab--project[aria-current="page"]::after { right: -10px; background: radial-gradient(circle at 10px 0, transparent 9.5px, var(--color-paper) 10px); }
+/* room inside a repository tab: the tile sits 12px in from the edge, the × 8px, open or not, so switching never shifts a tab */
+.ptabs .ptab--project { padding-right: var(--space-xs); }
+/* room at the row's end for the open tab's right curve: the row scrolls sideways and would clip it on the last tab */
+.app-strip .ptabs { padding-right: var(--space-sm); }
+.ptabs .ptab--project .ptab-main { padding-left: var(--space-sm); }
+.ptab--project[aria-current="page"].menu-open { background: var(--color-paper); }
+/* Home has no panel to join: open, its tab is only its bolder name, no background */
+.ptabs > .ptab:not(.ptab--project)[aria-current="page"] { background: none; }
+/* a tab's name is centred on its lowercase letters, not its line box: trimmed to x-height and baseline, it sits
+ * level with the tile and the ×. Repository names are mostly lowercase; centred on cap height they read 1.3px low */
+.ptab-name, .ptab-parent { line-height: 1; text-box: trim-both ex alphabetic; }
+.ptab-parent { margin-left: var(--space-2xs); color: var(--color-muted); font-weight: 400; font-size: var(--text-sm); }
+.ptab[data-dragging] { opacity: 0.5; }
+/* a write running: what it is, beside Settings */
+.strip-busy { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 280px; color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip-busy .spinner { width: 12px; height: 12px; flex-shrink: 0; }
