@@ -1,17 +1,18 @@
 // The store's shape. One zustand store (src/store.ts) composed from slices in src/store/*.ts, each owning its own
 // actions; the state below is shared. A slice is `(set, get) => Actions`, like ypacapy's store/tabs.ts.
 import type { StoreApi } from "zustand";
-import type { Commit, LogEntry, Settings, Snapshot, Submodule, Workspace } from "../types";
+import type { Commit, LogEntry, Settings, Snapshot, Submodule, Workspace, WorktreeInfo } from "../types";
 import type { RepoActions } from "./repos";
 import type { ChangesActions } from "./changes";
 import type { HistoryActions } from "./history";
 import type { BranchActions } from "./branches";
 import type { StashActions } from "./stashes";
 import type { SubmoduleActions } from "./submodules";
+import type { WorktreeActions } from "./worktrees";
 import type { SettingsActions } from "./settings";
 
 /** the rail's screens, per repository tab */
-export type View = "changes" | "history" | "branches" | "stashes" | "submodules";
+export type View = "changes" | "history" | "branches" | "stashes" | "worktrees" | "submodules";
 
 /** Settings dialog panes: the repository's three, then Everywhere's */
 export type SettingsSection =
@@ -31,6 +32,7 @@ export type CtxMenu = { x: number; y: number; items: MenuItem[] };
  *  branches: "switch-branch", "new-branch" (arg: start), "rename-branch" (arg), "delete-branch" (arg), "merge" (arg), "rebase" (arg),
  *            "new-tag" (arg: hash), "delete-tag" (arg), "delete-remote-branch" (arg), "force-push"
  *  stashes: "drop-stash" (arg: hash), "stash-branch" (arg: hash)
+ *  worktrees: "add-worktree" (arg: a branch to preselect, optional), "remove-worktree" (arg: path), "lock-worktree" (arg: path)
  *  settings: "add-remote", "edit-remote" (arg: name) */
 export type DialogReq = { kind: string; root: string; arg?: string };
 
@@ -48,6 +50,8 @@ export type RepoState = {
   log: Commit[];
   /** null until read (only read when .gitmodules exists or the Submodules view opens) */
   submodules: Submodule[] | null;
+  /** null until the Worktrees view first opens; then refresh reads it again each time */
+  worktrees: WorktreeInfo[] | null;
   loading: boolean;
   /** an error reading the repository itself (not a failed action) */
   error: string | null;
@@ -65,6 +69,9 @@ export type RepoState = {
   branches: { selected: string | null };
   stashes: { selected: string | null; file: string | null };
   submodulesView: { selected: string | null };
+  /** selected: a worktree's path */
+  /** error: why the last read of the list failed (the pane shows it while worktrees is still null) */
+  worktreesView: { selected: string | null; error: string | null };
 };
 
 export type State = {
@@ -84,7 +91,7 @@ export type State = {
   busy: string | null;
 };
 
-export type Actions = RepoActions & ChangesActions & HistoryActions & BranchActions & StashActions & SubmoduleActions & SettingsActions;
+export type Actions = RepoActions & ChangesActions & HistoryActions & BranchActions & StashActions & SubmoduleActions & WorktreeActions & SettingsActions;
 export type Store = State & Actions;
 export type Set = StoreApi<Store>["setState"];
 export type Get = StoreApi<Store>["getState"];
@@ -94,7 +101,7 @@ export type Slice<A> = (set: Set, get: Get) => A;
 /** RepoActions (store/repos.ts) is the core every other slice may call:
  *  - act(root, label, fn): runs a write with busy set, then refresh(root); a thrown git error becomes a Notice
  *    and act resolves to undefined. Every write in every slice goes through act.
- *  - refresh(root): snapshot, log, submodules (when read before) and the command log, together.
+ *  - refresh(root): snapshot, log, submodules (when read before), worktrees (when read before) and the command log, together.
  *  - patchRepo(root, fn): an immutable update of one RepoState.
  *  - openDialog(kind, arg?) for the active tab, closeDialog()
  *  - notify(notice), openCtx(x, y, items), closeCtx(), openRepo(path, parent?), setView(root, view), openSettings(section?)

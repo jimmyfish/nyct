@@ -5,12 +5,14 @@ import type { View } from "../store/types";
 import { Icon, type IconName } from "./Icon";
 import { useSidebar } from "./RepoBar";
 
-/** The icon rail: the repository's screens, Submodules only when it has some, then at the foot the sidebar toggle
- *  (⌘\) and the command log. Labels live in tooltips and aria-labels, with the counts the preview gives them. */
+/** The icon rail: the repository's screens (Worktrees always, Submodules only when it has some), then at the foot the
+ *  sidebar toggle (⌘\) and the command log. Labels live in tooltips and aria-labels, with the counts the preview gives them. */
 export function Rail({ root }: { root: string }) {
   const view = useStore((s) => s.repos[root]?.view ?? "changes");
   const changes = useStore((s) => s.repos[root]?.snap?.changes.length ?? 0);
   const stashes = useStore((s) => s.repos[root]?.snap?.stashes.length ?? 0);
+  // the other worktrees: every one git lists but this window's
+  const worktrees = useStore((s) => Math.max(0, (s.repos[root]?.snap?.worktrees.length ?? 0) - 1));
   const subs = useStore((s) => s.repos[root]?.submodules?.length ?? 0);
   const logOpen = useStore((s) => s.logOpen);
   const sideHidden = useSidebar((s) => s.hidden);
@@ -36,6 +38,7 @@ export function Rail({ root }: { root: string }) {
       {item("history", "history", "History")}
       {item("branches", "git-branch", "Branches and tags")}
       {item("stashes", "archive", `Stashes (${stashes})`)}
+      {item("worktrees", "workflow", `Worktrees (${worktrees})`)}
       {subs > 0 && item("submodules", "layers", `Submodules (${subs})`)}
       <span className="rail-spacer" />
       <button type="button" className="rail-item side-toggle" aria-label={sideLabel} title={sideLabel} onClick={() => useSidebar.getState().toggle()}>

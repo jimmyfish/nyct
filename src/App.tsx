@@ -20,6 +20,8 @@ import { StashDialog } from "./components/StashDialog";
 import { StashPane } from "./components/StashPane";
 import { Strip } from "./components/Strip";
 import { SubmodulesPane } from "./components/SubmodulesPane";
+import { WorktreeDialogs } from "./components/WorktreeDialogs";
+import { WorktreesPane } from "./components/WorktreesPane";
 import { api } from "./lib/api";
 import { applyLook } from "./lib/look";
 import { listenMenu } from "./lib/menu";
@@ -109,6 +111,8 @@ function Pane({ repo }: { repo: RepoState }) {
       return <BranchesPane key={repo.root} root={repo.root} />;
     case "stashes":
       return <StashPane key={repo.root} root={repo.root} />;
+    case "worktrees":
+      return <WorktreesPane key={repo.root} root={repo.root} />;
     case "submodules":
       return <SubmodulesPane key={repo.root} root={repo.root} />;
     default:
@@ -222,6 +226,7 @@ export default function App() {
       <ForcePush />
       <BranchDialogs />
       <StashDialog />
+      <WorktreeDialogs />
       <DiscardDialog />
       <RemoteDialogHost />
       {settingsOpen && <SettingsModal />}

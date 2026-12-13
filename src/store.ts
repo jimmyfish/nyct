@@ -7,6 +7,7 @@ import { historyActions } from "./store/history";
 import { branchActions } from "./store/branches";
 import { stashActions } from "./store/stashes";
 import { submoduleActions } from "./store/submodules";
+import { worktreeActions } from "./store/worktrees";
 import { settingsActions } from "./store/settings";
 
 export type { CtxMenu, DialogReq, MenuItem, Notice, RepoState, SettingsSection, View } from "./store/types";
@@ -34,6 +35,7 @@ export const useStore = create<Store>()((set, get) => ({
   ...branchActions(set, get),
   ...stashActions(set, get),
   ...submoduleActions(set, get),
+  ...worktreeActions(set, get),
   ...settingsActions(set, get),
 }));
 

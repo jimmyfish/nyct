@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Commit, CommitDetail, DataPaths, FileStat, FontList, Forecast, GitTool, HomeHead, Identity, Lineage, LogEntry, Remote, RemoteOpts, RepoInfo, Settings, Snapshot, Submodule, Workspace } from "../types";
+import type { Commit, CommitDetail, DataPaths, FileStat, FontList, Forecast, GitTool, HomeHead, Identity, Lineage, LogEntry, Remote, RemoteOpts, RepoInfo, Settings, Snapshot, Submodule, Workspace, WorktreeInfo } from "../types";
 
 /** Every Tauri command, typed. Rust errors arrive as strings (git's own error text). `repo` is a repository root. */
 export const api = {
@@ -99,6 +99,23 @@ export const api = {
   submoduleRecord: (repo: string, paths: string[]) => invoke<void>("submodule_record", { repo, paths }),
   /** check out the recorded commit in each (git submodule update --init) */
   submoduleUpdate: (repo: string, paths: string[]) => invoke<void>("submodule_update", { repo, paths }),
+
+  // ---------- worktrees ----------
+  /** every worktree, main first; base: the branch each one's "Not on <base>" commits are counted against */
+  worktrees: (repo: string, base: string | null) => invoke<WorktreeInfo[]>("worktree_list", { repo, base }),
+  /** mode branch: check out an existing branch; new: create target from start (HEAD when null); detach: a tag or
+   *  commit. path is absolute; returns it */
+  worktreeAdd: (repo: string, path: string, mode: "branch" | "new" | "detach", target: string, start: string | null = null) =>
+    invoke<string>("worktree_add", { repo, path, mode, target, start }),
+  /** with stashFirst true, files not committed are stashed first; returns the stash hash, if any. The branch stays */
+  worktreeRemove: (repo: string, path: string, stashFirst: boolean) => invoke<string | null>("worktree_remove", { repo, path, stashFirst }),
+  /** reason "" locks it without one */
+  worktreeLock: (repo: string, path: string, reason: string) => invoke<void>("worktree_lock", { repo, path, reason }),
+  worktreeUnlock: (repo: string, path: string) => invoke<void>("worktree_unlock", { repo, path }),
+  /** forgets the worktrees whose folders are gone */
+  worktreePrune: (repo: string) => invoke<void>("worktree_prune", { repo }),
+  /** path: the folder's new location */
+  worktreeRepair: (repo: string, path: string) => invoke<void>("worktree_repair", { repo, path }),
 
   // ---------- identity and repository settings ----------
   /** repo null reads the global identity; scope says where name and email came from */

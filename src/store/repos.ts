@@ -6,6 +6,7 @@ import { api, errText } from "../lib/api";
 import { pruneFolds, readFolds, setFold, type FoldTree } from "../lib/folds";
 import { basename } from "../lib/platform";
 import type { Workspace } from "../types";
+import { pickWorktree } from "./worktrees";
 import type { MenuItem, Notice, RepoState, SettingsSection, Slice, View } from "./types";
 
 export type RepoActions = {
@@ -23,7 +24,7 @@ export type RepoActions = {
   /** moves a tab to an index in the strip */
   moveTab: (root: string, to: number) => void;
   setView: (root: string, view: View) => void;
-  /** snapshot, log, submodules and the command log, together */
+  /** snapshot, log, submodules, worktrees (once read) and the command log, together */
   refresh: (root: string) => Promise<void>;
   /** a write: queued behind any other, busy set while it runs, then refresh(root). A thrown git error becomes a
    *  Notice and act resolves to undefined */
@@ -74,6 +75,7 @@ export function newRepo(root: string, name: string, parent?: string): RepoState 
     snap: null,
     log: [],
     submodules: null,
+    worktrees: null,
     loading: true,
     error: null,
     changes: { selected: null, picks: {}, summary: "", description: "", tab: "diff" },
@@ -81,6 +83,7 @@ export function newRepo(root: string, name: string, parent?: string): RepoState 
     branches: { selected: null },
     stashes: { selected: null, file: null },
     submodulesView: { selected: null },
+    worktreesView: { selected: null, error: null },
   };
 }
 
@@ -231,6 +234,8 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
     setView: (root, view) => {
       if (!get().repos[root]) return;
       get().patchRepo(root, () => ({ view }));
+      // the worktrees are read the first time their view opens, then by every refresh
+      if (view === "worktrees" && get().repos[root].worktrees === null) void get().loadWorktrees(root);
     },
 
     refresh: async (root) => {
@@ -239,7 +244,10 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
       reads.set(root, n);
       get().patchRepo(root, () => ({ loading: true }));
       // .gitmodules is not in the snapshot, so the list is simply asked for; a repository without one gives []
-      const [snap, log, subs] = await Promise.allSettled([api.snapshot(root), api.log(root), api.submodules(root)]);
+      const snapRead = api.snapshot(root);
+      // the worktrees only once their view has read them, counted against the snapshot's default branch
+      const wtRead = get().repos[root].worktrees !== null ? snapRead.then((s) => api.worktrees(root, s.default_branch)) : Promise.resolve(null);
+      const [snap, log, subs, wts] = await Promise.allSettled([snapRead, api.log(root), api.submodules(root), wtRead]);
       void get().refreshLog();
       if (reads.get(root) !== n || !get().repos[root]) return;
       if (snap.status === "rejected") {
@@ -251,6 +259,9 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
         // an unborn branch has no log to read
         log: log.status === "fulfilled" ? log.value : snap.value.head.unborn ? [] : r.log,
         submodules: subs.status === "fulfilled" ? subs.value : (r.submodules ?? []),
+        ...(wts.status === "fulfilled" && wts.value
+          ? { worktrees: wts.value, worktreesView: { ...r.worktreesView, selected: pickWorktree(wts.value, r.worktreesView.selected), error: null } }
+          : {}),
         loading: false,
         error: null,
       }));

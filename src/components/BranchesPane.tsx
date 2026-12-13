@@ -115,6 +115,7 @@ export function BranchesPane({ root }: { root: string }) {
         ? []
         : [
             it("git-branch", "Switch to it", () => void st.checkoutBranch(root, r.name)),
+            it("folder-plus", "Open in a new worktree…", () => st.openDialog("add-worktree", r.name)),
             it("git-merge", `Merge into ${into}`, () => st.openDialog("merge", r.name), { disabled: !head.branch }),
             it("git-compare", `Compare with ${into}`, () => select(r)),
             "-" as const,

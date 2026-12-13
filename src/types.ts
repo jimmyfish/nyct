@@ -24,6 +24,9 @@ export type { Snapshot } from "./bindings/Snapshot";
 export type { Stash } from "./bindings/Stash";
 export type { Submodule } from "./bindings/Submodule";
 export type { Worktree } from "./bindings/Worktree";
+export type { WorktreeCommit } from "./bindings/WorktreeCommit";
+export type { WorktreeFile } from "./bindings/WorktreeFile";
+export type { WorktreeInfo } from "./bindings/WorktreeInfo";
 
 /** Settings, every pane under "Everywhere". Fonts: "" is the system face; sizes in px. */
 export type Settings = {

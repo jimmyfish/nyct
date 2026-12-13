@@ -1,0 +1,14 @@
+/* WorktreesPane.tsx: the rules only the Worktrees screen uses, from .hallmark/build/nyct.css (the wt- rules). Its rows,
+ * badges, the request line, the grid and the forecast are the shared ones (.row.commit, .ab, .sub-flag, .ab-note,
+ * .here-mark, .commit-field, .cf-branch, .grid, .forecast, .es-big), which other screens own. */
+/* "Open in this window" sits right after the badges, not pushed to the edge as on Branches */
+.wt-tree .row-main .here-mark { margin-left: var(--space-2xs); }
+/* "No other worktrees yet." under This window */
+.tree > .empty.wt-none { height: auto; padding: var(--space-sm) var(--space-md); }
+/* the loading bars: a badge's or a cell's place while each folder is read. Opacity only; still when motion is reduced */
+.wt-skel { display: inline-block; width: var(--w, 2.5rem); height: 10px; border-radius: 4px; background: var(--color-paper-2); animation: wt-pulse 1.2s var(--ease-in-out) infinite alternate; }
+@keyframes wt-pulse { to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .wt-skel { animation: none; } }
+/* Not committed: the status letter, the folder muted, then the file name */
+.grid td.wt-file { display: flex; align-items: center; gap: var(--space-xs); }
+.wt-file .muted { margin-right: calc(-1 * var(--space-xs)); }
