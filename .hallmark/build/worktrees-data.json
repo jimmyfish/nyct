@@ -1,0 +1,207 @@
+{
+ "main": "ledger-api",
+ "parent": "~/work",
+ "trees": [
+  {
+   "folder": ".",
+   "head": "85052e362545bee3b2c70f8ff8e762142cbbc63b",
+   "branch": "feat/csv-export",
+   "detached": false,
+   "locked": null,
+   "prunable": null,
+   "files": [
+    {
+     "st": " M",
+     "path": "src/export/csv.rs"
+    },
+    {
+     "st": "A ",
+     "path": "tests/export_csv.rs"
+    },
+    {
+     "st": "??",
+     "path": "fixtures/period-2026-11.csv"
+    }
+   ],
+   "last": {
+    "time": 1796972520,
+    "author": "Rin",
+    "subject": "Stream CSV rows instead of buffering the whole export"
+   },
+   "upstream": "origin/feat/csv-export",
+   "onOrigin": true,
+   "ahead": 1,
+   "behind": 0,
+   "log": [
+    {
+     "h": "85052e3",
+     "a": "Rin",
+     "t": 1796972520,
+     "s": "Stream CSV rows instead of buffering the whole export"
+    },
+    {
+     "h": "f5aa916",
+     "a": "Rin",
+     "t": 1796902800,
+     "s": "Name the export file after the ledger period"
+    },
+    {
+     "h": "3e43e28",
+     "a": "Rin",
+     "t": 1796813700,
+     "s": "Add an /exports route behind the reports scope"
+    }
+   ],
+   "describe": null
+  },
+  {
+   "folder": "../ledger-api-gzip",
+   "head": "5071d11b8a4ff4f124ee494912f37fb68b352675",
+   "branch": "feat/gzip-export",
+   "detached": false,
+   "locked": null,
+   "prunable": null,
+   "files": [],
+   "last": {
+    "time": 1796883000,
+    "author": "Wilmer",
+    "subject": "Compress exports with gzip"
+   },
+   "upstream": null,
+   "onOrigin": true,
+   "log": [
+    {
+     "h": "5071d11",
+     "a": "Wilmer",
+     "t": 1796883000,
+     "s": "Compress exports with gzip"
+    }
+   ],
+   "describe": null
+  },
+  {
+   "folder": "../ledger-api-parquet",
+   "head": "53ecf87354877d113b1f603346f83430e038553e",
+   "branch": "spike/parquet-export",
+   "detached": false,
+   "locked": null,
+   "prunable": "gitdir file points to non-existent location"
+  },
+  {
+   "folder": "../ledger-api-v1.4",
+   "head": "7a7343293365581febfee8a9fa1fa872f2a9d101",
+   "branch": null,
+   "detached": true,
+   "locked": "on the external drive",
+   "prunable": null,
+   "files": [],
+   "last": {
+    "time": 1796785320,
+    "author": "Adaeze",
+    "subject": "Close ledger periods at local midnight, not UTC"
+   },
+   "upstream": null,
+   "onOrigin": false,
+   "log": [],
+   "describe": "v1.4.0"
+  },
+  {
+   "folder": "../ledger-api-vat",
+   "head": "579a29b7e90967afc01faf8fa0f9289070511743",
+   "branch": "fix/vat-rounding",
+   "detached": false,
+   "locked": null,
+   "prunable": null,
+   "files": [
+    {
+     "st": " M",
+     "path": "src/tax/vat.rs"
+    },
+    {
+     "st": "??",
+     "path": "tests/vat_rounding.rs"
+    }
+   ],
+   "last": {
+    "time": 1796980320,
+    "author": "Rin",
+    "subject": "Round VAT half to even"
+   },
+   "upstream": null,
+   "onOrigin": false,
+   "log": [
+    {
+     "h": "579a29b",
+     "a": "Rin",
+     "t": 1796980320,
+     "s": "Round VAT half to even"
+    }
+   ],
+   "describe": null
+  }
+ ],
+ "runs": [
+  {
+   "args": "git worktree add ../ledger-api-gzip feat/gzip-export",
+   "ms": 14,
+   "code": 0,
+   "err": ""
+  },
+  {
+   "args": "git worktree add -b fix/vat-rounding ../ledger-api-vat main",
+   "ms": 18,
+   "code": 0,
+   "err": ""
+  },
+  {
+   "args": "git worktree add --detach ../ledger-api-v1.4 v1.4.0",
+   "ms": 12,
+   "code": 0,
+   "err": ""
+  },
+  {
+   "args": "git worktree lock --reason \"on the external drive\" ../ledger-api-v1.4",
+   "ms": 5,
+   "code": 0,
+   "err": ""
+  },
+  {
+   "args": "git worktree add -b spike/parquet-export ../ledger-api-parquet main",
+   "ms": 19,
+   "code": 0,
+   "err": ""
+  },
+  {
+   "args": "git worktree prune --dry-run --verbose",
+   "ms": 4,
+   "code": 0,
+   "err": "Removing worktrees/ledger-api-parquet: gitdir file points to non-existent location"
+  }
+ ],
+ "refusals": {
+  "branchInUse": {
+   "args": "git worktree add ../ledger-api-gzip-2 feat/gzip-export",
+   "ms": 6,
+   "code": 128,
+   "err": "fatal: 'feat/gzip-export' is already used by worktree at '~/work/ledger-api-gzip'"
+  },
+  "folderExists": {
+   "args": "git worktree add ../ledger-api-gzip main",
+   "ms": 5,
+   "code": 128,
+   "err": "fatal: '../ledger-api-gzip' already exists"
+  },
+  "removeDirty": {
+   "args": "git worktree remove ../ledger-api-vat",
+   "ms": 10,
+   "code": 128,
+   "err": "fatal: '../ledger-api-vat' contains modified or untracked files, use --force to delete it"
+  },
+  "removeLocked": {
+   "args": "git worktree remove ../ledger-api-v1.4",
+   "ms": 4,
+   "code": 128,
+   "err": "fatal: cannot remove a locked working tree, lock reason: on the external drive use 'remove -f -f' to override or unlock first"
+  }
+ }
+}

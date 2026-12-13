@@ -3,6 +3,7 @@ import * as D from "./data.mjs";
 import { homePages } from "./home-pages.mjs";
 import { launcherPages } from "./launcher-pages.mjs";
 import { iconPages } from "./icon-pages.mjs";
+import { worktreePages } from "./worktree-pages.mjs";
 import { doc, strip, rail, repoBar, commitLine, diffEditor, diffStat, overlays, logbar, ask, ic, st, esc, short, plural, when, dayGroup, full, iso, base, dir, pathTree, folderRow, highlight, extOf, MINUS } from "./kit.mjs";
 
 const H = D.snap.head;
@@ -479,6 +480,7 @@ export const pages = () => [
   { file: "submodules.html", html: submodules() },
   { file: "submodule-repo.html", html: subRepo() },
   { file: "conflict.html", html: conflictPage() },
+  ...worktreePages(),
   ...launcherPages(),
   ...homePages(),
   ...iconPages(),

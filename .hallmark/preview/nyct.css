@@ -757,3 +757,28 @@ body.row-resizing, body.row-resizing * { cursor: row-resize !important; user-sel
   .request-line { flex-wrap: wrap; }
   .request-line .url-field { flex-basis: 100%; }
 }
+
+/* ---------- Worktrees (proposal): the list, its loading bars, the Add dialog ---------- */
+a.row-main { text-decoration: none; }
+.row-main .here-mark { margin-left: var(--space-2xs); }
+.wt-none { padding: var(--space-sm) var(--space-md); }
+.wt-skel { display: inline-block; width: var(--w, 2.5rem); height: 10px; border-radius: 4px; background: var(--color-paper-2); animation: wt-pulse 1.2s var(--ease-in-out) infinite alternate; }
+@keyframes wt-pulse { to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .wt-skel { animation: none; } }
+.wt-file { display: flex; align-items: center; gap: var(--space-xs); }
+.wt-file .muted { margin-right: calc(-1 * var(--space-xs)); }
+.wt-add { width: 520px; }
+.wt-mode { justify-self: start; }
+.dialog .wt-branches { max-height: 220px; padding: var(--space-3xs); border: 1px solid var(--color-rule); border-radius: var(--radius-control); }
+.wt-branches li { min-height: 32px; }
+.wt-branches li .qo-tag { margin-left: auto; }
+.wt-branches li[aria-disabled="true"] { cursor: default; }
+.wt-branches li[aria-disabled="true"]:hover { background: none; }
+.wt-branches li[aria-disabled="true"] .qo-name { color: var(--color-muted); }
+.wt-branches li:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.dialog label .wt-folder { display: flex; gap: var(--space-xs); }
+.wt-folder .field { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: var(--text-code); }
+.wt-folder .field[aria-invalid="true"] { border-color: var(--color-error); }
+.dialog .wt-err { display: flex; align-items: flex-start; gap: var(--space-2xs); margin-top: calc(-1 * var(--space-sm)); color: var(--color-error); font-size: var(--text-sm); }
+.wt-err .ico { flex-shrink: 0; width: 14px; height: 14px; margin-top: var(--space-3xs); }
+.ask-note code { font: var(--text-code) var(--font-mono); color: var(--color-ink-2); }

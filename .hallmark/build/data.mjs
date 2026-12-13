@@ -89,6 +89,9 @@ export const stashDiffs = {
 // make-submodule-demo.mjs builds (the states copy the shape of a real superproject; names and messages are neutral)
 export const platform = { name: "platform", root: "~/work/platform", ...JSON.parse(fs.readFileSync(path.join(here, "submodules-data.json"), "utf8")) };
 
+// the Worktrees proposal: make-worktree-demo.mjs builds the demo repository, adds four worktrees and records them
+export const worktrees = JSON.parse(fs.readFileSync(path.join(here, "worktrees-data.json"), "utf8"));
+
 // measured against a copy of the demo repo (ms, exit code); clock times are the preview's
 export const commandLog = [
   { at: "18:37:02", args: "git stash apply --index stash@{0}", ms: 26, code: 0, write: true },

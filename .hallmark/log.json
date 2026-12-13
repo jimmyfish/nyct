@@ -1,5 +1,32 @@
 [
  {
+  "mode": "build",
+  "scope": "app",
+  "shape": "app screen: Worktrees pane, every checkout of the repository as a sidebar list, the picked one in the work area",
+  "theme": "brand: the ypacapy and voidHTTP kit (by request)",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "the picked worktree: its folder, branch, files not committed and what removing it keeps",
+  "nav": "title strip of repository tabs, rail item Worktrees",
+  "footer": "none (app)",
+  "imagery": "product built: recorded demo worktrees (make-worktree-demo.mjs)",
+  "photos": [],
+  "entry": "worktrees.html",
+  "fingerprint": "kit-worktrees-list-remove-forecast",
+  "sections": [
+   "worktrees",
+   "worktrees-loading",
+   "worktrees-empty",
+   "worktrees-gone",
+   "worktrees-add",
+   "worktrees-add-taken",
+   "worktrees-remove"
+  ],
+  "signature": "each worktree row carries its branch and its unsaved work, and removing one stashes that work first",
+  "waived": [],
+  "prompt": "new feature: a Worktrees pane (list, add, open, remove)",
+  "date": "2026-12-13"
+ },
+ {
   "mode": "redesign",
   "depth": "full",
   "scope": "app",

@@ -16,7 +16,7 @@ const ICONS = ["house", "x", "plus", "search", "settings", "chevron-down", "chev
   "file-diff", "history", "git-branch", "git-commit-horizontal", "git-merge", "git-compare", "archive", "archive-restore", "square-terminal",
   "arrow-up", "arrow-down", "cloud-download", "cloud", "undo-2", "rotate-ccw", "folder-git-2", "folder-open", "folder", "tag", "copy", "trash-2",
   "triangle-alert", "circle-check", "circle-alert", "panel-left-close", "panel-left-open", "chevrons-down-up", "chevrons-up-down", "columns-2", "rows-3", "external-link", "text", "file-pen-line",
-  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text"];
+  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text", "folder-plus", "lock", "workflow"];
 export const SPRITE = `<!-- icons: Phosphor Icons 2.1.1 duotone (MIT, phosphoricons.com), customised as in ypacapy -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 ${ICONS.map((n) => { if (!PH[n]) throw new Error(`no drawing for ${n}`); return `  <symbol id="i-${n}" viewBox="0 0 256 256"><g fill="none" stroke="none">${PH[n]}</g></symbol>`; }).join("\n")}
@@ -94,6 +94,7 @@ const SCREENS = [
   ["History", [["history", "History"]]],
   ["Branches", [["branches", "Branches"]]],
   ["Stashes", [["stash", "Stashes"]]],
+  ["Worktrees (proposal)", [["worktrees", "Four worktrees"], ["worktrees-loading", "Loading"], ["worktrees-empty", "None yet"], ["worktrees-gone", "Folder gone"], ["worktrees-add", "Add"], ["worktrees-add-taken", "Add: folder taken"], ["worktrees-remove", "Remove"]]],
   ["Submodules (platform)", [["submodules", "Submodules"], ["submodule-repo", "A submodule opened as a repository"]]],
   ["Merge conflict", [["conflict", "Merge conflict"]]],
   ["Settings", [["settings", "Settings"]]],
@@ -167,13 +168,14 @@ ${active === "first" ? "" : `
 }
 
 // ---------- rail ----------
-export function rail(active, { subs = 0 } = {}) {
+export function rail(active, { subs = 0, worktrees = D.worktrees.trees.length - 1 } = {}) {
   const item = (id, icon, label, href) => `<a class="rail-item" href="${href}" aria-label="${label}" title="${label}"${active === id ? ' aria-current="page"' : ""}>${ic(icon, "ico-lg")}</a>`;
   return `<nav class="rail" aria-label="Sections">
   ${item("changes", "file-diff", `Changes (${D.snap.changes.length})`, "./changes.html")}
   ${item("history", "history", "History", "./history.html")}
   ${item("branches", "git-branch", "Branches and tags", "./branches.html")}
   ${item("stash", "archive", `Stashes (${D.snap.stashes.length})`, "./stash.html")}
+  ${item("worktrees", "workflow", `Worktrees (${worktrees})`, "./worktrees.html")}
   ${subs ? item("submodules", "layers", `Submodules (${subs})`, "./submodules.html") : ""}
   <span class="rail-spacer"></span>
   <button type="button" class="rail-item side-toggle" aria-label="Hide the sidebar  ⌘\\" title="Hide the sidebar  ⌘\\">${ic("panel-left-close", "ico-lg")}</button>
@@ -320,8 +322,16 @@ export function ctxMenus() {
       { icon: "git-merge", label: `Merge into ${esc(h.branch)}`, not: "here" },
       { icon: "git-compare", label: `Compare with ${esc(h.branch)}`, not: "here" }, "-",
       { icon: "arrow-up", label: "Push to origin" }, { icon: "git-branch-plus", label: "New branch from here…" },
+      { icon: "folder-plus", label: "Open in a new worktree…", not: "here", href: "./worktrees-add.html" },
       { icon: "file-pen-line", label: "Rename…" }, { icon: "copy", label: "Copy name" }, "-",
       { icon: "trash-2", label: "Delete branch…", danger: true, not: "here" },
+    ]),
+    m("worktree", [
+      { icon: "external-link", label: "Open in a new tab", not: "here" }, { icon: "folder-open", label: "Show in Finder", not: "gone" },
+      { icon: "square-terminal", label: "Open in Terminal", not: "gone" }, { icon: "copy", label: "Copy path" }, "-",
+      { icon: "wrench", label: "Clean up", only: "gone" }, { icon: "folder-open", label: "Find the folder…", only: "gone" },
+      { icon: "lock", label: "Lock…", not: "locked" }, { icon: "lock", label: "Remove the lock", only: "locked" }, "-",
+      { icon: "trash-2", label: "Remove worktree…", danger: true, only: "removable", open: "wt-remove" },
     ]),
     m("remote", [
       { icon: "git-branch", label: "Check out as a local branch" }, { icon: "git-merge", label: `Merge into ${esc(h.branch)}` },
