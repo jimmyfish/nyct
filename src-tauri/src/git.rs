@@ -7,6 +7,7 @@
 //! - branches: switch, branches, tags, merge, rebase
 //! - remotes: fetch, pull, push, the remotes themselves
 //! - stash, conflicts, submodules
+//! - worktrees: each checkout's files, upstream and commits not on the base; add, remove, lock, prune, repair
 //! - config: identity, .gitignore, the git nyct runs
 //! - os: files in the OS (reveal, open in the editor, a terminal); not git, so not logged
 //! - home: what Home shows for each recent repository, read from files in its git dir; no git process runs
@@ -38,6 +39,7 @@ mod remotes;
 mod repo;
 mod stash;
 mod submodules;
+mod worktrees;
 
 pub use branches::*;
 pub use changes::*;
@@ -51,6 +53,7 @@ pub use remotes::*;
 pub use repo::*;
 pub use stash::*;
 pub use submodules::*;
+pub use worktrees::*;
 
 pub type GitResult<T> = Result<T, String>;
 
@@ -159,6 +162,8 @@ pub fn is_write(args: &[&str]) -> bool {
         // `git remote` and `git remote -v` list; add, remove, set-url and the rest change the config
         "remote" => rest.iter().find(|a| !a.starts_with('-')).is_some_and(|a| *a != "show" && *a != "get-url"),
         "submodule" => !matches!(rest.iter().find(|a| !a.starts_with('-')).copied(), None | Some("status") | Some("summary")),
+        // add, remove, lock, unlock, prune, repair and move change worktrees; list only reads them
+        "worktree" => !matches!(rest.iter().find(|a| !a.starts_with('-')).copied(), None | Some("list")),
         "config" => {
             if rest.iter().any(|a| a.starts_with("--get") || matches!(*a, "--list" | "-l")) {
                 return false;

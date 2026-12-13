@@ -299,6 +299,43 @@ pub async fn submodule_update(repo: String, paths: Vec<String>) -> Result<(), St
     blocking(move || git::submodule_update(&repo, &paths)).await
 }
 
+// ---------- worktrees ----------
+
+#[tauri::command]
+pub async fn worktree_list(repo: String, base: Option<String>) -> Result<Vec<git::WorktreeInfo>, String> {
+    blocking(move || git::worktree_list(&repo, base.as_deref())).await
+}
+
+#[tauri::command]
+pub async fn worktree_add(repo: String, path: String, mode: String, target: String, start: Option<String>) -> Result<String, String> {
+    blocking(move || git::worktree_add(&repo, &path, &mode, &target, start.as_deref())).await
+}
+
+#[tauri::command]
+pub async fn worktree_remove(repo: String, path: String, stash_first: bool) -> Result<Option<String>, String> {
+    blocking(move || git::worktree_remove(&repo, &path, stash_first)).await
+}
+
+#[tauri::command]
+pub async fn worktree_lock(repo: String, path: String, reason: String) -> Result<(), String> {
+    blocking(move || git::worktree_lock(&repo, &path, &reason)).await
+}
+
+#[tauri::command]
+pub async fn worktree_unlock(repo: String, path: String) -> Result<(), String> {
+    blocking(move || git::worktree_unlock(&repo, &path)).await
+}
+
+#[tauri::command]
+pub async fn worktree_prune(repo: String) -> Result<(), String> {
+    blocking(move || git::worktree_prune(&repo)).await
+}
+
+#[tauri::command]
+pub async fn worktree_repair(repo: String, path: String) -> Result<(), String> {
+    blocking(move || git::worktree_repair(&repo, &path)).await
+}
+
 // ---------- identity and repository settings ----------
 
 #[tauri::command]

@@ -792,3 +792,361 @@ fn home_heads_keeps_the_order_and_count_of_the_roots() {
     assert_eq!(list.iter().map(|h| h.exists).collect::<Vec<_>>(), vec![true, false, true, true]);
     assert!(git::home_heads(&[]).is_empty());
 }
+
+// ---------- worktrees ----------
+
+/// git prints worktree paths with symlinks resolved (/private/var/... on macOS for a /var/... temp folder), so the
+/// tests compare paths resolved too. A folder that is gone resolves through its parent.
+fn canon(p: &Path) -> PathBuf {
+    match p.canonicalize() {
+        Ok(c) => c,
+        Err(_) => p.parent().unwrap().canonicalize().unwrap().join(p.file_name().unwrap()),
+    }
+}
+
+fn same_path(a: &str, b: &Path) -> bool {
+    canon(Path::new(a)) == canon(b)
+}
+
+fn wt_at<'a>(list: &'a [git::WorktreeInfo], p: &Path) -> &'a git::WorktreeInfo {
+    list.iter().find(|w| same_path(&w.path, p)).unwrap_or_else(|| {
+        panic!("no worktree at {}: {:?}", p.display(), list.iter().map(|w| w.path.as_str()).collect::<Vec<_>>())
+    })
+}
+
+fn has_branch(repo: &Path, name: &str) -> bool {
+    sh_ok(repo, &["rev-parse", "--verify", "-q", &format!("refs/heads/{name}")])
+}
+
+/// A repo on main with one commit, and a linked worktree at `wt` on a new branch `side`. Returns (repo, wt).
+fn with_worktree(t: &Tmp) -> (PathBuf, PathBuf) {
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let wt = t.path("wt");
+    sh(&r, &["worktree", "add", "-q", "-b", "side", s(&wt)]);
+    (r, wt)
+}
+
+#[test]
+fn worktree_list_puts_main_first_and_marks_the_current_one() {
+    let t = Tmp::new("wt-list");
+    let (r, wt) = with_worktree(&t);
+    let head = sh(&r, &["rev-parse", "HEAD"]);
+
+    let list = git::worktree_list(s(&r), None).unwrap();
+    assert_eq!(list.len(), 2);
+    let m = &list[0];
+    assert!(same_path(&m.path, &r), "main first: {}", m.path);
+    assert!(m.main);
+    assert!(m.current, "called on the main path");
+    assert_eq!(m.branch.as_deref(), Some("main"));
+    assert_eq!(m.head.as_deref(), Some(head.as_str()));
+    assert_eq!(m.tag, None);
+    assert_eq!(m.locked, None);
+    assert_eq!(m.prunable, None);
+    assert!(m.files.is_empty());
+    assert_eq!(m.last.as_ref().map(|c| c.hash.as_str()), Some(head.as_str()));
+    assert_eq!(m.last.as_ref().map(|c| c.subject.as_str()), Some("first"));
+
+    let l = wt_at(&list, &wt);
+    assert!(!l.main);
+    assert!(!l.current);
+    assert_eq!(l.branch.as_deref(), Some("side"));
+    assert_eq!(l.tag, None);
+    assert_eq!(l.prunable, None);
+
+    // the same list, read from the linked worktree
+    let list = git::worktree_list(s(&wt), None).unwrap();
+    assert_eq!(list.len(), 2);
+    assert!(same_path(&list[0].path, &r), "still main first: {}", list[0].path);
+    assert!(list[0].main);
+    assert!(!list[0].current);
+    let l = wt_at(&list, &wt);
+    assert!(l.current, "called on the linked path");
+    assert!(!l.main);
+}
+
+#[test]
+fn worktree_list_reads_files_not_committed_in_each_worktree() {
+    let t = Tmp::new("wt-files");
+    let (r, wt) = with_worktree(&t);
+    write(&wt, "a.txt", "edited in the worktree\n");
+    std::fs::create_dir_all(wt.join("notes")).unwrap();
+    write(&wt, "notes/new.txt", "new\n");
+
+    let list = git::worktree_list(s(&r), None).unwrap();
+    assert!(list[0].files.is_empty(), "the main worktree is clean: {:?}", list[0].files);
+    let mut files: Vec<(String, String)> =
+        wt_at(&list, &wt).files.iter().map(|f| (f.xy.clone(), f.path.clone())).collect();
+    files.sort();
+    assert_eq!(
+        files,
+        vec![(" M".to_string(), "a.txt".to_string()), ("??".to_string(), "notes/new.txt".to_string())]
+    );
+}
+
+#[test]
+fn worktree_list_names_the_tag_of_a_detached_worktree() {
+    let t = Tmp::new("wt-tag");
+    let r = t.path("repo");
+    init(&r);
+    let first = commit_file(&r, "a.txt", "one\n", "first");
+    sh(&r, &["tag", "v1"]);
+    commit_file(&r, "a.txt", "two\n", "second");
+    let wt = t.path("wt");
+    sh(&r, &["worktree", "add", "-q", "--detach", s(&wt), "v1"]);
+
+    let list = git::worktree_list(s(&r), None).unwrap();
+    let l = wt_at(&list, &wt);
+    assert_eq!(l.branch, None);
+    assert_eq!(l.tag.as_deref(), Some("v1"));
+    assert_eq!(l.head.as_deref(), Some(first.as_str()));
+    assert_eq!(list[0].tag, None, "a worktree on a branch has no tag");
+}
+
+#[test]
+fn worktree_list_gives_commits_not_on_base_newest_first() {
+    let t = Tmp::new("wt-notonbase");
+    let (r, wt) = with_worktree(&t);
+    let c1 = commit_file(&wt, "b.txt", "one\n", "side one");
+    let c2 = commit_file(&wt, "b.txt", "two\n", "side two");
+
+    let list = git::worktree_list(s(&r), Some("main")).unwrap();
+    let l = wt_at(&list, &wt);
+    assert_eq!(l.not_on_base.iter().map(|c| c.hash.as_str()).collect::<Vec<_>>(), vec![c2.as_str(), c1.as_str()]);
+    assert_eq!(l.not_on_base[0].subject, "side two");
+    assert_eq!(l.not_on_base[0].author, "nyct test");
+    assert!(l.not_on_base[0].time > 0);
+    assert_eq!(l.last.as_ref().map(|c| c.hash.as_str()), Some(c2.as_str()));
+    assert!(list[0].not_on_base.is_empty(), "main has nothing that main lacks");
+
+    let list = git::worktree_list(s(&r), None).unwrap();
+    assert!(list.iter().all(|w| w.not_on_base.is_empty()), "no base, no list");
+}
+
+#[test]
+fn worktree_list_sees_a_branch_pushed_without_upstream_as_on_remote() {
+    let t = Tmp::new("wt-onremote");
+    let (r, _origin) = with_origin(&t);
+    let wt = t.path("wt");
+    sh(&r, &["worktree", "add", "-q", "-b", "side", s(&wt)]);
+
+    let list = git::worktree_list(s(&r), None).unwrap();
+    let l = wt_at(&list, &wt);
+    assert!(!l.on_remote, "a local-only branch");
+    assert_eq!(l.upstream, None);
+    assert!(list[0].on_remote, "main tracks origin/main");
+    assert_eq!(list[0].upstream.as_deref(), Some("origin/main"));
+
+    sh(&r, &["push", "-q", "origin", "side"]);
+    let list = git::worktree_list(s(&r), None).unwrap();
+    let l = wt_at(&list, &wt);
+    assert!(l.on_remote, "refs/remotes/origin/side exists");
+    assert_eq!(l.upstream, None, "pushed without -u");
+}
+
+#[test]
+fn worktree_list_marks_a_deleted_folder_prunable_and_prune_drops_it() {
+    let t = Tmp::new("wt-prunable");
+    let (r, wt) = with_worktree(&t);
+    std::fs::remove_dir_all(&wt).unwrap();
+
+    let list = git::worktree_list(s(&r), None).unwrap();
+    assert_eq!(list.len(), 2, "git still lists it");
+    let l = wt_at(&list, &wt);
+    assert!(l.prunable.is_some());
+    assert!(l.files.is_empty());
+    assert!(l.last.is_none());
+    assert_eq!(list[0].prunable, None);
+
+    git::worktree_prune(s(&r)).unwrap();
+    let list = git::worktree_list(s(&r), None).unwrap();
+    assert_eq!(list.len(), 1);
+    assert!(same_path(&list[0].path, &r));
+    assert!(has_branch(&r, "side"), "pruning keeps the branch");
+}
+
+#[test]
+fn worktree_add_an_existing_branch() {
+    let t = Tmp::new("wt-add-branch");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    sh(&r, &["branch", "feat"]);
+    let wt = t.path("wt");
+
+    let out = git::worktree_add(s(&r), s(&wt), "branch", "feat", None).unwrap();
+    assert!(same_path(&out, &wt), "returns the path: {out}");
+    assert!(wt.join("a.txt").exists());
+    assert_eq!(sh(&wt, &["rev-parse", "--abbrev-ref", "HEAD"]), "feat");
+    let list = git::worktree_list(s(&r), None).unwrap();
+    assert_eq!(wt_at(&list, &wt).branch.as_deref(), Some("feat"));
+}
+
+#[test]
+fn worktree_add_a_new_branch_from_a_start_or_from_head() {
+    let t = Tmp::new("wt-add-new");
+    let r = t.path("repo");
+    init(&r);
+    let first = commit_file(&r, "a.txt", "one\n", "first");
+    let second = commit_file(&r, "a.txt", "two\n", "second");
+
+    let wt = t.path("wt");
+    let out = git::worktree_add(s(&r), s(&wt), "new", "feat/x", Some(first.as_str())).unwrap();
+    assert!(same_path(&out, &wt), "returns the path: {out}");
+    assert_eq!(sh(&wt, &["rev-parse", "--abbrev-ref", "HEAD"]), "feat/x");
+    assert_eq!(sh(&wt, &["rev-parse", "HEAD"]), first);
+    assert!(has_branch(&r, "feat/x"));
+
+    let wt2 = t.path("wt2");
+    git::worktree_add(s(&r), s(&wt2), "new", "feat/y", None).unwrap();
+    assert_eq!(sh(&wt2, &["rev-parse", "--abbrev-ref", "HEAD"]), "feat/y");
+    assert_eq!(sh(&wt2, &["rev-parse", "HEAD"]), second, "no start: from HEAD");
+}
+
+#[test]
+fn worktree_add_detached_on_a_tag() {
+    let t = Tmp::new("wt-add-detach");
+    let r = t.path("repo");
+    init(&r);
+    let first = commit_file(&r, "a.txt", "one\n", "first");
+    sh(&r, &["tag", "v1"]);
+    commit_file(&r, "a.txt", "two\n", "second");
+    let wt = t.path("wt");
+
+    let out = git::worktree_add(s(&r), s(&wt), "detach", "v1", None).unwrap();
+    assert!(same_path(&out, &wt), "returns the path: {out}");
+    assert_eq!(sh(&wt, &["rev-parse", "HEAD"]), first);
+    let list = git::worktree_list(s(&r), None).unwrap();
+    let l = wt_at(&list, &wt);
+    assert_eq!(l.branch, None);
+    assert_eq!(l.tag.as_deref(), Some("v1"));
+}
+
+#[test]
+fn worktree_add_refuses_a_folder_that_exists() {
+    let t = Tmp::new("wt-add-exists");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let wt = t.path("taken");
+    std::fs::create_dir_all(&wt).unwrap();
+    write(&wt, "keep.txt", "mine\n");
+
+    let err = git::worktree_add(s(&r), s(&wt), "new", "feat", None).unwrap_err();
+    assert!(err.contains("already exists"), "{err}");
+    assert_eq!(read(&wt, "keep.txt"), "mine\n", "the folder is left alone");
+    assert_eq!(git::worktree_list(s(&r), None).unwrap().len(), 1);
+    assert!(!has_branch(&r, "feat"), "nothing ran");
+}
+
+#[test]
+fn worktree_add_refuses_a_branch_checked_out_elsewhere() {
+    let t = Tmp::new("wt-add-taken");
+    let (r, _wt) = with_worktree(&t);
+
+    let wt2 = t.path("wt2");
+    assert!(git::worktree_add(s(&r), s(&wt2), "branch", "main", None).is_err(), "main is checked out in repo");
+    assert!(git::worktree_add(s(&r), s(&wt2), "branch", "side", None).is_err(), "side is checked out in wt");
+    assert_eq!(git::worktree_list(s(&r), None).unwrap().len(), 2);
+}
+
+#[test]
+fn worktree_remove_a_clean_worktree_keeps_its_branch() {
+    let t = Tmp::new("wt-remove-clean");
+    let (r, wt) = with_worktree(&t);
+    let wt2 = t.path("wt2");
+    sh(&r, &["worktree", "add", "-q", "-b", "other", s(&wt2)]);
+
+    assert_eq!(git::worktree_remove(s(&r), s(&wt), false).unwrap(), None);
+    assert!(!wt.exists());
+    assert!(has_branch(&r, "side"));
+
+    // stash_first on a clean worktree: nothing to stash
+    assert_eq!(git::worktree_remove(s(&r), s(&wt2), true).unwrap(), None);
+    assert!(!wt2.exists());
+    assert!(has_branch(&r, "other"));
+    assert!(stash_hashes(&r).is_empty());
+
+    let list = git::worktree_list(s(&r), None).unwrap();
+    assert_eq!(list.len(), 1);
+}
+
+#[test]
+fn worktree_remove_with_stash_first_keeps_the_files_in_a_stash() {
+    let t = Tmp::new("wt-remove-stash");
+    let (r, wt) = with_worktree(&t);
+    write(&wt, "a.txt", "edited in the worktree\n");
+    write(&wt, "new.txt", "new\n");
+
+    let hash = git::worktree_remove(s(&r), s(&wt), true).unwrap().expect("a stash hash");
+    assert!(!wt.exists());
+    assert!(has_branch(&r, "side"), "the branch is never deleted");
+    assert_eq!(stash_hashes(&r), vec![hash.clone()], "the stash is in the repository's shared stash list");
+    let msg = sh(&r, &["stash", "list", "--format=%s"]);
+    assert!(msg.contains("nyct: removed worktree"), "{msg}");
+    assert!(sh(&r, &["stash", "show", "--name-only", &hash]).contains("a.txt"));
+    assert_eq!(git::worktree_list(s(&r), None).unwrap().len(), 1);
+}
+
+#[test]
+fn worktree_remove_without_stash_forces_it() {
+    let t = Tmp::new("wt-remove-force");
+    let (r, wt) = with_worktree(&t);
+    write(&wt, "a.txt", "edited in the worktree\n");
+    write(&wt, "new.txt", "new\n");
+
+    assert_eq!(git::worktree_remove(s(&r), s(&wt), false).unwrap(), None);
+    assert!(!wt.exists());
+    assert!(has_branch(&r, "side"));
+    assert!(stash_hashes(&r).is_empty());
+    assert_eq!(git::worktree_list(s(&r), None).unwrap().len(), 1);
+}
+
+#[test]
+fn worktree_lock_blocks_remove_until_unlocked() {
+    let t = Tmp::new("wt-lock");
+    let (r, wt) = with_worktree(&t);
+
+    git::worktree_lock(s(&r), s(&wt), "on a USB disk").unwrap();
+    let list = git::worktree_list(s(&r), None).unwrap();
+    assert_eq!(wt_at(&list, &wt).locked.as_deref(), Some("on a USB disk"));
+    assert_eq!(list[0].locked, None);
+    let err = git::worktree_remove(s(&r), s(&wt), false).unwrap_err();
+    assert!(err.contains("Unlock it first"), "{err}");
+    assert!(err.contains("on a USB disk"), "{err}");
+    assert!(wt.exists());
+
+    git::worktree_unlock(s(&r), s(&wt)).unwrap();
+    assert_eq!(wt_at(&git::worktree_list(s(&r), None).unwrap(), &wt).locked, None);
+
+    // no reason: locked all the same
+    git::worktree_lock(s(&r), s(&wt), "").unwrap();
+    assert_eq!(wt_at(&git::worktree_list(s(&r), None).unwrap(), &wt).locked.as_deref(), Some(""));
+    let err = git::worktree_remove(s(&r), s(&wt), false).unwrap_err();
+    assert!(err.contains("Unlock it first"), "{err}");
+
+    git::worktree_unlock(s(&r), s(&wt)).unwrap();
+    assert_eq!(git::worktree_remove(s(&r), s(&wt), false).unwrap(), None);
+    assert!(!wt.exists());
+    assert_eq!(git::worktree_list(s(&r), None).unwrap().len(), 1);
+}
+
+#[test]
+fn worktree_repair_follows_a_moved_folder() {
+    let t = Tmp::new("wt-repair");
+    let (r, wt) = with_worktree(&t);
+    let moved = t.path("wt-moved");
+    std::fs::rename(&wt, &moved).unwrap();
+
+    git::worktree_repair(s(&r), s(&moved)).unwrap();
+    let list = git::worktree_list(s(&r), None).unwrap();
+    assert_eq!(list.len(), 2);
+    assert!(!list.iter().any(|w| same_path(&w.path, &wt)), "the old path is gone from the list");
+    let l = wt_at(&list, &moved);
+    assert_eq!(l.prunable, None);
+    assert_eq!(l.branch.as_deref(), Some("side"));
+    assert!(l.last.is_some());
+    assert_eq!(sh(&moved, &["rev-parse", "--abbrev-ref", "HEAD"]), "side");
+}
