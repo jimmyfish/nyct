@@ -1,10 +1,10 @@
 # Graph Report - nyct  (2026-12-13)
 
 ## Corpus Check
-- 127 files · ~236,507 words
+- 127 files · ~241,963 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 42 file(s) not represented in the graph (top: .css 34, (none) 4, .lock 1)
-- WARNING: 42 of 210 files seen (20%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 43 file(s) not represented in the graph (top: .css 35, (none) 4, .lock 1)
+- WARNING: 43 of 213 files seen (20%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 1201 nodes · 3486 edges · 55 communities (44 shown, 11 thin omitted)
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8194557e`
+- Built from commit: `dadd4d10`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -290,11 +290,11 @@ _Questions this graph is uniquely positioned to answer:_
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `repos.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.13846153846153847 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `HistoryPane.tsx`, `package.json`, `Icon.tsx`, `useStore`, `dependencies`, `CommandLog.tsx`, `Icon`, `platform.ts`, `Home.tsx`, `ChangesPane.tsx`, `themes.ts`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `useStore` connect `useStore` to `repos.ts`, `HistoryPane.tsx`, `src/types.ts`, `store.ts`, `Icon.tsx`, `CommandLog.tsx`, `react`, `Icon`, `Home.tsx`, `ChangesPane.tsx`, `themes.ts`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Should `HistoryPane.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.05039967484080748 - nodes in this community are weakly interconnected._
-- **Why does `useStore` connect `useStore` to `repos.ts`, `HistoryPane.tsx`, `src/types.ts`, `store.ts`, `Icon.tsx`, `CommandLog.tsx`, `react`, `Icon`, `Home.tsx`, `ChangesPane.tsx`, `themes.ts`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `HistoryPane.tsx`, `package.json`, `Icon.tsx`, `useStore`, `dependencies`, `CommandLog.tsx`, `Icon`, `platform.ts`, `Home.tsx`, `ChangesPane.tsx`, `themes.ts`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Should `src/types.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10099573257467995 - nodes in this community are weakly interconnected._
