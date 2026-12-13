@@ -54,7 +54,7 @@ function fileTree(fl, cur) {
       <button type="button" class="icon-btn row-more" aria-label="More for ${esc(e.name)}" aria-haspopup="menu" title="More, or right-click the row">${ic("ellipsis")}</button>
     </div>`).join("\n    ");
 }
-function changes({ empty = false } = {}) {
+function changes({ empty = false, as } = {}) {
   const fl = empty ? [] : files();
   const sel = fl[0];
   const inc = fl.filter((f) => f.staged).length;
@@ -90,7 +90,7 @@ ${pane}
 ${empty
     ? commitLine({ disabled: true, placeholder: "Nothing to commit", btn: "Commit", primary: false, title: "Change a file first" })
     : commitLine({ count: inc, disabled: !inc, title: "Tick a file first" })}`;
-  return shell({ screen: empty ? "changes-empty" : "changes", title: `Changes, ${H.branch}, nyct`, active: "changes", sidebar, work, env });
+  return shell({ screen: as ?? (empty ? "changes-empty" : "changes"), title: `Changes, ${H.branch}, nyct`, active: "changes", sidebar, work, env });
 }
 
 // ---------- History ----------
@@ -482,5 +482,5 @@ export const pages = () => [
   ...launcherPages(),
   ...homePages(),
   ...iconPages(),
-  { file: "settings.html", html: changes().replace("<body", '<body data-open-on-load="settings"').replace('<option value="./changes.html" selected>', '<option value="./changes.html">').replace('<option value="./settings.html">', '<option value="./settings.html" selected>') },
+  { file: "settings.html", html: changes({ as: "settings" }).replace("<body", '<body data-open-on-load="settings"') },
 ];

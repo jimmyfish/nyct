@@ -1,5 +1,8 @@
 // Interactions for the nyct preview: theme switch, screen picker, menus, asks, switch branch, line picking,
 // the summary counter, select-all, row selection and the command log. Runs in the browser.
+// A plain script in its own scope, not a module: browsers refuse module scripts on file:// pages, which left the preview static
+(() => {
+"use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
@@ -12,6 +15,16 @@ const st = (() => { try { return { ...TH_DEF, ...JSON.parse(localStorage.getItem
 const saveLook = () => { try { localStorage.setItem("nyct-pv-look", JSON.stringify(st)); } catch {} };
 $$("[data-theme-set]").forEach((b) => b.addEventListener("click", () => { st.os = b.dataset.themeSet; applyLook(); }));
 $("[data-pv-screen]")?.addEventListener("change", (e) => { location.href = e.target.value; });
+// the screen's states, as in ypacapy: a picker, ◁ ▷ beside it, and [ and ] from the keyboard
+const pvState = $("[data-pv-state]");
+const pvStep = (d) => { const o = pvState?.options[pvState.selectedIndex + d]; if (o) location.href = o.value; };
+pvState?.addEventListener("change", () => { location.href = pvState.value; });
+document.querySelectorAll("[data-pv-step]").forEach((b) => b.addEventListener("click", () => pvStep(Number(b.dataset.pvStep))));
+document.addEventListener("keydown", (e) => {
+  if (!pvState || e.metaKey || e.ctrlKey || e.altKey || (e.key !== "[" && e.key !== "]")) return;
+  if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+  e.preventDefault(); pvStep(e.key === "[" ? -1 : 1);
+});
 
 // ---------- menus on the joined buttons ----------
 function closeMenus(except) {
@@ -887,3 +900,4 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-fold-all
     });
   }
 }
+})();

@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (the ypacapy and voidHTTP kit)
- * preview chrome only: the screen picker and the theme switch above the app; never ported into the app · v2.0.0
+ * preview chrome only: the screen and state pickers and the theme switch above the app; never ported into the app · v2.0.0
  * source: ypacapy/.hallmark/build/preview.css, the .pv-bar part */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, preview chrome stays plain so the app below it reads first */
 /* Hallmark · dismissed F4 · the pressed buttons in .pv-bar are preview chrome, never ported; Commit is the one filled primary of the app */
@@ -9,16 +9,21 @@ body { display: flex; flex-direction: column; height: 100%; }
   overflow-x: auto; scrollbar-width: none; white-space: nowrap; position: relative; z-index: calc(var(--z-modal) + 1);
   background: var(--color-paper); border-bottom: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted);
 }
-.pv-bar strong { color: var(--color-ink); }
 .pv-bar label { display: flex; align-items: center; gap: var(--space-2xs); }
 .pv-bar select {
   height: 26px; max-width: 280px; border: 1px solid var(--color-field-edge); border-radius: 6px;
-  background: var(--color-paper); color: var(--color-ink); padding: 0 var(--space-2xs); font: inherit; font-weight: 600;
+  background: var(--color-paper); color: var(--color-ink); padding: 0 var(--space-2xs); font: inherit;
 }
+.pv-pick select[data-pv-screen] { font-weight: 600; }
+.pv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pv-states { display: flex; align-items: center; gap: var(--space-3xs); padding-left: var(--space-sm); border-left: 1px solid var(--color-rule); }
+.pv-count { padding-left: var(--space-2xs); font-variant-numeric: tabular-nums; }
 .pv-bar select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .pv-theme { display: flex; gap: var(--space-3xs); margin-left: auto; }
 .pv-bar button { height: 26px; padding: 0 var(--space-xs); border: 1px solid transparent; border-radius: var(--radius-control); background: none; color: var(--color-muted); white-space: nowrap; }
-.pv-bar button:hover { color: var(--color-ink); background: var(--color-paper-3); }
+.pv-bar .pv-step { width: 26px; padding: 0; display: grid; place-items: center; }
+.pv-bar button:hover:not(:disabled) { color: var(--color-ink); background: var(--color-paper-3); }
+.pv-bar button:disabled { color: var(--color-placeholder); background: none; cursor: default; }
 .pv-bar button[aria-pressed="true"] { color: var(--color-link); background: var(--color-accent-soft); font-weight: 600; }
 .pv-bar button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .pv-muted { color: var(--color-muted); }

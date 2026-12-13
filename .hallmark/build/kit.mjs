@@ -12,7 +12,7 @@ export { highlight, extOf };
 // recentring), vendored in phosphor-data.json. "from" there says where each drawing came from: ypacapy's
 // src/components/phosphor.ts, voidHTTP's Phosphor map, or @phosphor-icons/core for the git names neither app draws.
 const PH = JSON.parse(fs.readFileSync(new URL("./phosphor-data.json", import.meta.url), "utf8")).icons;
-const ICONS = ["house", "x", "plus", "search", "settings", "chevron-down", "chevron-right", "chevron-up", "ellipsis", "check",
+const ICONS = ["house", "x", "plus", "search", "settings", "chevron-down", "chevron-right", "chevron-left", "chevron-up", "ellipsis", "check",
   "file-diff", "history", "git-branch", "git-commit-horizontal", "git-merge", "git-compare", "archive", "archive-restore", "square-terminal",
   "arrow-up", "arrow-down", "cloud-download", "cloud", "undo-2", "rotate-ccw", "folder-git-2", "folder-open", "folder", "tag", "copy", "trash-2",
   "triangle-alert", "circle-check", "circle-alert", "panel-left-close", "panel-left-open", "chevrons-down-up", "chevrons-up-down", "columns-2", "rows-3", "external-link", "text", "file-pen-line",
@@ -86,10 +86,30 @@ export const WORD = { M: "Modified", A: "Added", D: "Deleted", N: "New, not trac
 export const st = (l) => `<span class="st st-${l}" title="${WORD[l]}"><span aria-hidden="true">${l}</span><span class="visually-hidden">${WORD[l]}</span></span>`;
 
 // ---------- the document ----------
-const SCREENS = [["home-proposal", "Home B, proposal"], ["home", "Home B"], ["home-many", "Home B, 12 repositories"], ["home-filter", "Home B, finding \"ca\""], ["home-none", "Home B, nothing found"], ["home-merging", "Home B, merge in progress"], ["home-empty", "Home B, first run"],
-  ["home-a-proposal", "Home A (later), proposal"], ["home-a", "Home A"], ["home-a-clean", "Home A, clean and behind"], ["home-a-conflict", "Home A, merge conflict"], ["home-a-many", "Home A, 12 repositories"], ["home-a-fresh-main", "Home A, new branch from main"], ["home-a-fresh-feature", "Home A, new branch from a feature branch"], ["home-a-empty", "Home A, first run"], ["changes", "Changes"], ["changes-empty", "Changes, nothing to commit"], ["history", "History"], ["branches", "Branches"], ["stash", "Stashes"], ["submodules", "Submodules (platform)"], ["submodule-repo", "A submodule opened as a repository"], ["settings", "Settings"], ["conflict", "Merge conflict"], ["icons", "App icon, Diff slip"]];
+// one row, as ypacapy's bar: screens and states are pickers, not one long list. [ and ] step the states.
+const SCREENS = [
+  ["Home B (proposal)", [["home-proposal", "Proposal"], ["home", "Three repositories"], ["home-many", "12 repositories"], ["home-filter", "Finding \"ca\""], ["home-none", "Nothing found"], ["home-merging", "Merge in progress"], ["home-empty", "First run"]]],
+  ["Home A (later)", [["home-a-proposal", "Proposal"], ["home-a", "Home"], ["home-a-clean", "Clean and behind"], ["home-a-conflict", "Merge conflict"], ["home-a-many", "12 repositories"], ["home-a-fresh-main", "New branch from main"], ["home-a-fresh-feature", "New branch from a feature branch"], ["home-a-empty", "First run"]]],
+  ["Changes", [["changes", "Files changed"], ["changes-empty", "Nothing to commit"]]],
+  ["History", [["history", "History"]]],
+  ["Branches", [["branches", "Branches"]]],
+  ["Stashes", [["stash", "Stashes"]]],
+  ["Submodules (platform)", [["submodules", "Submodules"], ["submodule-repo", "A submodule opened as a repository"]]],
+  ["Merge conflict", [["conflict", "Merge conflict"]]],
+  ["Settings", [["settings", "Settings"]]],
+  ["App icon", [["icons", "Diff slip"]]],
+];
 export function doc({ title, screen, body }) {
-  const opt = SCREENS.map(([f, l]) => `<option value="./${f}.html"${f === screen ? " selected" : ""}>${l}</option>`).join("");
+  const gi = Math.max(0, SCREENS.findIndex(([, s]) => s.some(([f]) => f === screen)));
+  const states = SCREENS[gi][1], si = Math.max(0, states.findIndex(([f]) => f === screen));
+  const opt = SCREENS.map(([l, s], i) => `<option value="./${s[0][0]}.html"${i === gi ? " selected" : ""}>${esc(l)}</option>`).join("");
+  const stateBar = states.length > 1 ? `
+  <div class="pv-states" role="group" aria-label="States">
+    <button type="button" class="pv-step" data-pv-step="-1" aria-label="Previous state" title="Previous state ([)"${si === 0 ? " disabled" : ""}>${ic("chevron-left")}</button>
+    <label class="pv-pick"><span class="pv-sr">State</span> <select data-pv-state>${states.map(([f, l], i) => `<option value="./${f}.html"${i === si ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+    <button type="button" class="pv-step" data-pv-step="1" aria-label="Next state" title="Next state (])"${si === states.length - 1 ? " disabled" : ""}>${ic("chevron-right")}</button>
+    <span class="pv-count">${si + 1} of ${states.length}</span>
+  </div>` : "";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -103,9 +123,7 @@ export function doc({ title, screen, body }) {
 <body>
 ${SPRITE}
 <header class="pv-bar">
-  <strong>nyct preview</strong>
-  <label class="pv-pick">Screen <select data-pv-screen aria-label="Screen">${opt}</select></label>
-  <span class="pv-muted">Preview controls only. Not part of the app.</span>
+  <label class="pv-pick"><span>Screen</span> <select data-pv-screen>${opt}</select></label>${stateBar}
   <div class="pv-theme" role="group" aria-label="Theme">
     <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
     <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
@@ -118,7 +136,7 @@ ${body}
 </div>
 <noscript><p class="pv-muted">Line picking, menus, dialogs and the command log need JavaScript. The rest is static.</p></noscript>
 <script src="./themes.js"></script>
-<script type="module" src="./page.js"></script>
+<script defer src="./page.js"></script>
 </body>
 </html>
 `;

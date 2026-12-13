@@ -16,9 +16,9 @@
 /* Hallmark · dismissed 29 · .backdrop blurs the app behind a dialog, the kit's modal backdrop in both apps, not a glass panel */
 /* Hallmark · dismissed F1 · the straight quotes sit inside Rust source in the diffs and inside git's own merge message, where they are data */
 /* Hallmark · dismissed 30b · the sprite ids keep Lucide names, as ypacapy's Icon.tsx exports do; every drawing is Phosphor duotone (phosphor-data.json) */
-@import url("./tokens.css");
-@import url("./base.css");
-@import url("./kit.css");
+@import url("./tokens.css?v=2eb32630");
+@import url("./base.css?v=a8831871");
+@import url("./kit.css?v=251f7eb6");
 
 /* ---------- nyct tokens: git status letters ride on the method colours, syntax on the JSON roles ---------- */
 :root {
