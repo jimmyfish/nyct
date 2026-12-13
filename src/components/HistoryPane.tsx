@@ -9,7 +9,7 @@ import { copyText, ctxAt, ctxBelow } from "../lib/ctx";
 import { COPY } from "../lib/platform";
 import { dayGroup, full, iso, when } from "../lib/time";
 import { CommitInfo, FileChips, FileHead, MessageView, commitMenu } from "./CommitInfo";
-import { DiffLayoutSwitch, DiffView } from "./DiffView";
+import { DiffLayoutSwitch, DiffView, DiffWrapSwitch } from "./DiffView";
 import { EditMessageDialog } from "./EditMessageDialog";
 import { Icon } from "./Icon";
 import { RepoBar } from "./RepoBar";
@@ -225,6 +225,7 @@ export function HistoryPane({ root }: { root: string }) {
           {hv.tab === "files" && (
             <span className="push sub-tools">
               <DiffLayoutSwitch />
+              <DiffWrapSwitch />
             </span>
           )}
         </div>

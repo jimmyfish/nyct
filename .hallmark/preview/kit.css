@@ -168,8 +168,8 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 32px; 
 .subtab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 /* the pressed tab's underline slides between tabs: page.js (tabSlide, after voidHTTP's src/lib/tabSlide.ts) sets --ind-*
    to the pressed tab's box and data-slide on the row; without it (nothing pressed, row hidden) each tab keeps its own border.
-   Only transform moves: the marker keeps the width it had at rest (--ind-w) and stretches by --ind-s on the way, then
-   settles at the new width, scale 1 */
+   Only transform moves: the marker sits at the new box (--ind-w, scale 1) and slides in from the old one, scaled to its
+   width by --ind-s, so nothing changes when the slide ends */
 .subtabs { position: relative; }
 .subtab { transition: color var(--dur-micro) var(--ease-out); }
 .subtabs[data-slide] > .subtab[aria-pressed="true"] { border-bottom-color: transparent; }

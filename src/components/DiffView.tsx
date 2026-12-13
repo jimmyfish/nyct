@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { copyText, ctxAt } from "../lib/ctx";
 import { type DiffLine, type Hunk, lineKey, parseDiff, splitRows } from "../lib/diff";
 import { extOf, highlight } from "../lib/highlight";
+import { Icon } from "./Icon";
 
 const MINUS = "−";
 
@@ -26,6 +27,7 @@ const atHeader = (h: Hunk) => h.header.replace(/@@(.*)@@.*/, "@@$1@@");
 export function DiffView({ raw, file, pick }: { raw: string; file: string; pick?: Pick }) {
   const layout = useStore((s) => s.settings.diff.layout);
   const tabWidth = useStore((s) => s.settings.diff.tabWidth);
+  const wrap = useStore((s) => s.settings.diff.wrap);
   const root = useStore((s) => s.active);
   const d = useMemo(() => parseDiff(raw), [raw]);
   const ext = extOf(file);
@@ -183,7 +185,7 @@ export function DiffView({ raw, file, pick }: { raw: string; file: string; pick?
   const n = pick?.picked.length ?? 0;
   const verb = pick?.verb ?? "Include";
   return (
-    <div className="editor diff-box" data-layout={layout}>
+    <div className="editor diff-box" data-layout={layout} data-wrap={wrap ? "on" : "off"}>
       <div className="diff-scroll" tabIndex={0} aria-label={`Changes to ${file}`}>
         <table className={`diff ${layout === "split" ? "diff-split" : "diff-uni"}${pick ? " diff--pick" : ""}`} style={{ tabSize: tabWidth }}>
           {layout === "split" ? (
@@ -248,5 +250,26 @@ export function St({ l }: { l: Letter }) {
       <span aria-hidden="true">{l}</span>
       <span className="visually-hidden">{WORD[l]}</span>
     </span>
+  );
+}
+
+/** Wrap long lines: the toggle beside the layout seg on Changes, History and Stashes; writes Settings > Diffs > Wrap
+ *  long lines. Unified only: side by side always wraps, so there it shows pressed and is disabled. */
+export function DiffWrapSwitch() {
+  const wrap = useStore((s) => s.settings.diff.wrap);
+  const split = useStore((s) => s.settings.diff.layout === "split");
+  const setSettings = useStore((s) => s.setSettings);
+  return (
+    <button
+      type="button"
+      className="icon-btn wrap-btn"
+      aria-pressed={split || wrap}
+      disabled={split}
+      title={split ? "Side by side always wraps" : "Wrap long lines"}
+      aria-label="Wrap long lines"
+      onClick={() => setSettings((s) => ({ ...s, diff: { ...s.diff, wrap: !s.diff.wrap } }))}
+    >
+      <Icon name="wrap-text" />
+    </button>
   );
 }

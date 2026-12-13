@@ -356,6 +356,10 @@ a.btn { text-decoration: none; }
 .diff-split .s-add { background: var(--diff-add-bg); } .diff-split .no.s-add { background: var(--diff-add-no); }
 .diff-split .s-del { background: var(--diff-del-bg); } .diff-split .no.s-del { background: var(--diff-del-no); }
 .diff-split .s-none { background: var(--color-paper-3); }
+/* word wrap, unified only: on wraps long lines; off keeps each line on one row and the table scrolls sideways.
+   Side by side always wraps (above), so there the wrap button shows pressed and is disabled. */
+.diff-box[data-wrap="on"] .diff-uni .dc { white-space: pre-wrap; overflow-wrap: anywhere; }
+.wrap-btn[aria-pressed="true"], .wrap-btn[aria-pressed="true"]:hover { background: var(--color-accent-soft); color: var(--color-link); }
 .diff--pick td.is-pickable { cursor: pointer; }
 .diff--pick tr:hover > .no.is-pickable { background: var(--color-accent-soft); color: var(--color-link); }
 .diff--pick .no.is-picked, .diff--pick tr:hover > .no.is-picked { background: var(--color-accent); color: var(--color-accent-ink); }
@@ -466,15 +470,44 @@ a.btn { text-decoration: none; }
 .log-table .fail { color: var(--color-error); }
 .log {
   position: absolute; left: calc(44px + 296px); right: var(--space-xs); bottom: var(--space-xs); z-index: var(--z-dropdown);
-  display: flex; flex-direction: column; max-height: 44%; border-radius: 0 0 var(--radius-card) 0;
+  display: flex; flex-direction: column; border-radius: 0 0 var(--radius-card) 0;
   background: var(--color-paper); box-shadow: 0 -8px 24px var(--color-shadow);
 }
+/* the log's height: dragged on its top edge (open) or the bar's (closed), as ypacapy's console grip; --log-h is set
+   from the last drag, 260px until then. Under 120px while dragging it dims (data-snap); let go there and it closes.
+   No slide while dragging (data-drag). */
+.log { height: var(--log-h, 260px); max-height: calc(100% - 120px); }
+/* the shadow only above the log: clipped at its sides and foot, open 40px upward (8px offset + 24px blur) */
+.log { clip-path: inset(-40px 0 0 0); }
+.log-grip, .lb-grip { cursor: row-resize; touch-action: none; }
+/* the open log's grip reaches 9px into it, so its three dots (centred, 4px under the edge) can be taken too */
+.log-grip { position: absolute; left: 0; right: 0; top: -3px; height: 12px; z-index: 2; --dot: var(--color-gutter); }
+.log-grip::before {
+  content: ""; position: absolute; left: 50%; top: 7px; width: 19px; height: 3px; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(circle, var(--dot) 1.5px, transparent 1.75px) -2.5px 0 / 8px 3px repeat-x;
+}
+.log-grip:hover, .log-grip:focus-visible, .log[data-snap] .log-grip { --dot: var(--color-accent); }
+.lb-grip { position: relative; z-index: 2; flex-shrink: 0; height: 6px; margin: -3px 0; }
+.log-grip:focus, .lb-grip:focus { outline: none; }
+.lb-grip:hover, .lb-grip:focus-visible { background: linear-gradient(var(--color-accent), var(--color-accent)) center / 100% 2px no-repeat; }
+.log-grip:hover, .log-grip:focus-visible, .log[data-snap] .log-grip { background: linear-gradient(var(--color-accent), var(--color-accent)) 0 2px / 100% 2px no-repeat; }
+.log[data-drag], .log[data-drag][data-shown="true"] { transition: none; }
+.log[data-snap] > :not(.log-grip) { opacity: 0.35; }
+body.row-resizing, body.row-resizing * { cursor: row-resize !important; user-select: none; -webkit-user-select: none; }
+/* opening the log: it rises 16px out of the bar as it fades in (--dur-long, ease-out); closing sinks it back faster
+   (--dur-short, ease-in-out), then it is hidden. Transform and opacity only. The bar's chevron turns over while open. */
+.log { transition: transform var(--dur-short) var(--ease-in-out), opacity var(--dur-short) var(--ease-in-out); }
+.log[data-shown="false"] { transform: translateY(16px); opacity: 0; }
+.log[data-shown="true"] { transition: transform var(--dur-long) var(--ease-out), opacity var(--dur-short) var(--ease-out); }
+.logbar > .ico:last-child { transition: transform var(--dur-short) var(--ease-out); }
+.logbar[aria-expanded="true"] > .ico:last-child { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .log, .log[data-shown="true"], .logbar > .ico:last-child { transition: none; } }
 .log-head { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0 var(--space-xs) 0 var(--space-md); border-bottom: 1px solid var(--color-rule); font-size: var(--text-sm); }
 .log-head h2 { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-md); font-weight: 600; max-width: none; }
 .log-head .muted { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .log-reads { display: flex; align-items: center; gap: var(--space-2xs); color: var(--color-ink-2); white-space: nowrap; cursor: pointer; }
 .log-reads input { accent-color: var(--color-accent); margin: 0; }
-.log-scroll { overflow: auto; }
+.log-scroll { flex: 1; min-height: 0; overflow: auto; }
 .log-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .log-table thead { position: sticky; top: 0; z-index: var(--z-raised); }
 .log-table th { padding: var(--space-2xs) var(--space-md); background: var(--color-paper); border-bottom: 1px solid var(--color-rule); color: var(--color-muted); font-weight: 400; text-align: left; }

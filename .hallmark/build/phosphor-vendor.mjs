@@ -12,9 +12,12 @@ const V = w.PHOSPHOR.body;
 const PICK = { "file-diff": "git-diff", "git-commit-horizontal": "git-commit", "git-merge": "git-merge", "git-compare": "arrows-left-right",
   archive: "archive", "archive-restore": "box-arrow-up", "cloud-download": "cloud-arrow-down", "folder-git-2": "folder-simple",
   text: "text-align-left", "git-branch-plus": "git-fork", layers: "stack" };
+// drawn here, as ypacapy draws its own x: a stroke on the 256 grid
+const OWN = { "wrap-text": '<path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M40 64h176M40 128h144a32 32 0 0 1 0 64h-48M160 168l-24 24l24 24M40 192h48"/>' };
 const names = eval(fs.readFileSync(kitPath, "utf8").match(/const ICONS = (\[[\s\S]*?\]);/)[1]);
 const icons = {}, from = {}, raw = [];
 for (const n of names) {
+  if (OWN[n]) { icons[n] = OWN[n]; from[n] = "nyct, stroked like ypacapy x"; continue; }
   if (Y[n]) { icons[n] = Y[n]; from[n] = "ypacapy"; continue; }
   if (V[n]) { icons[n] = V[n]; from[n] = "voidHTTP"; raw.push(n); continue; }
   if (YD[n]) { icons[n] = YD[n]; from[n] = "ypacapy pack"; raw.push(n); continue; }

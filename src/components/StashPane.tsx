@@ -9,7 +9,7 @@ import { copyText, ctxAt, ctxBelow } from "../lib/ctx";
 import { full, iso, when } from "../lib/time";
 import { Ask } from "./Ask";
 import { FileChips, FileHead, ReadField, plural } from "./CommitInfo";
-import { DiffLayoutSwitch, DiffView } from "./DiffView";
+import { DiffLayoutSwitch, DiffView, DiffWrapSwitch } from "./DiffView";
 import { listArrows, rowMenuKeys } from "./HistoryPane";
 import { Icon } from "./Icon";
 import { RepoBar } from "./RepoBar";
@@ -224,6 +224,7 @@ export function StashPane({ root }: { root: string }) {
           </button>
           <span className="push sub-tools">
             <DiffLayoutSwitch />
+            <DiffWrapSwitch />
           </span>
         </div>
         <div className="section">

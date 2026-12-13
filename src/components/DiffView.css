@@ -33,6 +33,10 @@ tr.ln.menu-open td, .diff-split tr.menu-open td { box-shadow: inset 0 0 0 9999px
 .diff-split .s-add { background: var(--diff-add-bg); } .diff-split .no.s-add { background: var(--diff-add-no); }
 .diff-split .s-del { background: var(--diff-del-bg); } .diff-split .no.s-del { background: var(--diff-del-no); }
 .diff-split .s-none { background: var(--color-paper-3); }
+/* word wrap, unified only: on wraps long lines; off keeps each line on one row and the table scrolls sideways.
+   Side by side always wraps (above), so there the wrap button shows pressed and is disabled. */
+.diff-box[data-wrap="on"] .diff-uni .dc { white-space: pre-wrap; overflow-wrap: anywhere; }
+.wrap-btn[aria-pressed="true"], .wrap-btn[aria-pressed="true"]:hover { background: var(--color-accent-soft); color: var(--color-link); }
 .diff--pick td.is-pickable { cursor: pointer; }
 .diff--pick tr:hover > .no.is-pickable { background: var(--color-accent-soft); color: var(--color-link); }
 .diff--pick .no.is-picked, .diff--pick tr:hover > .no.is-picked { background: var(--color-accent); color: var(--color-accent-ink); }

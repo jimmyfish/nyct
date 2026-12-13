@@ -66,7 +66,7 @@ function changes({ empty = false } = {}) {
   <button type="button" class="subtab" aria-pressed="true">Diff<span class="n">2</span></button>
   <button type="button" class="subtab" aria-pressed="false">Whole file</button>
   <span class="push sub-tools">
-    <span class="seg" role="group" aria-label="Diff layout"><button type="button" aria-pressed="true">Unified</button><button type="button" aria-pressed="false">Side by side</button></span>
+    <span class="seg" role="group" aria-label="Diff layout"><button type="button" aria-pressed="true">Unified</button><button type="button" aria-pressed="false">Side by side</button></span><button type="button" class="icon-btn wrap-btn" data-wrap aria-pressed="false" title="Wrap long lines" aria-label="Wrap long lines">${ic("wrap-text")}</button>
     <button type="button" class="icon-btn" title="Show in Finder" aria-label="Show in Finder">${ic("folder-open")}</button>
     <button type="button" class="icon-btn" title="Discard changes to this file…" aria-label="Discard changes to this file" data-open="ask-discard">${ic("undo-2")}</button>
   </span>
@@ -139,7 +139,7 @@ function history() {
 <div class="subtabs">
   <button type="button" class="subtab" aria-pressed="true">Files<span class="n">${det.files.length}</span></button>
   <button type="button" class="subtab" aria-pressed="false">Message</button>
-  <span class="push sub-tools"><span class="seg" role="group" aria-label="Diff layout"><button type="button" aria-pressed="true">Unified</button><button type="button" aria-pressed="false">Side by side</button></span></span>
+  <span class="push sub-tools"><span class="seg" role="group" aria-label="Diff layout"><button type="button" aria-pressed="true">Unified</button><button type="button" aria-pressed="false">Side by side</button></span><button type="button" class="icon-btn wrap-btn" data-wrap aria-pressed="false" title="Wrap long lines" aria-label="Wrap long lines">${ic("wrap-text")}</button></span>
 </div>
 <div class="section">
   <div class="modes" role="group" aria-label="Files in this commit">${det.files.map((f, i) => `<button type="button" class="mode" data-ctx="cfile" aria-pressed="${i === 0}">${esc(base(f.path))}<span class="mode-stat num"><span class="add">+${f.add}</span> <span class="del">${MINUS}${f.del}</span></span></button>`).join("")}</div>
@@ -261,7 +261,7 @@ function stashPage() {
 </div>
 <div class="subtabs">
   <button type="button" class="subtab" aria-pressed="true">Files<span class="n">${sd.files.length}</span></button>
-  <span class="push sub-tools"><span class="seg" role="group" aria-label="Diff layout"><button type="button" aria-pressed="true">Unified</button><button type="button" aria-pressed="false">Side by side</button></span></span>
+  <span class="push sub-tools"><span class="seg" role="group" aria-label="Diff layout"><button type="button" aria-pressed="true">Unified</button><button type="button" aria-pressed="false">Side by side</button></span><button type="button" class="icon-btn wrap-btn" data-wrap aria-pressed="false" title="Wrap long lines" aria-label="Wrap long lines">${ic("wrap-text")}</button></span>
 </div>
 <div class="section">
   <div class="file-head">${st(f.letter)}<span class="fh-path"><span class="muted">${esc(dir(f.path))}/</span><strong>${esc(base(f.path))}</strong></span>${diffStat(f.diff)}<span class="fh-state">New file</span></div>
@@ -392,7 +392,7 @@ function subRepo() {
 <div class="subtabs">
   <button type="button" class="subtab" aria-pressed="true">Diff</button>
   <button type="button" class="subtab" aria-pressed="false">Whole file</button>
-  <span class="push sub-tools"><span class="seg" role="group" aria-label="Diff layout"><button type="button" aria-pressed="true">Unified</button><button type="button" aria-pressed="false">Side by side</button></span></span>
+  <span class="push sub-tools"><span class="seg" role="group" aria-label="Diff layout"><button type="button" aria-pressed="true">Unified</button><button type="button" aria-pressed="false">Side by side</button></span><button type="button" class="icon-btn wrap-btn" data-wrap aria-pressed="false" title="Wrap long lines" aria-label="Wrap long lines">${ic("wrap-text")}</button></span>
 </div>
 <div class="section">
   <div class="file-head">${st(sel.letter)}<span class="fh-path"><strong>${esc(sel.path)}</strong></span>${diffStat(sel.diff)}<span class="fh-state">Not in the commit yet</span></div>

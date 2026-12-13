@@ -29,7 +29,7 @@ export type Settings = {
   theme: { mode: "auto" | "light" | "dark"; light: string; dark: string };
   compact: boolean;
   fonts: { ui: string; uiSize: number; code: string; codeSize: number };
-  diff: { layout: "unified" | "split"; tabWidth: 2 | 4 | 8; showWhitespace: boolean };
+  diff: { layout: "unified" | "split"; tabWidth: 2 | 4 | 8; showWhitespace: boolean; wrap: boolean };
   commit: { summaryLength: number; wrapDescription: boolean; button: "commit" | "commit-push"; stashBeforeDiscard: boolean };
   sync: { pull: "merge" | "rebase"; fetchMinutes: number; prune: boolean; pushTags: boolean; askBeforeForce: boolean };
   submodules: { updateOnSwitch: boolean; fetch: "changed" | "always" | "never"; warnUnpushed: boolean; openIn: "tab" | "same" };
@@ -43,7 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: { mode: "auto", light: "nyct-light", dark: "nyct-dark" },
   compact: false,
   fonts: { ui: "", uiSize: 14, code: "", codeSize: 13 },
-  diff: { layout: "unified", tabWidth: 4, showWhitespace: true },
+  diff: { layout: "unified", tabWidth: 4, showWhitespace: true, wrap: false },
   commit: { summaryLength: 72, wrapDescription: true, button: "commit", stashBeforeDiscard: true },
   sync: { pull: "merge", fetchMinutes: 10, prune: true, pushTags: true, askBeforeForce: true },
   submodules: { updateOnSwitch: true, fetch: "changed", warnUnpushed: true, openIn: "tab" },

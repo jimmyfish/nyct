@@ -106,6 +106,7 @@ ${pane("appearance", "Appearance", `<div class="set-list">${[
         </div>
         <h3>Diffs</h3>${list(
     item("Diff layout", "", seg("Diff layout", [["u", "Unified"], ["s", "Side by side"]], "u")),
+    item("Wrap long lines", "In unified diffs. Side by side always wraps.", sw("set-diff-wrap", false), "set-diff-wrap"),
     item("Tab width", "Spaces per tab", choice("set-tab", ["2", "4", "8"], "4"), "set-tab"),
     item("Show whitespace changes", "Off hides lines that only changed indentation", sw("set-ws", true), "set-ws"),
   )}

@@ -12,7 +12,7 @@ import { isUnder, openRows, pathTree } from "../lib/tree";
 import type { Change } from "../types";
 import { CommitLine } from "./CommitLine";
 import { ConflictPane } from "./ConflictPane";
-import { DiffLayoutSwitch, DiffView, St } from "./DiffView";
+import { DiffLayoutSwitch, DiffView, DiffWrapSwitch, St } from "./DiffView";
 import { letterOf } from "./DiscardDialog";
 import { FolderRow } from "./FolderRow";
 import { Icon } from "./Icon";
@@ -375,6 +375,7 @@ function Changes({ root }: { root: string }) {
           </button>
           <span className="push sub-tools">
             <DiffLayoutSwitch />
+            <DiffWrapSwitch />
             <button type="button" className="icon-btn" title={COPY.reveal} aria-label={COPY.reveal} onClick={() => void api.reveal(root, sel.path).catch(() => {})}>
               <Icon name="folder-open" />
             </button>

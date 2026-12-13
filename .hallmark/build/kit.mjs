@@ -16,7 +16,7 @@ const ICONS = ["house", "x", "plus", "search", "settings", "chevron-down", "chev
   "file-diff", "history", "git-branch", "git-commit-horizontal", "git-merge", "git-compare", "archive", "archive-restore", "square-terminal",
   "arrow-up", "arrow-down", "cloud-download", "cloud", "undo-2", "rotate-ccw", "folder-git-2", "folder-open", "folder", "tag", "copy", "trash-2",
   "triangle-alert", "circle-check", "circle-alert", "panel-left-close", "panel-left-open", "chevrons-down-up", "chevrons-up-down", "columns-2", "rows-3", "external-link", "text", "file-pen-line",
-  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code"];
+  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text"];
 export const SPRITE = `<!-- icons: Phosphor Icons 2.1.1 duotone (MIT, phosphoricons.com), customised as in ypacapy -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 ${ICONS.map((n) => { if (!PH[n]) throw new Error(`no drawing for ${n}`); return `  <symbol id="i-${n}" viewBox="0 0 256 256"><g fill="none" stroke="none">${PH[n]}</g></symbol>`; }).join("\n")}
@@ -241,7 +241,7 @@ export function diffEditor(raw, file, { pick = false } = {}) {
       for (let j = 0; j < Math.max(dels.length, adds.length); j++) split += `<tr class="sb">${side(dels[j], dels[j]?.li, hi, "o")}${side(adds[j], adds[j]?.li, hi, "n")}</tr>`;
     }
   });
-  return `<div class="editor diff-box" data-layout="unified">
+  return `<div class="editor diff-box" data-layout="unified" data-wrap="off">
   <div class="diff-scroll" tabindex="0" aria-label="Changes to ${esc(file)}"><table class="diff diff-uni${pick ? " diff--pick" : ""}"><colgroup><col class="col-no"><col class="col-no"><col></colgroup><tbody>${rows}</tbody></table><table class="diff diff-split${pick ? " diff--pick" : ""}"><colgroup><col class="col-no"><col><col class="col-no"><col></colgroup><tbody>${split}</tbody></table></div>
   ${pick ? `<div class="pickbar" hidden><span class="pick-n" aria-live="polite"></span><button type="button" class="btn btn--quiet" data-act="clear-pick">Clear</button><button type="button" class="btn" data-act="apply-pick"></button></div>` : ""}
 </div>`;
@@ -410,6 +410,7 @@ ${(() => {
     go: "Stash", goIcon: "archive" });
 })()}
 <section class="log" id="log" hidden aria-labelledby="log-h">
+  <div class="log-grip" data-log-grip role="separator" aria-orientation="horizontal" aria-controls="log" aria-label="Resize the command log" tabindex="0"></div>
   <header class="log-head"><h2 id="log-h">${ic("square-terminal")}Command log</h2><span class="muted">Every git command nyct ran in ${esc(D.repo.name)}, newest first.</span>
     <label class="log-reads"><input type="checkbox" data-reads> Show reads</label>
     <button type="button" class="icon-btn" data-close-log aria-label="Close the command log" title="Close  ⌘J">${ic("x")}</button></header>
@@ -420,8 +421,9 @@ ${(() => {
 </section>`;
 }
 
-// the foot bar of the work area: the last command nyct ran; opens the log (⌘J)
+// the foot bar of the work area: the last command nyct ran; opens the log (⌘J). Its top edge is the log's grip
+// while the log is closed: drag it up, or press ↑, and the log opens
 export function logbar() {
   const e = D.commandLog.find((x) => x.write) ?? D.commandLog[0];
-  return `<button type="button" class="logbar" data-open-log aria-controls="log" aria-expanded="false" title="Command log  ⌘J">${ic("square-terminal")}<span class="lb-label">Last command</span><code>${esc(e.args)}</code><span class="lb-meta num"><span class="ok">exit ${e.code}</span> ${e.ms} ms</span>${ic("chevron-up")}</button>`;
+  return `<div class="lb-grip" data-log-grip role="separator" aria-orientation="horizontal" aria-controls="log" aria-label="Resize the command log" tabindex="0"></div><button type="button" class="logbar" data-open-log aria-controls="log" aria-expanded="false" title="Command log  ⌘J">${ic("square-terminal")}<span class="lb-label">Last command</span><code>${esc(e.args)}</code><span class="lb-meta num"><span class="ok">exit ${e.code}</span> ${e.ms} ms</span>${ic("chevron-up")}</button>`;
 }

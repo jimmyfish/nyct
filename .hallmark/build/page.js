@@ -447,7 +447,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     const open = $$(".backdrop").find((b) => !b.hidden);
     if (open) { closeAsk(open); return; }
-    if (!$("#log")?.hidden) { toggleLog(false); return; }
+    if ($("#log") && logOpen($("#log"))) { toggleLog(false); return; }
     closeMenus();
   }
   const mod = e.metaKey || e.ctrlKey;
@@ -459,13 +459,88 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ---------- the command log ----------
+// Opening, the log rises out of the bar as it fades in: it is shown one frame at its closed place (data-shown
+// "false"), then moved to its own. Closing plays that back, inert at once, and hides it when the move ends (as
+// ypacapy's console Fold keeps its details mounted until the fold is shut).
+let logTimer = 0;
+const logOpen = (log) => !log.hidden && log.dataset.shown !== "false";
 function toggleLog(force) {
   const log = $("#log");
   if (!log) return;
-  const show = force ?? log.hidden;
-  log.hidden = !show;
+  const open = logOpen(log);
+  const show = force ?? !open;
+  if (show === open) return;
+  clearTimeout(logTimer);
   $$("[data-open-log]").forEach((b) => b.setAttribute("aria-expanded", String(show)));
+  if (show) {
+    log.style.setProperty("--log-h", `${logH}px`);
+    log.dataset.shown = "false";
+    log.hidden = false;
+    log.inert = false;
+    void log.offsetWidth;
+    log.dataset.shown = "true";
+  } else {
+    log.dataset.shown = "false";
+    log.inert = true;
+    logTimer = setTimeout(() => { log.hidden = true; }, still() ? 0 : ms("--dur-short"));
+  }
 }
+// Resizing, as ypacapy's console grip: the log's top edge while open, the bar's while closed. The log follows the
+// pointer between LOG_MIN and the work area less 200px, with no slide while dragging (data-drag). Dragged under
+// LOG_MIN it dims (data-snap); let go there and it closes, keeping the height the drag began with for next time.
+// Closed, a drag up past LOG_MIN opens it; a nudge that stays under leaves it closed. Keys on a grip: ↑ opens it or
+// makes it taller, ↓ shorter, End closes it. The height is kept (localStorage).
+const LOG_MIN = 120, LOG_KEY = "nyct-pv-log-h";
+let logH = (() => { try { return Math.max(LOG_MIN, Number(localStorage.getItem(LOG_KEY)) || 260); } catch { return 260; } })();
+const logMax = () => Math.max(LOG_MIN, ($(".work")?.clientHeight ?? 600) - 200);
+function setLogH(h, keepIt) {
+  logH = h;
+  $("#log")?.style.setProperty("--log-h", `${h}px`);
+  if (keepIt) try { localStorage.setItem(LOG_KEY, String(h)); } catch {}
+}
+document.addEventListener("pointerdown", (e) => {
+  const grip = e.target.closest("[data-log-grip]"), log = $("#log");
+  if (!grip || !log || e.button !== 0) return;
+  e.preventDefault();
+  grip.setPointerCapture(e.pointerId);
+  const y0 = e.clientY, start = logH, max = logMax();
+  let shut = !logOpen(log), snap = false, h = logH;
+  const h0 = shut ? 0 : logH;
+  log.dataset.drag = "";
+  document.body.classList.add("row-resizing");
+  const move = (ev) => {
+    const raw = h0 + y0 - ev.clientY;
+    snap = raw < LOG_MIN;
+    if (shut && snap) return;
+    if (snap) log.dataset.snap = ""; else delete log.dataset.snap;
+    h = Math.round(Math.max(LOG_MIN, Math.min(max, raw)));
+    setLogH(h);
+    if (shut) { toggleLog(true); shut = false; }
+  };
+  const up = (ev) => {
+    grip.removeEventListener("pointermove", move);
+    grip.removeEventListener("pointerup", up);
+    grip.removeEventListener("pointercancel", up);
+    document.body.classList.remove("row-resizing");
+    delete log.dataset.snap;
+    // the drag is over: a close on release slides
+    delete log.dataset.drag;
+    if (snap && !shut && ev.type === "pointerup") { logH = start; toggleLog(false); h = start; }
+    if (!shut) { logH = h; try { localStorage.setItem(LOG_KEY, String(h)); } catch {} }
+  };
+  grip.addEventListener("pointermove", move);
+  grip.addEventListener("pointerup", up);
+  grip.addEventListener("pointercancel", up);
+});
+document.addEventListener("keydown", (e) => {
+  const grip = e.target.closest?.("[data-log-grip]"), log = $("#log");
+  if (!grip || !log) return;
+  if (e.key === "End") { e.preventDefault(); toggleLog(false); return; }
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  e.preventDefault();
+  if (!logOpen(log)) { if (e.key === "ArrowUp") toggleLog(true); return; }
+  setLogH(Math.round(Math.max(LOG_MIN, Math.min(logMax(), e.key === "ArrowUp" ? logH * 1.1 : logH * 0.9))), true);
+});
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-open-log]")) toggleLog();
   if (e.target.closest("[data-close-log]")) toggleLog(false);
@@ -589,12 +664,38 @@ function setLayout(split) {
   $$(".diff-box").forEach((b) => { b.dataset.layout = split ? "split" : "unified"; });
   $$('[aria-label="Diff layout"]').forEach((g) => $$("button", g).forEach((b, i) => b.setAttribute("aria-pressed", String(i === (split ? 1 : 0)))));
   try { localStorage.setItem("nyct-pv-diff", split ? "split" : "unified"); } catch {}
+  syncWrap();
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest('[aria-label="Diff layout"] button');
   if (b) setLayout(b === $$("button", b.parentElement)[1]);
 });
 try { setLayout(localStorage.getItem("nyct-pv-diff") === "split"); } catch { setLayout(false); }
+
+// ---------- word wrap: from any wrap button on a diff toolbar, or Settings > Diffs > Wrap long lines ----------
+// Side by side always wraps: there the button shows pressed and is disabled, and the setting waits for Unified.
+// Reads both from the page's diff box, so it can run from setLayout before setWrap has.
+function syncWrap() {
+  const box = document.querySelector(".diff-box");
+  const split = box?.dataset.layout === "split", on = box?.dataset.wrap === "on";
+  $$("button[data-wrap]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(split || on));
+    b.disabled = split;
+    b.title = split ? "Side by side always wraps" : "Wrap long lines";
+  });
+}
+function setWrap(on) {
+  $$(".diff-box").forEach((b) => { b.dataset.wrap = on ? "on" : "off"; });
+  const sw = document.getElementById("set-diff-wrap"); if (sw) sw.checked = on;
+  try { localStorage.setItem("nyct-pv-wrap", on ? "on" : "off"); } catch {}
+  syncWrap();
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-wrap]");
+  if (b) setWrap(b.getAttribute("aria-pressed") !== "true");
+});
+document.addEventListener("change", (e) => { if (e.target.id === "set-diff-wrap") setWrap(e.target.checked); });
+try { setWrap(localStorage.getItem("nyct-pv-wrap") === "on"); } catch { setWrap(false); }
 
 
 
@@ -605,35 +706,49 @@ const ms = (n) => parseFloat(tok(n)) || 0;
 
 // Sliding marker for every tab row (.subtabs) and segmented switch (.seg), after voidHTTP's src/lib/tabSlide.ts.
 // The row's pseudo-element marker is placed from --ind-x/y/w/h, the pressed button's box; when the pressed button
-// changes the marker slides. Only transform moves: on the way the marker keeps its resting width and stretches by
-// --ind-s (new width / resting width); when the slide ends it settles at the new width, scale 1, with no transition,
-// so a rounded thumb is never left stretched. data-slide is "init" when placed without motion, "on" while it may move.
+// changes the marker slides. As ypacapy's SegThumb and SubtabInk: the marker is set at the new box at once (scale 1)
+// and played in from where it is drawn, one frame with no transition at the old place scaled to the old width, then
+// the transition. Nothing is swapped when the slide ends, so a rounded thumb never jumps; a pick mid-slide starts from
+// the drawn place (the computed transform); a box the marker already has changes nothing. data-slide is "init" while
+// placed without motion, "on" while it may move.
 (() => {
   let queued = false;
   const watched = new Set();
   const sized = new ResizeObserver(() => schedule());
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(pass); } };
   const watch = (el) => { if (!watched.has(el)) { watched.add(el); sized.observe(el); } };
+  const pseudo = (row) => (row.classList.contains("seg") ? "::before" : "::after");
+  const setVars = (row, vars) => { for (const [k, v] of Object.entries(vars)) if (row.style.getPropertyValue(k) !== v) row.style.setProperty(k, v); };
+  function seenAt(row) {
+    const w = parseFloat(row.style.getPropertyValue("--ind-w"));
+    const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(row, pseudo(row)).transform);
+    if (!w || !m) return null;
+    const [a, , , , e] = m[1].split(",").map(Number);
+    return { x: e, y: parseFloat(row.style.getPropertyValue("--ind-y")) || 0, w: a * w };
+  }
   function measure(row) {
     watch(row); for (const c of row.children) watch(c);
     const btn = row.querySelector(':scope > [aria-pressed="true"]');
-    if (!btn || !btn.offsetWidth) { row.removeAttribute("data-slide"); return; }
-    const w = btn.offsetWidth;
-    const set = (k, v) => row.style.getPropertyValue(k) !== v && row.style.setProperty(k, v);
-    set("--ind-x", `${btn.offsetLeft}px`); set("--ind-y", `${btn.offsetTop}px`); set("--ind-h", `${btn.offsetHeight}px`);
-    if (!row.hasAttribute("data-slide") || !row._rest || still()) settle(row, w);
-    else set("--ind-s", String(w / row._rest));
-  }
-  // at rest: the marker takes the exact width, scale 1, with no transition; motion comes back on the next frame
-  function settle(row, w) {
-    row._rest = w;
-    row.setAttribute("data-slide", "init");
-    row.style.setProperty("--ind-w", `${w}px`); row.style.setProperty("--ind-s", "1");
-    requestAnimationFrame(() => requestAnimationFrame(() => row.getAttribute("data-slide") === "init" && row.setAttribute("data-slide", "on")));
-    if (!row._settles) {
-      row._settles = true;
-      row.addEventListener("transitionend", (e) => { if (e.pseudoElement && e.propertyName === "transform") { const b = row.querySelector(':scope > [aria-pressed="true"]'); if (b) settle(row, b.offsetWidth); } });
+    if (!btn || !btn.offsetWidth) { row.removeAttribute("data-slide"); row._target = null; return; }
+    const box = { x: btn.offsetLeft, y: btn.offsetTop, w: btn.offsetWidth, h: btn.offsetHeight };
+    const key = `${box.x},${box.y},${box.w},${box.h}`;
+    if (row._target === key) return;
+    row._target = key;
+    const on = row.getAttribute("data-slide") === "on";
+    const s = on ? seenAt(row) : null;
+    const to = { "--ind-x": `${box.x}px`, "--ind-y": `${box.y}px`, "--ind-w": `${box.w}px`, "--ind-h": `${box.h}px`, "--ind-s": "1" };
+    if (s && !still() && s.w > 0 && !(s.x === box.x && s.y === box.y && s.w === box.w)) {
+      row.setAttribute("data-slide", "init");
+      setVars(row, { ...to, "--ind-x": `${s.x}px`, "--ind-y": `${s.y}px`, "--ind-s": String(s.w / box.w) });
+      void getComputedStyle(row, pseudo(row)).transform;
+      row.setAttribute("data-slide", "on");
+      setVars(row, to);
+      return;
     }
+    setVars(row, to);
+    if (on) return;
+    row.setAttribute("data-slide", "init");
+    requestAnimationFrame(() => requestAnimationFrame(() => row.getAttribute("data-slide") === "init" && row.setAttribute("data-slide", "on")));
   }
   function pass() {
     queued = false;

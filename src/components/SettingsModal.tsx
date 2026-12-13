@@ -718,6 +718,9 @@ function AppearancePane() {
         <Item label="Diff layout">
           <Seg label="Diff layout" value={s.diff.layout} options={[["unified", "Unified"], ["split", "Side by side"]] as const} onChange={(layout) => diffTo({ layout })} />
         </Item>
+        <Item label="Wrap long lines" desc="In unified diffs. Side by side always wraps." htmlFor="set-diff-wrap">
+          <Switch id="set-diff-wrap" on={s.diff.wrap} onChange={(wrap) => diffTo({ wrap })} />
+        </Item>
         <Item label="Tab width" desc="Spaces per tab" htmlFor="set-tab">
           <Choice id="set-tab" value={String(s.diff.tabWidth) as "2" | "4" | "8"} options={[["2", "2"], ["4", "4"], ["8", "8"]] as const} onChange={(v) => diffTo({ tabWidth: Number(v) as 2 | 4 | 8 })} />
         </Item>
