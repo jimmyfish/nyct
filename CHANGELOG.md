@@ -21,6 +21,24 @@ All notable changes to nyct are recorded here. The format follows
 - Command log: it rises out of the bar when it opens and sinks back when it closes. Drag its top edge, or the
   closed bar, to resize it. Drag it under 120px to close it. The grip has keyboard controls. The height is kept in
   `localStorage`.
+- Worktrees: a rail item, always shown between Stashes and Submodules. The sidebar lists every checkout of the
+  repository in three groups: This window, Other worktrees, and To clean up. Each row shows the branch (or the tag
+  of a detached checkout), files not committed, commits not pushed, "local" for a branch not on any remote, and a
+  lock.
+- The selected worktree shows its files not committed and its commits not on the default branch. It can be opened in
+  a new tab, shown in Finder, opened in Terminal, locked or unlocked, pushed, and removed. A worktree whose folder is
+  gone offers Clean up (`git worktree prune`) and Find the folder… (`git worktree repair`). Every region has a
+  loading, empty and error state.
+- Add a worktree: check out an existing branch, a new branch from a start point, or a tag or commit (detached).
+  Branches already checked out in a worktree are greyed out with where they are open. The folder defaults to
+  `<repo>-<branch>` beside the repository. "Open it in a new tab" is on by default. A folder that already exists
+  is refused before git runs.
+- Remove a worktree: files not committed are stashed first (the stash is shared by every worktree), unless you
+  untick it. The branch and its commits always stay. A locked worktree, and the one open in this window, can't be
+  removed.
+- Branches: "Open in a new worktree…" on a branch's menu.
+- `worktree_list`, `worktree_add`, `worktree_remove`, `worktree_lock`, `worktree_unlock`, `worktree_prune` and
+  `worktree_repair` commands. The command log marks worktree changes as writes.
 
 ### Changed
 
