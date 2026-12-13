@@ -1,5 +1,7 @@
 // The screens of the nyct preview, in the ypacapy and voidHTTP kit. Each returns the whole document.
 import * as D from "./data.mjs";
+import { homePages } from "./home-pages.mjs";
+import { launcherPages } from "./launcher-pages.mjs";
 import { doc, strip, rail, repoBar, commitLine, diffEditor, diffStat, overlays, logbar, ask, ic, st, esc, short, plural, when, dayGroup, full, iso, base, dir, pathTree, folderRow, highlight, extOf, MINUS } from "./kit.mjs";
 
 const H = D.snap.head;
@@ -466,43 +468,6 @@ ${commit}`;
   return shell({ screen: "conflict", title: `Merging ${C.theirsBranch}, nyct`, active: "changes", sidebar, work, env, extra });
 }
 
-// ---------- Home ----------
-function home() {
-  const fl = files();
-  const recent = D.history.slice(0, 6);
-  const body = `${strip("home")}
-<main class="home">
-  <div class="home-inner">
-    <header class="home-head">
-      <div><h1>Repositories</h1><p class="muted">Open a folder with a .git folder inside, or clone one.</p></div>
-      <div class="home-actions"><button type="button" class="btn">${ic("download")}Clone…</button><button type="button" class="btn btn--primary">${ic("folder-open")}Open folder<kbd>⌘O</kbd></button></div>
-    </header>
-    <section aria-labelledby="open-h">
-      <h2 id="open-h">Opened before</h2>
-      <div class="projects">
-        <div class="project-card">
-          <a class="project-open" href="./changes.html" aria-label="Open ${esc(D.repo.name)}"></a>
-          <span class="proj-tile" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)">${ic("folder-git-2")}</span>
-          <span class="proj-name">${esc(D.repo.name)}</span>
-          <span class="proj-cols">${esc(D.repo.root)}</span>
-          <dl class="proj-facts"><div><dt>Branch</dt><dd>${esc(H.branch)}</dd></div><div><dt>Changed</dt><dd>${fl.length}</dd></div><div><dt>To push</dt><dd>${H.ahead}</dd></div></dl>
-          <span class="proj-when">Last commit ${when(HEAD.time)}, ${esc(HEAD.author)}</span>
-        </div>
-        <button type="button" class="project-card project-card--new">${ic("plus")}Add a repository</button>
-      </div>
-    </section>
-    <section class="panel-box" aria-labelledby="rc-h">
-      <h2 id="rc-h">Latest on ${esc(H.branch)}</h2>
-      <table class="recent">
-        <thead><tr><th scope="col">Commit</th><th scope="col">Message</th><th scope="col">Author</th><th scope="col" class="when">When</th></tr></thead>
-        <tbody>${recent.map((c) => `<tr><td class="num mono">${short(c.hash)}</td><td class="url">${esc(c.subject)}</td><td>${esc(c.author)}</td><td class="when num">${when(c.time)}</td></tr>`).join("")}</tbody>
-      </table>
-    </section>
-  </div>
-</main>`;
-  return doc({ title: "Home, nyct", screen: "home", body });
-}
-
 export const pages = () => [
   { file: "index.html", html: changes() },
   { file: "changes.html", html: changes() },
@@ -513,6 +478,7 @@ export const pages = () => [
   { file: "submodules.html", html: submodules() },
   { file: "submodule-repo.html", html: subRepo() },
   { file: "conflict.html", html: conflictPage() },
-  { file: "home.html", html: home() },
+  ...launcherPages(),
+  ...homePages(),
   { file: "settings.html", html: changes().replace("<body", '<body data-open-on-load="settings"').replace('<option value="./changes.html" selected>', '<option value="./changes.html">').replace('<option value="./settings.html">', '<option value="./settings.html" selected>') },
 ];

@@ -1,5 +1,61 @@
-/* Home.tsx: nyct's additions to Home (nyct.css). .home, .projects, .project-card and .recent are the shared kit */
-.home .mono { color: var(--color-muted); }
-.home .recent td.url { font-family: var(--font-ui); font-size: var(--text-md); }
-.home-actions kbd { margin-left: var(--space-2xs); background: transparent; color: inherit; border-color: var(--color-on-accent-rule); }
-.home .project-card--new .ico { width: 18px; height: 18px; }
+/* Home.tsx: Home B, the launcher (nyct.css, Home B). One search field, the repositories opened before as tiles. Reads no git */
+.home { grid-column: 1 / -1; min-height: 0; overflow: auto; padding: 0 var(--space-lg) var(--space-lg); }
+
+.hl-col { max-width: 1080px; margin: 0 auto; padding: var(--space-2xl) 0 var(--space-xl); display: grid; gap: var(--space-xl); }
+.hl-head { display: grid; gap: var(--space-md); }
+.hl-head h1, .hl-first h1 { max-width: none; font-size: calc(var(--font-size-ui) * 3.4); font-weight: 700; letter-spacing: -0.035em; line-height: 1; overflow-wrap: break-word; min-width: 0; }
+.hl-bar { display: flex; align-items: center; gap: var(--space-sm); }
+.hl-search {
+  flex: 1; display: flex; align-items: center; gap: var(--space-sm); min-width: 0; height: 56px; padding: 0 var(--space-lg);
+  border: 2px solid var(--color-field-edge); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-muted);
+  transition: border-color var(--dur-micro) ease;
+}
+.hl-search:hover { border-color: var(--color-muted); }
+.hl-search:focus-within { border-color: var(--color-accent); }
+.hl-search .ico { flex: none; width: 22px; height: 22px; }
+.hl-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--color-ink); font: 600 var(--text-xl) var(--font-ui); }
+.hl-search input::placeholder { color: var(--color-placeholder); font-weight: 400; }
+.hl-search input::-webkit-search-cancel-button { display: none; }
+.hl-bar .btn--primary { height: 56px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); font-size: var(--text-lg); }
+.hl .btn--primary kbd { margin-left: var(--space-2xs); background: transparent; color: inherit; border-color: var(--color-on-accent-rule); }
+
+.hl-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
+.hl-grid li[hidden] { display: none; }
+.hl-tile {
+  position: relative; display: grid; gap: var(--space-2xs); min-width: 0; height: 100%; padding: var(--space-lg);
+  border-radius: 20px; background: var(--bg); color: var(--color-ink); text-decoration: none;
+  transition: transform var(--dur-short) cubic-bezier(.2, .8, .2, 1);
+}
+/* app: the tile is a button, not the preview's link, so it drops the button's own border and fills its cell */
+.hl-tile { width: 100%; border: 0; text-align: left; }
+.hl-tile:hover { transform: translateY(-3px) rotate(-0.6deg); }
+.hl-tile:active { transform: translateY(0) scale(.98); }
+.hl-tile:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; transition: none; }
+.hl-tile[data-current] { outline: 3px solid var(--fg); outline-offset: 3px; }
+.hl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-xs); margin-bottom: var(--space-md); }
+.hl-tile .proj-tile { width: 52px; height: 52px; border-radius: 16px; background: var(--color-paper); }
+.hl-tile .proj-tile .ico { width: 26px; height: 26px; }
+.hl-name { color: var(--fg); font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: anywhere; min-width: 0; }
+.hl-name mark { background: var(--color-paper); color: inherit; border-radius: 6px; padding: 0 var(--space-3xs); }
+.hl-branch { display: flex; align-items: center; gap: var(--space-2xs); min-width: 0; color: var(--color-ink); font-weight: 600; }
+.hl-branch span, .hl-where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hl-branch .ico { flex: none; color: var(--fg); }
+.hl-where { color: var(--color-ink-2); font-size: var(--text-sm); }
+.hl-op { display: inline-flex; align-items: center; gap: var(--space-3xs); padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-pill); background: var(--color-error); color: var(--color-paper); font-size: var(--text-sm); font-weight: 700; }
+.hl-op .ico { width: 14px; height: 14px; }
+.hl-none { padding: var(--space-xl) 0; color: var(--color-ink-2); font-size: var(--text-xl); text-align: center; }
+.hl-none span { color: var(--color-ink); font-weight: 700; }
+
+/* first run */
+.hl--first { display: grid; place-items: center; }
+.hl-first { display: grid; justify-items: center; gap: var(--space-md); padding-bottom: var(--space-3xl); text-align: center; }
+.hl-first p { color: var(--color-ink-2); font-size: var(--text-xl); }
+.hl-first .btn { height: 56px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); font-size: var(--text-lg); }
+/* raised above styles.css's .proj-tile and .proj-tile .ico, which it resizes */
+.hl-first .hl-first-tile { width: 96px; height: 96px; border-radius: 28px; }
+.hl-first .hl-first-tile .ico { width: 48px; height: 48px; }
+
+@media (max-width: 1200px) { .hl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 60rem) { .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hl-bar { flex-wrap: wrap; } }
+@media (max-width: 40rem) { .home { padding: 0 var(--space-md) var(--space-md); } }
+@media (prefers-reduced-motion: reduce) { .hl-tile, .hl-search { transition: none; } .hl-tile:hover, .hl-tile:active { transform: none; } }

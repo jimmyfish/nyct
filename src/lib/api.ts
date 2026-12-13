@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Commit, CommitDetail, DataPaths, FileStat, FontList, Forecast, GitTool, Identity, Lineage, LogEntry, Remote, RemoteOpts, RepoInfo, Settings, Snapshot, Submodule, Workspace } from "../types";
+import type { Commit, CommitDetail, DataPaths, FileStat, FontList, Forecast, GitTool, HomeHead, Identity, Lineage, LogEntry, Remote, RemoteOpts, RepoInfo, Settings, Snapshot, Submodule, Workspace } from "../types";
 
 /** Every Tauri command, typed. Rust errors arrive as strings (git's own error text). `repo` is a repository root. */
 export const api = {
@@ -27,6 +27,8 @@ export const api = {
   // ---------- repository ----------
   open: (path: string) => invoke<RepoInfo>("repo_open", { path }),
   snapshot: (repo: string) => invoke<Snapshot>("repo_snapshot", { repo }),
+  /** Home's tiles: each root's branch, merge or rebase and submodules, read from .git files (no git process) */
+  homeHeads: (roots: string[]) => invoke<HomeHead[]>("home_heads", { roots }),
   log: (repo: string, limit = 2000) => invoke<Commit[]>("repo_log", { repo, limit }),
   detail: (repo: string, hash: string) => invoke<CommitDetail>("commit_detail", { repo, hash }),
   diffCommit: (repo: string, hash: string, path: string) => invoke<string>("diff_commit", { repo, hash, path }),

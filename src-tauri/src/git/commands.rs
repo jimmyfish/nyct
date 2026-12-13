@@ -53,6 +53,12 @@ pub async fn repo_snapshot(repo: String) -> Result<git::Snapshot, String> {
     blocking(move || git::snapshot(&repo)).await
 }
 
+/// Home's tiles: each root's branch, detached HEAD and operation in progress, read from files without running git.
+#[tauri::command]
+pub async fn home_heads(roots: Vec<String>) -> Result<Vec<git::HomeHead>, String> {
+    blocking(move || Ok(git::home_heads(&roots))).await
+}
+
 #[tauri::command]
 pub async fn repo_log(repo: String, limit: u32) -> Result<Vec<git::Commit>, String> {
     blocking(move || git::log(&repo, limit)).await

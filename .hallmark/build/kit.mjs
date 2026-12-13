@@ -86,7 +86,8 @@ export const WORD = { M: "Modified", A: "Added", D: "Deleted", N: "New, not trac
 export const st = (l) => `<span class="st st-${l}" title="${WORD[l]}"><span aria-hidden="true">${l}</span><span class="visually-hidden">${WORD[l]}</span></span>`;
 
 // ---------- the document ----------
-const SCREENS = [["home", "Home"], ["changes", "Changes"], ["changes-empty", "Changes, nothing to commit"], ["history", "History"], ["branches", "Branches"], ["stash", "Stashes"], ["submodules", "Submodules (platform)"], ["submodule-repo", "A submodule opened as a repository"], ["settings", "Settings"], ["conflict", "Merge conflict"]];
+const SCREENS = [["home-proposal", "Home B, proposal"], ["home", "Home B"], ["home-many", "Home B, 12 repositories"], ["home-filter", "Home B, finding \"ca\""], ["home-none", "Home B, nothing found"], ["home-merging", "Home B, merge in progress"], ["home-empty", "Home B, first run"],
+  ["home-a-proposal", "Home A (later), proposal"], ["home-a", "Home A"], ["home-a-clean", "Home A, clean and behind"], ["home-a-conflict", "Home A, merge conflict"], ["home-a-many", "Home A, 12 repositories"], ["home-a-fresh-main", "Home A, new branch from main"], ["home-a-fresh-feature", "Home A, new branch from a feature branch"], ["home-a-empty", "Home A, first run"], ["changes", "Changes"], ["changes-empty", "Changes, nothing to commit"], ["history", "History"], ["branches", "Branches"], ["stash", "Stashes"], ["submodules", "Submodules (platform)"], ["submodule-repo", "A submodule opened as a repository"], ["settings", "Settings"], ["conflict", "Merge conflict"]];
 export function doc({ title, screen, body }) {
   const opt = SCREENS.map(([f, l]) => `<option value="./${f}.html"${f === screen ? " selected" : ""}>${l}</option>`).join("");
   return `<!DOCTYPE html>
@@ -127,7 +128,8 @@ ${body}
 export function strip(active = "repo") {
   return `<div class="app-strip" data-tauri-drag-region>
   <nav class="ptabs" aria-label="Repositories">
-    <a class="ptab" href="./home.html"${active === "home" ? ' aria-current="page"' : ""}>${ic("house")}<span class="ptab-name">Home</span></a>
+    <a class="ptab" href="./home.html"${active === "home" || active === "first" ? ' aria-current="page"' : ""}>${ic("house")}<span class="ptab-name">Home</span></a>
+${active === "first" ? "" : `
     <span class="ptab-sep" aria-hidden="true"></span>
     <div class="ptab ptab--project" data-ctx="repo"${active === "repo" ? ' aria-current="page"' : ""}>
       <a class="ptab-main" href="./changes.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)">${ic("folder-git-2")}</span><span class="ptab-name">${esc(D.repo.name)}</span></a>
@@ -140,7 +142,7 @@ export function strip(active = "repo") {
     <div class="ptab ptab--project" data-ctx="repo" data-sub aria-current="page">
       <a class="ptab-main" href="./submodule-repo.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-5-fg); --bg: var(--proj-5-bg)">${ic("folder-git-2")}</span><span class="ptab-name">mailer</span><span class="ptab-parent">in ${esc(D.platform.name)}</span></a>
       <button type="button" class="icon-btn ptab-close" aria-label="Close mailer" title="Close">${ic("x")}</button>
-    </div>` : ""}
+    </div>` : ""}`}
   </nav>
   <div class="strip-end"><button type="button" class="icon-btn strip-settings" title="Settings  ⌘," aria-label="Settings" data-open="settings">${ic("settings")}</button></div>
 </div>`;

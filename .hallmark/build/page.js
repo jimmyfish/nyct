@@ -857,3 +857,33 @@ function saveFolds() {
   $$(".sidebar").forEach(syncFoldAll);
 })();
 document.addEventListener("click", (e) => { if (e.target.closest("[data-fold-all], .tree .row-main[aria-expanded]")) saveFolds(); });
+
+// ---------- Home B: type to find a repository, arrows to move, Enter to open, Esc to clear ----------
+{
+  const input = $("[data-home-filter]");
+  if (input) {
+    const tiles = [...document.querySelectorAll(".hl-tile")];
+    const none = $("[data-home-none]"), qOut = $("[data-home-q]");
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    let cur = 0;
+    const visible = () => tiles.filter((t) => !t.parentElement.hidden);
+    const pick = (i) => { const v = visible(); tiles.forEach((t) => t.removeAttribute("data-current")); if (!v.length || !input.value) return; cur = (i + v.length) % v.length; v[cur].setAttribute("data-current", ""); };
+    const run = () => {
+      const q = input.value.trim().toLowerCase();
+      for (const t of tiles) {
+        const name = t.dataset.name, i = q ? name.toLowerCase().indexOf(q) : -1;
+        t.parentElement.hidden = !!q && i < 0;
+        t.querySelector(".hl-name").innerHTML = i < 0 ? esc(name) : `${esc(name.slice(0, i))}<mark>${esc(name.slice(i, i + q.length))}</mark>${esc(name.slice(i + q.length))}`;
+      }
+      if (none) { none.hidden = !q || visible().length > 0; if (qOut) qOut.textContent = input.value.trim(); }
+      pick(0);
+    };
+    input.addEventListener("input", run);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); pick(cur + 1); }
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); pick(cur - 1); }
+      else if (e.key === "Enter") { const t = $(".hl-tile[data-current]") || visible()[0]; if (t) location.href = t.href; }
+      else if (e.key === "Escape") { input.value = ""; run(); }
+    });
+  }
+}

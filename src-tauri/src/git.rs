@@ -9,6 +9,7 @@
 //! - stash, conflicts, submodules
 //! - config: identity, .gitignore, the git nyct runs
 //! - os: files in the OS (reveal, open in the editor, a terminal); not git, so not logged
+//! - home: what Home shows for each recent repository, read from files in its git dir; no git process runs
 //! - commands: what the app calls
 //! - mock: `nyct --dump-mock`, for the Hallmark preview's demo data
 //!
@@ -30,6 +31,7 @@ pub mod commands;
 mod config;
 mod conflicts;
 mod history;
+mod home;
 mod mock;
 mod os;
 mod remotes;
@@ -42,6 +44,7 @@ pub use changes::*;
 pub use config::*;
 pub use conflicts::*;
 pub use history::*;
+pub use home::*;
 pub use mock::*;
 pub use os::*;
 pub use remotes::*;

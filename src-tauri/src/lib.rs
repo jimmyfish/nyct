@@ -109,6 +109,7 @@ pub fn run() {
             git::commands::open_terminal,
             git::commands::repo_open,
             git::commands::repo_snapshot,
+            git::commands::home_heads,
             git::commands::repo_log,
             git::commands::commit_detail,
             git::commands::diff_commit,

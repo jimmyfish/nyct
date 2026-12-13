@@ -7,6 +7,7 @@ import type { SettingsSection } from "../store/types";
 import { DEFAULT_SETTINGS, type DataPaths, type GitTool, type Identity, type Remote, type Settings } from "../types";
 import { api, errText } from "../lib/api";
 import { MONO_FALLBACK, MONO_FONTS, UI_FALLBACK, UI_FONTS, face, stack, systemFonts } from "../lib/fonts";
+import { tilde } from "../lib/platform";
 import { DEFAULT_SCHEME } from "../lib/themes";
 import { Icon, type IconName } from "./Icon";
 import { Dialog } from "./Dialog";
@@ -910,12 +911,6 @@ function ToolsPane() {
     </Pane>
   );
 }
-
-/** a path under the home folder, written from ~ as the preview does */
-const tilde = (p: string) => {
-  const m = /^\/Users\/[^/]+(\/.*)?$/.exec(p);
-  return m ? `~${m[1] ?? ""}` : p;
-};
 
 function DataPane() {
   const days = useStore((st) => st.settings.data.logDays);

@@ -77,7 +77,7 @@
 </svg>
 <header class="pv-bar">
   <strong>nyct preview</strong>
-  <label class="pv-pick">Screen <select data-pv-screen aria-label="Screen"><option value="./home.html" selected>Home</option><option value="./changes.html">Changes</option><option value="./changes-empty.html">Changes, nothing to commit</option><option value="./history.html">History</option><option value="./branches.html">Branches</option><option value="./stash.html">Stashes</option><option value="./submodules.html">Submodules (platform)</option><option value="./submodule-repo.html">A submodule opened as a repository</option><option value="./settings.html">Settings</option><option value="./conflict.html">Merge conflict</option></select></label>
+  <label class="pv-pick">Screen <select data-pv-screen aria-label="Screen"><option value="./home-proposal.html">Home B, proposal</option><option value="./home.html" selected>Home B</option><option value="./home-many.html">Home B, 12 repositories</option><option value="./home-filter.html">Home B, finding "ca"</option><option value="./home-none.html">Home B, nothing found</option><option value="./home-merging.html">Home B, merge in progress</option><option value="./home-empty.html">Home B, first run</option><option value="./home-a-proposal.html">Home A (later), proposal</option><option value="./home-a.html">Home A</option><option value="./home-a-clean.html">Home A, clean and behind</option><option value="./home-a-conflict.html">Home A, merge conflict</option><option value="./home-a-many.html">Home A, 12 repositories</option><option value="./home-a-fresh-main.html">Home A, new branch from main</option><option value="./home-a-fresh-feature.html">Home A, new branch from a feature branch</option><option value="./home-a-empty.html">Home A, first run</option><option value="./changes.html">Changes</option><option value="./changes-empty.html">Changes, nothing to commit</option><option value="./history.html">History</option><option value="./branches.html">Branches</option><option value="./stash.html">Stashes</option><option value="./submodules.html">Submodules (platform)</option><option value="./submodule-repo.html">A submodule opened as a repository</option><option value="./settings.html">Settings</option><option value="./conflict.html">Merge conflict</option></select></label>
   <span class="pv-muted">Preview controls only. Not part of the app.</span>
   <div class="pv-theme" role="group" aria-label="Theme">
     <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
@@ -89,6 +89,7 @@
 <div class="app-strip" data-tauri-drag-region>
   <nav class="ptabs" aria-label="Repositories">
     <a class="ptab" href="./home.html" aria-current="page"><svg aria-hidden="true" class="ico"><use href="#i-house"/></svg><span class="ptab-name">Home</span></a>
+
     <span class="ptab-sep" aria-hidden="true"></span>
     <div class="ptab ptab--project" data-ctx="repo">
       <a class="ptab-main" href="./changes.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)"><svg aria-hidden="true" class="ico"><use href="#i-folder-git-2"/></svg></span><span class="ptab-name">ledger-api</span></a>
@@ -101,33 +102,42 @@
   </nav>
   <div class="strip-end"><button type="button" class="icon-btn strip-settings" title="Settings  ⌘," aria-label="Settings" data-open="settings"><svg aria-hidden="true" class="ico"><use href="#i-settings"/></svg></button></div>
 </div>
-<main class="home">
-  <div class="home-inner">
-    <header class="home-head">
-      <div><h1>Repositories</h1><p class="muted">Open a folder with a .git folder inside, or clone one.</p></div>
-      <div class="home-actions"><button type="button" class="btn"><svg aria-hidden="true" class="ico"><use href="#i-download"/></svg>Clone…</button><button type="button" class="btn btn--primary"><svg aria-hidden="true" class="ico"><use href="#i-folder-open"/></svg>Open folder<kbd>⌘O</kbd></button></div>
-    </header>
-    <section aria-labelledby="open-h">
-      <h2 id="open-h">Opened before</h2>
-      <div class="projects">
-        <div class="project-card">
-          <a class="project-open" href="./changes.html" aria-label="Open ledger-api"></a>
-          <span class="proj-tile" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)"><svg aria-hidden="true" class="ico"><use href="#i-folder-git-2"/></svg></span>
-          <span class="proj-name">ledger-api</span>
-          <span class="proj-cols">~/work/ledger-api</span>
-          <dl class="proj-facts"><div><dt>Branch</dt><dd>feat/csv-export</dd></div><div><dt>Changed</dt><dd>3</dd></div><div><dt>To push</dt><dd>1</dd></div></dl>
-          <span class="proj-when">Last commit 14:02, Rin</span>
-        </div>
-        <button type="button" class="project-card project-card--new"><svg aria-hidden="true" class="ico"><use href="#i-plus"/></svg>Add a repository</button>
+<main class="home hl">
+  <div class="hl-col">
+    <header class="hl-head">
+      <h1 id="hl-h">Where to?</h1>
+      <div class="hl-bar">
+        <label class="hl-search"><svg aria-hidden="true" class="ico"><use href="#i-search"/></svg><input type="search" placeholder="Find a repository" aria-label="Find a repository" autocomplete="off" spellcheck="false" value="" data-home-filter></label>
+        <button type="button" class="btn btn--primary"><svg aria-hidden="true" class="ico"><use href="#i-folder-open"/></svg>Open folder<kbd>⌘O</kbd></button>
       </div>
-    </section>
-    <section class="panel-box" aria-labelledby="rc-h">
-      <h2 id="rc-h">Latest on feat/csv-export</h2>
-      <table class="recent">
-        <thead><tr><th scope="col">Commit</th><th scope="col">Message</th><th scope="col">Author</th><th scope="col" class="when">When</th></tr></thead>
-        <tbody><tr><td class="num mono">85052e3</td><td class="url">Stream CSV rows instead of buffering the whole export</td><td>Rin</td><td class="when num">14:02</td></tr><tr><td class="num mono">f5aa916</td><td class="url">Name the export file after the ledger period</td><td>Rin</td><td class="when num">yesterday</td></tr><tr><td class="num mono">3e43e28</td><td class="url">Add an /exports route behind the reports scope</td><td>Rin</td><td class="when num">Wed</td></tr><tr><td class="num mono">7a73432</td><td class="url">Close ledger periods at local midnight, not UTC</td><td>Adaeze</td><td class="when num">Wed</td></tr><tr><td class="num mono">77f5bf4</td><td class="url">Reject journal entries that do not balance</td><td>Adaeze</td><td class="when num">5 Dec</td></tr><tr><td class="num mono">162dcc8</td><td class="url">Write the posting rules down in POSTING.md</td><td>Tomás</td><td class="when num">4 Dec</td></tr></tbody>
-      </table>
-    </section>
+    </header>
+    <ul class="hl-grid" aria-labelledby="hl-h">
+        <li>
+          <a class="hl-tile" href="./changes.html" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)" data-name="ledger-api">
+            <span class="hl-top"><span class="proj-tile"><svg aria-hidden="true" class="ico"><use href="#i-folder-git-2"/></svg></span></span>
+            <span class="hl-name">ledger-api</span>
+            <span class="hl-branch"><svg aria-hidden="true" class="ico"><use href="#i-git-branch"/></svg><span>feat/csv-export</span></span>
+            <span class="hl-where">in ~/work</span>
+          </a>
+        </li>
+        <li>
+          <a class="hl-tile" href="./submodules.html" style="--fg: var(--proj-4-fg); --bg: var(--proj-4-bg)" data-name="platform">
+            <span class="hl-top"><span class="proj-tile"><svg aria-hidden="true" class="ico"><use href="#i-layers"/></svg></span></span>
+            <span class="hl-name">platform</span>
+            <span class="hl-branch"><svg aria-hidden="true" class="ico"><use href="#i-git-branch"/></svg><span>spring-sale</span></span>
+            <span class="hl-where">in ~/work</span>
+          </a>
+        </li>
+        <li>
+          <a class="hl-tile" href="./submodule-repo.html" style="--fg: var(--proj-5-fg); --bg: var(--proj-5-bg)" data-name="mailer">
+            <span class="hl-top"><span class="proj-tile"><svg aria-hidden="true" class="ico"><use href="#i-folder-git-2"/></svg></span></span>
+            <span class="hl-name">mailer</span>
+            <span class="hl-branch"><svg aria-hidden="true" class="ico"><use href="#i-git-branch"/></svg><span>feat/weekly-digest</span></span>
+            <span class="hl-where">in ~/work/platform</span>
+          </a>
+        </li>
+    </ul>
+    <p class="hl-none" hidden data-home-none>No repository called “<span data-home-q></span>”. Open folder looks on disk.</p>
   </div>
 </main>
 </div>

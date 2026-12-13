@@ -612,3 +612,183 @@ fn git_tool_names_a_path_and_a_version() {
     assert!(!tool.path.is_empty());
     assert!(tool.version.chars().any(|c| c.is_ascii_digit()), "{}", tool.version);
 }
+
+// ---------- home_heads ----------
+
+/// home_heads for one root.
+fn head_of(root: &Path) -> git::HomeHead {
+    let mut list = git::home_heads(&[s(root).to_string()]);
+    assert_eq!(list.len(), 1);
+    list.remove(0)
+}
+
+#[test]
+fn home_heads_on_a_branch_names_it() {
+    let t = Tmp::new("home-branch");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+
+    let h = head_of(&r);
+    assert_eq!(h.root, s(&r), "the root comes back exactly as given");
+    assert!(h.exists);
+    assert_eq!(h.branch.as_deref(), Some("main"));
+    assert_eq!(h.detached, None);
+    assert_eq!(h.op, None);
+    assert!(!h.submodules);
+}
+
+#[test]
+fn home_heads_names_an_unborn_branch() {
+    let t = Tmp::new("home-unborn");
+    let r = t.path("repo");
+    init(&r);
+    sh(&r, &["checkout", "-q", "-b", "topic"]);
+
+    let h = head_of(&r);
+    assert!(h.exists);
+    assert_eq!(h.branch.as_deref(), Some("topic"), "a branch with no commit yet is still a branch");
+    assert_eq!(h.detached, None);
+    assert_eq!(h.op, None);
+}
+
+#[test]
+fn home_heads_gives_seven_chars_of_a_detached_head() {
+    let t = Tmp::new("home-detached");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let head = commit_file(&r, "b.txt", "two\n", "second");
+    sh(&r, &["checkout", "-q", "--detach"]);
+
+    let h = head_of(&r);
+    assert!(h.exists);
+    assert_eq!(h.branch, None);
+    assert_eq!(h.detached.as_deref(), Some(&head[..7]));
+    assert_eq!(h.op, None);
+}
+
+#[test]
+fn home_heads_reports_a_merge_in_progress() {
+    let t = Tmp::new("home-merge");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "f.txt", "base\n", "base");
+    sh(&r, &["switch", "-q", "-c", "feat"]);
+    commit_file(&r, "f.txt", "feat\n", "feat change");
+    sh(&r, &["switch", "-q", "main"]);
+    commit_file(&r, "f.txt", "main\n", "main change");
+    assert!(!sh_ok(&r, &["merge", "-q", "feat"]), "the merge stops on the conflict");
+    assert!(r.join(".git/MERGE_HEAD").exists());
+
+    let h = head_of(&r);
+    assert!(h.exists);
+    assert_eq!(h.op.as_deref(), Some("merge"));
+    assert_eq!(h.branch.as_deref(), Some("main"), "a merge keeps HEAD on the branch");
+}
+
+#[test]
+fn home_heads_reports_a_rebase_in_progress() {
+    let t = Tmp::new("home-rebase");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "f.txt", "base\n", "base");
+    sh(&r, &["switch", "-q", "-c", "feat"]);
+    commit_file(&r, "f.txt", "feat\n", "feat change");
+    sh(&r, &["switch", "-q", "main"]);
+    commit_file(&r, "f.txt", "main\n", "main change");
+    sh(&r, &["switch", "-q", "feat"]);
+    assert!(!sh_ok(&r, &["rebase", "main"]), "the rebase stops on the conflict");
+    assert!(r.join(".git/rebase-merge").is_dir() || r.join(".git/rebase-apply").is_dir());
+
+    let h = head_of(&r);
+    assert!(h.exists);
+    assert_eq!(h.op.as_deref(), Some("rebase"));
+}
+
+#[test]
+fn home_heads_sees_a_gitmodules_file() {
+    let t = Tmp::new("home-gitmodules");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    assert!(!head_of(&r).submodules, "no .gitmodules, no submodules");
+
+    write(&r, ".gitmodules", "[submodule \"lib\"]\n\tpath = lib\n\turl = ../lib.git\n");
+    assert!(head_of(&r).submodules);
+}
+
+#[test]
+fn home_heads_follows_the_git_file_of_a_linked_worktree() {
+    let t = Tmp::new("home-worktree");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let wt = t.path("wt");
+    sh(&r, &["worktree", "add", "-q", "-b", "side", s(&wt)]);
+    assert!(wt.join(".git").is_file(), "a linked worktree has a .git file, not a folder");
+
+    let h = head_of(&wt);
+    assert!(h.exists);
+    assert_eq!(h.branch.as_deref(), Some("side"));
+    assert_eq!(h.detached, None);
+    assert_eq!(h.op, None);
+    assert_eq!(head_of(&r).branch.as_deref(), Some("main"), "the main worktree keeps its own HEAD");
+}
+
+#[test]
+fn home_heads_reads_a_relative_gitdir_against_the_root() {
+    let t = Tmp::new("home-relgitdir");
+    let real = t.path("real");
+    init(&real);
+    commit_file(&real, "a.txt", "one\n", "first");
+    sh(&real, &["switch", "-q", "-c", "elsewhere"]);
+    let linked = t.path("linked");
+    std::fs::create_dir_all(&linked).unwrap();
+    write(&linked, ".git", "gitdir: ../real/.git\n");
+
+    let h = head_of(&linked);
+    assert!(h.exists);
+    assert_eq!(h.branch.as_deref(), Some("elsewhere"));
+}
+
+#[test]
+fn home_heads_marks_a_missing_folder_and_a_plain_folder_as_gone() {
+    let t = Tmp::new("home-missing");
+    let missing = t.path("not-there");
+    let plain = t.path("plain");
+    std::fs::create_dir_all(&plain).unwrap();
+    write(&plain, "notes.txt", "not a repository\n");
+
+    for root in [&missing, &plain] {
+        let h = head_of(root);
+        assert_eq!(h.root, s(root));
+        assert!(!h.exists, "{}", h.root);
+        assert_eq!((h.branch, h.detached, h.op), (None, None, None));
+        assert!(!h.submodules);
+    }
+}
+
+#[test]
+fn home_heads_keeps_the_order_and_count_of_the_roots() {
+    let t = Tmp::new("home-order");
+    let a = t.path("a");
+    init(&a);
+    commit_file(&a, "a.txt", "one\n", "first");
+    let b = t.path("b");
+    init(&b);
+    commit_file(&b, "b.txt", "two\n", "first");
+    sh(&b, &["switch", "-q", "-c", "other"]);
+    let gone = t.path("gone");
+
+    let roots = vec![s(&b).to_string(), s(&gone).to_string(), s(&a).to_string(), s(&b).to_string()];
+    let list = git::home_heads(&roots);
+    assert_eq!(list.len(), 4, "one entry per root, a repeated root included");
+    assert_eq!(list.iter().map(|h| h.root.as_str()).collect::<Vec<_>>(), roots.iter().map(String::as_str).collect::<Vec<_>>());
+    assert_eq!(
+        list.iter().map(|h| h.branch.as_deref()).collect::<Vec<_>>(),
+        vec![Some("other"), None, Some("main"), Some("other")]
+    );
+    assert_eq!(list.iter().map(|h| h.exists).collect::<Vec<_>>(), vec![true, false, true, true]);
+    assert!(git::home_heads(&[]).is_empty());
+}

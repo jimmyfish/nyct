@@ -71,3 +71,9 @@ export function osCopy(os: Os = OS): OsCopy {
 
 /** This OS's words, once. */
 export const COPY: OsCopy = osCopy();
+
+/** A path under the macOS home folder written from ~, as Settings and Home show it; any other path as it is. */
+export const tilde = (p: string) => {
+  const m = /^\/Users\/[^/]+(\/.*)?$/.exec(p);
+  return m ? `~${m[1] ?? ""}` : p;
+};

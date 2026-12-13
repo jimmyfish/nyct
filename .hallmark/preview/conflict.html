@@ -77,7 +77,7 @@
 </svg>
 <header class="pv-bar">
   <strong>nyct preview</strong>
-  <label class="pv-pick">Screen <select data-pv-screen aria-label="Screen"><option value="./home.html">Home</option><option value="./changes.html">Changes</option><option value="./changes-empty.html">Changes, nothing to commit</option><option value="./history.html">History</option><option value="./branches.html">Branches</option><option value="./stash.html">Stashes</option><option value="./submodules.html">Submodules (platform)</option><option value="./submodule-repo.html">A submodule opened as a repository</option><option value="./settings.html">Settings</option><option value="./conflict.html" selected>Merge conflict</option></select></label>
+  <label class="pv-pick">Screen <select data-pv-screen aria-label="Screen"><option value="./home-proposal.html">Home B, proposal</option><option value="./home.html">Home B</option><option value="./home-many.html">Home B, 12 repositories</option><option value="./home-filter.html">Home B, finding "ca"</option><option value="./home-none.html">Home B, nothing found</option><option value="./home-merging.html">Home B, merge in progress</option><option value="./home-empty.html">Home B, first run</option><option value="./home-a-proposal.html">Home A (later), proposal</option><option value="./home-a.html">Home A</option><option value="./home-a-clean.html">Home A, clean and behind</option><option value="./home-a-conflict.html">Home A, merge conflict</option><option value="./home-a-many.html">Home A, 12 repositories</option><option value="./home-a-fresh-main.html">Home A, new branch from main</option><option value="./home-a-fresh-feature.html">Home A, new branch from a feature branch</option><option value="./home-a-empty.html">Home A, first run</option><option value="./changes.html">Changes</option><option value="./changes-empty.html">Changes, nothing to commit</option><option value="./history.html">History</option><option value="./branches.html">Branches</option><option value="./stash.html">Stashes</option><option value="./submodules.html">Submodules (platform)</option><option value="./submodule-repo.html">A submodule opened as a repository</option><option value="./settings.html">Settings</option><option value="./conflict.html" selected>Merge conflict</option></select></label>
   <span class="pv-muted">Preview controls only. Not part of the app.</span>
   <div class="pv-theme" role="group" aria-label="Theme">
     <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
@@ -89,6 +89,7 @@
 <div class="app-strip" data-tauri-drag-region>
   <nav class="ptabs" aria-label="Repositories">
     <a class="ptab" href="./home.html"><svg aria-hidden="true" class="ico"><use href="#i-house"/></svg><span class="ptab-name">Home</span></a>
+
     <span class="ptab-sep" aria-hidden="true"></span>
     <div class="ptab ptab--project" data-ctx="repo" aria-current="page">
       <a class="ptab-main" href="./changes.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)"><svg aria-hidden="true" class="ico"><use href="#i-folder-git-2"/></svg></span><span class="ptab-name">ledger-api</span></a>

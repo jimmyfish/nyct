@@ -12,6 +12,7 @@ export type { FontList } from "./bindings/FontList";
 export type { Forecast } from "./bindings/Forecast";
 export type { GitTool } from "./bindings/GitTool";
 export type { Head } from "./bindings/Head";
+export type { HomeHead } from "./bindings/HomeHead";
 export type { Identity } from "./bindings/Identity";
 export type { Lineage } from "./bindings/Lineage";
 export type { LogEntry } from "./bindings/LogEntry";
