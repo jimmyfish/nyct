@@ -2,6 +2,7 @@
 import * as D from "./data.mjs";
 import { homePages } from "./home-pages.mjs";
 import { launcherPages } from "./launcher-pages.mjs";
+import { iconPages } from "./icon-pages.mjs";
 import { doc, strip, rail, repoBar, commitLine, diffEditor, diffStat, overlays, logbar, ask, ic, st, esc, short, plural, when, dayGroup, full, iso, base, dir, pathTree, folderRow, highlight, extOf, MINUS } from "./kit.mjs";
 
 const H = D.snap.head;
@@ -480,5 +481,6 @@ export const pages = () => [
   { file: "conflict.html", html: conflictPage() },
   ...launcherPages(),
   ...homePages(),
+  ...iconPages(),
   { file: "settings.html", html: changes().replace("<body", '<body data-open-on-load="settings"').replace('<option value="./changes.html" selected>', '<option value="./changes.html">').replace('<option value="./settings.html">', '<option value="./settings.html" selected>') },
 ];

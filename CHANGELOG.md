@@ -24,6 +24,9 @@ All notable changes to nyct are recorded here. The format follows
 
 ### Changed
 
+- App icon: a page of code with the removed line sliding out to the left and the added line sliding in from the
+  right. It replaces the branch glyph. The source is `src-tauri/icons/icon.svg`; regenerate every icon file from it
+  with `bun tauri icon src-tauri/icons/icon.svg`.
 - Tab rows and segmented switches: the marker now lands at its exact box and slides from where it is drawn.
   Nothing snaps when the slide ends, and a new pick during a slide stays smooth.
 - The sidebar slides with a CSS transition on the panel's grid columns instead of a scripted animation.
