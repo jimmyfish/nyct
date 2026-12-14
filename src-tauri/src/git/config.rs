@@ -9,7 +9,7 @@ use super::{run, run_code, GitResult};
 /// Where the global config is read from: any folder outside a repository will do.
 const ANYWHERE: &str = "/";
 
-// scope: where name and email come from, "repo" (this repository's own config), "global" (~/.gitconfig or the
+// scope: where name and email come from, "local" (this repository's own config), "global" (~/.gitconfig or the
 // system's) or "none"; sign: commit.gpgsign
 #[derive(Serialize, Clone, Debug)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -45,7 +45,7 @@ pub fn identity_get(repo: Option<&str>) -> GitResult<Identity> {
             let name = get(r, None, "user.name");
             let email = get(r, None, "user.email");
             let own = get(r, Some("--local"), "user.name").is_some() || get(r, Some("--local"), "user.email").is_some();
-            let scope = if own { "repo" } else if name.is_some() || email.is_some() { "global" } else { "none" };
+            let scope = if own { "local" } else if name.is_some() || email.is_some() { "global" } else { "none" };
             Ok(Identity { name, email, scope: scope.into(), sign: get_bool(r, None, "commit.gpgsign").unwrap_or(false) })
         }
         None => {
