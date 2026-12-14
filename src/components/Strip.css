@@ -10,19 +10,61 @@
 }
 .ptab--project[aria-current="page"]::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--color-paper) 10px); }
 .ptab--project[aria-current="page"]::after { right: -10px; background: radial-gradient(circle at 10px 0, transparent 9.5px, var(--color-paper) 10px); }
-/* room inside a repository tab: the tile sits 12px in from the edge, the × 8px, open or not, so switching never shifts a tab */
-.ptabs .ptab--project { padding-right: var(--space-xs); }
+/* room inside a repository tab: the tile sits 12px in from the edge, the × 8px, open or not, so switching never shifts a
+ * tab. .app-strip, not .ptabs, so the lifted copy of a moving tab (laid over the strip, outside the row) is the same */
+.app-strip .ptab--project { padding-right: var(--space-xs); }
 /* room at the row's end for the open tab's right curve: the row scrolls sideways and would clip it on the last tab */
 .app-strip .ptabs { padding-right: var(--space-sm); }
-.ptabs .ptab--project .ptab-main { padding-left: var(--space-sm); }
+.app-strip .ptab--project .ptab-main { padding-left: var(--space-sm); }
 .ptab--project[aria-current="page"].menu-open { background: var(--color-paper); }
 /* Home has no panel to join: open, its tab is only its bolder name, no background */
 .ptabs > .ptab:not(.ptab--project)[aria-current="page"] { background: none; }
 /* a tab's name is centred on its lowercase letters, not its line box: trimmed to x-height and baseline, it sits
  * level with the tile and the ×. Repository names are mostly lowercase; centred on cap height they read 1.3px low */
 .ptab-name, .ptab-parent { line-height: 1; text-box: trim-both ex alphabetic; }
+/* Home is capitalised: centred on x-height its capital rides 1px above the house, so it centres on cap height instead */
+.ptabs > .ptab:not(.ptab--project) .ptab-name { text-box: trim-both cap alphabetic; }
 .ptab-parent { margin-left: var(--space-2xs); color: var(--color-muted); font-weight: 400; font-size: var(--text-sm); }
-.ptab[data-dragging] { opacity: 0.5; }
 /* a write running: what it is, beside Settings */
 .strip-busy { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 280px; color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .strip-busy .spinner { width: 12px; height: 12px; flex-shrink: 0; }
+
+/* ---------- Tabs: submodules grouped with their superproject, and a tab that shows where it lands ---------- */
+/* the group, as Chrome draws tab groups: the superproject's tab is the chip, filled in its colour; a 2px line in that
+ * colour runs along the strip's foot under the group; the group's open tab is outlined in it, and its feet curve the
+ * outline down into the line. The open tab hides the line under it, so the group opens into the panel there */
+.app-strip { position: relative; }
+.ptab-group { position: relative; display: flex; align-items: center; align-self: stretch; gap: var(--space-2xs); flex-shrink: 0; margin: 0 var(--space-2xs); }
+.ptab-group::after { content: ""; position: absolute; left: var(--space-2xs); right: var(--space-2xs); bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--fg); pointer-events: none; }
+.ptab-group > .ptab[aria-current="page"] { z-index: 1; box-shadow: inset 2px 0 0 var(--fg), inset -2px 0 0 var(--fg), inset 0 2px 0 var(--fg); }
+/* the feet: 8px of the outline's 2px ring around the 10px curve, set 2px into the tab so the ring meets its sides */
+.ptab-group > .ptab[aria-current="page"]::before { left: -8px; background: radial-gradient(circle at 0 0, transparent 7.5px, var(--fg) 8px, var(--fg) 9.5px, var(--color-paper) 10px); }
+.ptab-group > .ptab[aria-current="page"]::after { right: -8px; background: radial-gradient(circle at 10px 0, transparent 7.5px, var(--fg) 8px, var(--fg) 9.5px, var(--color-paper) 10px); }
+/* the chip: the superproject's name on its colour, its layers mark bare, no × (as Chrome's group label). It closes
+ * from its right-click menu, or a middle click, like any tab */
+.ptab-group > .ptab[data-head]:not([aria-current="page"]) { height: 24px; padding: 0 var(--space-xs); border-radius: 6px; background: var(--fg); color: var(--color-paper); font-weight: 600; }
+.ptab-group > .ptab[data-head]:not([aria-current="page"]):hover { background: color-mix(in srgb, var(--fg) 86%, var(--color-ink)); color: var(--color-paper); }
+.app-strip .ptab-group > .ptab[data-head]:not([aria-current="page"]) .ptab-main { padding: 0; gap: var(--space-2xs); }
+.ptab-group > .ptab[data-head]:not([aria-current="page"]) .proj-tile { width: auto; background: none; color: inherit; }
+.ptab-group > .ptab[data-head]:not([aria-current="page"]) .ptab-close { display: none; }
+/* collapsed: the group keeps only its superproject's tab */
+.ptab-group[data-collapsed] > [data-sub] { display: none; }
+/* the slide of the tabs a moving tab passes, and of the units a group collapsing or expanding shifts (Strip.tsx plays
+ * it from where each was drawn) */
+[data-tab-row] .ptab--project, [data-tab-row] .ptab-group { transition: transform var(--dur-short) var(--ease-out), opacity var(--dur-micro) var(--ease-out); }
+/* moving: the tab's slot in the row, dashed, holds its width; the lifted copy follows the pointer above the row.
+ * .app-strip raises the slot and the copy over .ptab, .ptab:hover and .ptab[aria-current] (styles.css) */
+.ptabs[data-drag], .ptabs[data-drag] * { cursor: grabbing; }
+.app-strip .ptabs [data-tab-slot] { position: relative; align-self: center; height: 30px; border-radius: var(--radius-control); background: var(--color-accent-soft); outline: 1.5px dashed var(--color-accent); outline-offset: -1.5px; }
+.app-strip .ptabs [data-tab-slot] > * { visibility: hidden; }
+.ptabs .ptab--project[data-tab-slot][aria-current="page"] { padding-bottom: 0; }
+.app-strip .ptabs [data-tab-slot]::before, .app-strip .ptabs [data-tab-slot]::after { display: none; }
+.app-strip > .ptab-ghost { position: absolute; top: 7px; left: 0; z-index: var(--z-raised); height: 30px; margin: 0; transform: translateX(var(--gx, 0)); pointer-events: none; border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink); box-shadow: 0 6px 18px var(--color-shadow), 0 0 0 1px var(--color-edge-soft); } /* top: level with the row's tabs, (44 - 30) / 2 */
+.app-strip > .ptab-ghost[data-settle] { transition: transform var(--dur-short) var(--ease-out); }
+.ptab-ghost.ptab-group::after { bottom: 0; }
+/* a submodule moving: its group shows the stretch it can move in, and the rest of the row steps back */
+.ptabs[data-drag="sub"] > :not([data-drag-scope]) { opacity: 0.45; }
+.ptab-group[data-drag-scope]::before { content: ""; position: absolute; inset: 4px 0 0; border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--fg) 12%, transparent); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-tab-row] .ptab--project, [data-tab-row] .ptab-group, .app-strip > .ptab-ghost[data-settle] { transition: none; }
+}
