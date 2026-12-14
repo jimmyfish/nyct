@@ -39,9 +39,45 @@ All notable changes to nyct are recorded here. The format follows
 - Branches: "Open in a new worktree…" on a branch's menu.
 - `worktree_list`, `worktree_add`, `worktree_remove`, `worktree_lock`, `worktree_unlock`, `worktree_prune` and
   `worktree_repair` commands. The command log marks worktree changes as writes.
+- Tab groups: a superproject's tab and the tabs of the submodules opened from it sit together, as Chrome groups tabs.
+  The superproject's tab is the group's chip, filled in its colour. A line in that colour runs under the group, and
+  the group's open tab is outlined in it. A submodule whose superproject is not open stands alone and keeps
+  "in <superproject>". Opening a superproject pulls its open submodules into its group.
+- Collapsing tab groups: double-click a superproject's tab, or pick Collapse group from the right-click menu of any
+  tab in the group, and only the superproject's tab stays. A collapse you make sticks: opening one of the group's tabs
+  shows them while you are there, and leaving folds the group again. A group you never collapsed stays open. With two
+  or more groups open, opening a tab of one collapses the others. Collapsed groups are kept in `repositories.toml`.
+- Superproject tabs show the logo of their host (GitHub, GitLab, Bitbucket, Codeberg, Gitea, Azure Repos, AWS
+  CodeCommit, SourceForge, RhodeCode), read from the main remote's URL; the layers mark when the host is unknown.
+- Adding a repository: drop folders onto the window, or pick one with Open folder (⌘O). A folder inside a repository
+  adds that repository, with a note saying where the drop was. A submodule first asks whether to add it or its
+  superproject.
+- The add form shows on every add, including for a repository already on Home. It sets the name shown on Home and
+  on the tab, a colour from the project palette (Turquoise, Emerald, Sunflower, Carrot, Alizarin, River, Asphalt,
+  Amethyst), and who commits there: your global identity, or its own `user.name` and `user.email` written to the
+  repository's `.git/config`. Name and colour are kept in `repositories.toml`.
+- Several folders at once open a list with every repository ticked. Add takes them all, or the pencil reviews one,
+  with Review next and Back to the list.
+- Home tile menu: right-click a tile, or its ⋯ (shown on hover and focus; Shift+F10 from the keyboard). Open, Edit…,
+  Show in Finder, Open in terminal, Copy path and Remove from Home…. A submodule's tile can open its superproject; a
+  tile whose folder is gone offers Find the folder…, which moves its name, colour and tab to where it went.
+- Edit… opens the add form as an edit: name, colour and who commits there, with Save.
+- Remove from Home… asks first, then takes the repository off Home and closes its tab. The folder stays on disk.
+- `repo_probe` finds the repository a folder sits in (its root, superproject, branch, main remote and the folder's
+  place inside it) by reading files only. `home_heads` also returns the main remote and the superproject.
 
 ### Changed
 
+- Moving a tab: the tab lifts and follows the pointer, a dashed slot shows where it will land, and the tabs it passes
+  slide aside. Esc puts it back. A superproject's tab carries its whole group; a submodule moves only within its
+  group, and no tab lands inside a group it isn't part of. ⌥⇧← and ⌥⇧→ move the focused tab, and a middle click
+  closes one. `moveTab` now takes the tab to land before (`null` for the end) instead of an index.
+- A submodule's tab uses the workflow mark instead of the folder.
+- The Home tab's label is centred on its capital's height, level with the house.
+- Every superproject shows its host's logo on Home, in the strip and in the add form, not only on its tab. A
+  submodule's tile uses the workflow mark.
+- Home's search matches the name shown and the folder name. Opening a submodule from its superproject no longer
+  puts it on Home; only what you opened or added on its own is listed.
 - App icon: a page of code with the removed line sliding out to the left and the added line sliding in from the
   right. It replaces the branch glyph. The source is `src-tauri/icons/icon.svg`; regenerate every icon file from it
   with `bun tauri icon src-tauri/icons/icon.svg`.
@@ -49,6 +85,11 @@ All notable changes to nyct are recorded here. The format follows
   Nothing snaps when the slide ends, and a new pick during a slide stays smooth.
 - The sidebar slides with a CSS transition on the panel's grid columns instead of a scripted animation.
 - `tilde()` moved to `lib/platform` so Settings and Home share it.
+
+### Fixed
+
+- Home's search: ← and → move the cursor in the field again. They used to move the tile selection, so a typo could
+  only be fixed by deleting back to it. ↑ and ↓ move the selection.
 
 ### Removed
 
