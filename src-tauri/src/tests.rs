@@ -396,3 +396,15 @@ fn untracked_nested_repository_is_one_entry_without_trailing_slash() {
     assert_eq!(paths, ["inner", "tools/b.txt"]);
     assert!(snap.changes.iter().all(|c| c.kind == "untracked"));
 }
+
+// A failed pull's reason comes first, so the toast's first lines say why and not "Updating a..b"
+#[test]
+fn error_first_puts_the_reason_on_top() {
+    let out = "Updating be8afdd..ec1e550\nFrom host:team/repo\nerror: Your local changes to the following files would be overwritten by merge:\n\tREADME.md\nAborting";
+    assert_eq!(
+        git::error_first(out),
+        "error: Your local changes to the following files would be overwritten by merge:\n\tREADME.md\nAborting\nUpdating be8afdd..ec1e550\nFrom host:team/repo"
+    );
+    assert_eq!(git::error_first("fatal: no remote"), "fatal: no remote");
+    assert_eq!(git::error_first("nothing to see"), "nothing to see");
+}

@@ -13,7 +13,7 @@
 .notice[data-tone="warn"] > .ico { color: var(--color-warn); }
 .notice[data-tone="error"] > .ico { color: var(--color-error); }
 .notice-text { display: grid; gap: var(--space-3xs); min-width: 0; padding-top: 1px; }
-.notice-detail { max-height: 4.5em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--text-xs)/1.5 var(--font-mono); opacity: 0.8; }
+.notice-detail { max-height: 9em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--text-xs)/1.5 var(--font-mono); opacity: 0.8; }
 .notice .icon-btn { min-width: 24px; min-height: 24px; color: inherit; }
 .notice .icon-btn:hover { background: color-mix(in srgb, var(--color-paper) 16%, transparent); }
 .notice .icon-btn .ico { width: 14px; height: 14px; }

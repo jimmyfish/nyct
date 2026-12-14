@@ -271,7 +271,17 @@ fn run_text(repo: &str, args: &[&str]) -> GitResult<String> {
     if out.status.success() {
         Ok(text)
     } else {
-        Err(text)
+        Err(error_first(&text))
+    }
+}
+
+/// Moves git's reason (from the first `error:` or `fatal:` line on) ahead of the progress lines before it, so a
+/// toast that shows only the first few lines shows why it failed, not "Updating a..b" and "From host:repo".
+pub(crate) fn error_first(text: &str) -> String {
+    let lines: Vec<&str> = text.lines().collect();
+    match lines.iter().position(|l| l.starts_with("error:") || l.starts_with("fatal:")) {
+        Some(0) | None => text.to_string(),
+        Some(i) => [&lines[i..], &lines[..i]].concat().join("\n"),
     }
 }
 
