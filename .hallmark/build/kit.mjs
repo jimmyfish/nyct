@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { parseDiff, highlight, extOf, stats } from "./diff-html.mjs";
 import * as D from "./data.mjs";
 import { settingsDialog } from "./settings.mjs";
+import { LOGOS } from "./logo-icons.mjs";
 
 export { highlight, extOf };
 
@@ -11,12 +12,15 @@ export { highlight, extOf };
 // Icons: Phosphor 2.1.1 duotone (MIT), customised the way ypacapy draws them (its own x, plus and check, its
 // recentring), vendored in phosphor-data.json. "from" there says where each drawing came from: ypacapy's
 // src/components/phosphor.ts, voidHTTP's Phosphor map, or @phosphor-icons/core for the git names neither app draws.
-const PH = JSON.parse(fs.readFileSync(new URL("./phosphor-data.json", import.meta.url), "utf8")).icons;
+// the hosts and tools (logo-github and the rest) are nyct's own drawings in the same manner, in logo-icons.mjs
+const PH = { ...JSON.parse(fs.readFileSync(new URL("./phosphor-data.json", import.meta.url), "utf8")).icons, ...LOGOS };
 const ICONS = ["house", "x", "plus", "search", "settings", "chevron-down", "chevron-right", "chevron-left", "chevron-up", "ellipsis", "check",
   "file-diff", "history", "git-branch", "git-commit-horizontal", "git-merge", "git-compare", "archive", "archive-restore", "square-terminal",
   "arrow-up", "arrow-down", "cloud-download", "cloud", "undo-2", "rotate-ccw", "folder-git-2", "folder-open", "folder", "tag", "copy", "trash-2",
   "triangle-alert", "circle-check", "circle-alert", "panel-left-close", "panel-left-open", "chevrons-down-up", "chevrons-up-down", "columns-2", "rows-3", "external-link", "text", "file-pen-line",
-  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text", "folder-plus", "lock", "workflow"];
+  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text", "folder-plus", "lock", "workflow",
+  "logo-github", "logo-bitbucket", "logo-gitlab", "logo-gitea", "logo-mercurial", "logo-sapling", "logo-subversion",
+  "logo-codeberg", "logo-azure-repos", "logo-aws-codecommit", "logo-sourceforge", "logo-rhodecode"];
 export const SPRITE = `<!-- icons: Phosphor Icons 2.1.1 duotone (MIT, phosphoricons.com), customised as in ypacapy -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 ${ICONS.map((n) => { if (!PH[n]) throw new Error(`no drawing for ${n}`); return `  <symbol id="i-${n}" viewBox="0 0 256 256"><g fill="none" stroke="none">${PH[n]}</g></symbol>`; }).join("\n")}
@@ -89,12 +93,15 @@ export const st = (l) => `<span class="st st-${l}" title="${WORD[l]}"><span aria
 // one row, as ypacapy's bar: screens and states are pickers, not one long list. [ and ] step the states.
 const SCREENS = [
   ["Home B (proposal)", [["home-proposal", "Proposal"], ["home", "Three repositories"], ["home-many", "12 repositories"], ["home-filter", "Finding \"ca\""], ["home-none", "Nothing found"], ["home-merging", "Merge in progress"], ["home-empty", "First run"]]],
+  ["Home tile menu (proposal)", [["home-menu-proposal", "Proposal"], ["home-menu", "⋯ on ledger-api"], ["home-menu-sub", "Right-click on mailer"], ["home-menu-gone", "A folder that is gone"], ["home-menu-edit", "Edit…"], ["home-menu-remove", "Remove from Home…"]]],
+  ["Add a repository (proposal)", [["home-add-proposal", "Proposal"], ["home-add-drop", "One folder: dragging"], ["home-add", "One folder: Add ledger-api"], ["home-add-own", "One folder: its own identity"], ["home-add-known", "One folder: already on Home"], ["home-add-sub-drop", "One submodule: dragging"], ["home-add-sub-ask", "One submodule: which one?"], ["home-add-sub", "One submodule: Add ui-kit"], ["home-add-inside", "Subfolder: dragging"], ["home-add-inside-form", "Subfolder: Add ledger-api"], ["home-add-many", "Several folders: the list"], ["home-add-review", "Several folders: reviewing 1 of 2"], ["home-add-not-repo", "Not a repository"]]],
   ["Home A (later)", [["home-a-proposal", "Proposal"], ["home-a", "Home"], ["home-a-clean", "Clean and behind"], ["home-a-conflict", "Merge conflict"], ["home-a-many", "12 repositories"], ["home-a-fresh-main", "New branch from main"], ["home-a-fresh-feature", "New branch from a feature branch"], ["home-a-empty", "First run"]]],
   ["Changes", [["changes", "Files changed"], ["changes-empty", "Nothing to commit"]]],
   ["History", [["history", "History"]]],
   ["Branches", [["branches", "Branches"]]],
   ["Stashes", [["stash", "Stashes"]]],
   ["Worktrees (proposal)", [["worktrees", "Four worktrees"], ["worktrees-loading", "Loading"], ["worktrees-empty", "None yet"], ["worktrees-gone", "Folder gone"], ["worktrees-add", "Add"], ["worktrees-add-taken", "Add: folder taken"], ["worktrees-remove", "Remove"]]],
+  ["Tabs", [["tabs", "Submodules grouped"], ["tabs-head", "Superproject open"], ["tabs-collapsed", "Group collapsed"], ["tabs-two", "Two groups"], ["tabs-alone", "Superproject not open"], ["tabs-drag", "Moving a tab"], ["tabs-drag-group", "Moving a group"], ["tabs-drag-sub", "Moving a submodule"]]],
   ["Submodules (platform)", [["submodules", "Submodules"], ["submodule-repo", "A submodule opened as a repository"]]],
   ["Merge conflict", [["conflict", "Merge conflict"]]],
   ["Settings", [["settings", "Settings"]]],
@@ -151,17 +158,22 @@ export function strip(active = "repo") {
 ${active === "first" ? "" : `
     <span class="ptab-sep" aria-hidden="true"></span>
     <div class="ptab ptab--project" data-ctx="repo"${active === "repo" ? ' aria-current="page"' : ""}>
-      <a class="ptab-main" href="./changes.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)">${ic("folder-git-2")}</span><span class="ptab-name">${esc(D.repo.name)}</span></a>
+      <a class="ptab-main" href="./changes.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)">${ic("logo-github")}</span><span class="ptab-name">${esc(D.repo.name)}</span></a>
       <button type="button" class="icon-btn ptab-close" aria-label="Close ${esc(D.repo.name)}" title="Close">${ic("x")}</button>
     </div>
-    <div class="ptab ptab--project" data-ctx="repo"${active === "platform" ? ' aria-current="page"' : ""}>
-      <a class="ptab-main" href="./submodules.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-4-fg); --bg: var(--proj-4-bg)">${ic("layers")}</span><span class="ptab-name">${esc(D.platform.name)}</span></a>
+    ${active === "sub" ? `<div class="ptab-group" role="group" aria-label="${esc(D.platform.name)} and 1 of its submodules" style="--fg: var(--proj-4-fg)">
+    <div class="ptab ptab--project" data-ctx="repo" data-head data-ingroup${active === "platform" ? ' aria-current="page"' : ""}>
+      <a class="ptab-main" href="./submodules.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-4-fg); --bg: var(--proj-4-bg)">${ic("logo-github")}</span><span class="ptab-name">${esc(D.platform.name)}</span></a>
       <button type="button" class="icon-btn ptab-close" aria-label="Close ${esc(D.platform.name)}" title="Close">${ic("x")}</button>
-    </div>${active === "sub" ? `
-    <div class="ptab ptab--project" data-ctx="repo" data-sub aria-current="page">
-      <a class="ptab-main" href="./submodule-repo.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-5-fg); --bg: var(--proj-5-bg)">${ic("folder-git-2")}</span><span class="ptab-name">mailer</span><span class="ptab-parent">in ${esc(D.platform.name)}</span></a>
+    </div>
+    <div class="ptab ptab--project" data-ctx="repo" data-sub data-ingroup aria-current="page">
+      <a class="ptab-main" href="./submodule-repo.html" title="mailer, a submodule of ${esc(D.platform.name)}"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-5-fg); --bg: var(--proj-5-bg)">${ic("workflow")}</span><span class="ptab-name">mailer</span></a>
       <button type="button" class="icon-btn ptab-close" aria-label="Close mailer" title="Close">${ic("x")}</button>
-    </div>` : ""}`}
+    </div>
+    </div>` : `<div class="ptab ptab--project" data-ctx="repo"${active === "platform" ? ' aria-current="page"' : ""}>
+      <a class="ptab-main" href="./submodules.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-4-fg); --bg: var(--proj-4-bg)">${ic("logo-github")}</span><span class="ptab-name">${esc(D.platform.name)}</span></a>
+      <button type="button" class="icon-btn ptab-close" aria-label="Close ${esc(D.platform.name)}" title="Close">${ic("x")}</button>
+    </div>`}`}
   </nav>
   <div class="strip-end"><button type="button" class="icon-btn strip-settings" title="Settings  ⌘," aria-label="Settings" data-open="settings">${ic("settings")}</button></div>
 </div>`;
@@ -289,7 +301,7 @@ export function ask({ id, tone = "warn", icon, title, sub, item, rows = [], body
 export function ctxMenus() {
   const h = D.snap.head;
   const m = (kind, items) => `<div class="menu ctx-menu" id="ctx-${kind}" role="menu" hidden>${items.map((x) => x === "-" ? "<hr>" :
-    `<button type="button" role="menuitem"${x.href ? ` data-href="${x.href}"` : ""}${x.open ? ` data-open="${x.open}"` : ""}${x.only ? ` data-only="${x.only}"` : ""}${x.not ? ` data-not="${x.not}"` : ""}${x.danger ? ' class="danger"' : ""}>${ic(x.icon)}${x.label}${x.kbd ? `<kbd>${x.kbd}</kbd>` : ""}</button>`).join("")}</div>`;
+    `<button type="button" role="menuitem"${x.href ? ` data-href="${x.href}"` : ""}${x.open ? ` data-open="${x.open}"` : ""}${x.only ? ` data-only="${x.only}"` : ""}${x.not ? ` data-not="${x.not}"` : ""}${x.act ? ` data-act="${x.act}"` : ""}${x.danger ? ' class="danger"' : ""}>${ic(x.icon)}${x.label}${x.kbd ? `<kbd>${x.kbd}</kbd>` : ""}</button>`).join("")}</div>`;
   return [
     m("file", [
       { icon: "check", label: "Include in the commit", not: "staged" }, { icon: "x", label: "Leave out of the commit", only: "staged" },
@@ -394,6 +406,8 @@ export function ctxMenus() {
       { icon: "cloud-download", label: "Fetch" }, { icon: "folder-open", label: "Show in Finder" }, { icon: "square-terminal", label: "Open in terminal" },
       { icon: "copy", label: "Copy path" }, "-",
       { icon: "layers", label: "Show in its superproject", only: "sub", href: "./submodules.html" },
+      { icon: "chevrons-down-up", label: "Collapse group", only: "ingroup", not: "folded", act: "collapse" },
+      { icon: "chevrons-up-down", label: "Expand group", only: "folded", act: "expand" },
       { icon: "x", label: "Close" }, { icon: "x", label: "Close other repositories" },
     ]),
   ].join("\n");

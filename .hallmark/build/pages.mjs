@@ -2,8 +2,11 @@
 import * as D from "./data.mjs";
 import { homePages } from "./home-pages.mjs";
 import { launcherPages } from "./launcher-pages.mjs";
+import { addPages } from "./add-pages.mjs";
+import { homeMenuPages } from "./home-menu-pages.mjs";
 import { iconPages } from "./icon-pages.mjs";
 import { worktreePages } from "./worktree-pages.mjs";
+import { tabPages } from "./tab-pages.mjs";
 import { doc, strip, rail, repoBar, commitLine, diffEditor, diffStat, overlays, logbar, ask, ic, st, esc, short, plural, when, dayGroup, full, iso, base, dir, pathTree, folderRow, highlight, extOf, MINUS } from "./kit.mjs";
 
 const H = D.snap.head;
@@ -278,7 +281,7 @@ function stashPage() {
 }
 
 // ---------- Submodules (the second repository, a superproject) ----------
-function submodules() {
+export function submodules({ screen = "submodules", bar = strip("platform") } = {}) {
   const P = D.platform, subs = P.subs;
   const moved = subs.filter((x) => !x.state && x.current !== x.recorded && x.staged !== "A");
   const fresh = subs.filter((x) => x.staged === "A");
@@ -357,7 +360,7 @@ function submodules() {
     ${sel.dirty ? `<li>${ic("file-pen-line")}<span>The ${plural(sel.dirty, "edited file")} inside stay as they are. They are not part of ${esc(sel.current)}</span></li>` : ""}
   </ul>
 </div>`;
-  return doc({ title: `Submodules, ${P.name}, nyct`, screen: "submodules", body: `${strip("platform")}
+  return doc({ title: `Submodules, ${P.name}, nyct`, screen, body: `${bar}
 ${rail("submodules", { subs: subs.length })}
 <div class="panel">
 <aside class="sidebar">
@@ -374,7 +377,7 @@ ${overlays()}` });
 }
 
 // ---------- a submodule opened as its own repository ----------
-function subRepo() {
+export function subRepo({ screen = "submodule-repo", bar = strip("sub") } = {}) {
   const P = D.platform, x = P.subs.find((s) => s.path === "mailer");
   const out = Number((x.upAB || "0\t0").split("\t")[0]);
   const fl = x.files.map((f) => ({ ...f, letter: f.st === "??" ? "N" : f.st.trim()[0] }));
@@ -403,7 +406,7 @@ function subRepo() {
   ${diffEditor(sel.diff, sel.path, { pick: true })}
 </div>
 ${commit}`;
-  return doc({ title: `mailer, in ${P.name}, nyct`, screen: "submodule-repo", body: `${strip("sub")}
+  return doc({ title: `mailer, in ${P.name}, nyct`, screen, body: `${bar}
 ${rail("changes")}
 <div class="panel">
 <aside class="sidebar">
@@ -481,7 +484,10 @@ export const pages = () => [
   { file: "submodule-repo.html", html: subRepo() },
   { file: "conflict.html", html: conflictPage() },
   ...worktreePages(),
+  ...tabPages(),
   ...launcherPages(),
+  ...addPages(),
+  ...homeMenuPages(),
   ...homePages(),
   ...iconPages(),
   { file: "settings.html", html: changes({ as: "settings" }).replace("<body", '<body data-open-on-load="settings"') },

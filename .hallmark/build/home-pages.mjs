@@ -24,13 +24,13 @@ const ownSince = (sel, base) => { const l = D.lineage[`${sel}|${base}`]; return 
 
 export const REPOS = (() => {
   const P = D.platform, root = (p) => `${P.root}/${p}`;
-  const ledger = { name: D.repo.name, root: D.repo.root, href: "./changes.html", tile: 2, icon: "folder-git-2", branch: H.branch, upstream: !!H.upstream,
+  const ledger = { name: D.repo.name, root: D.repo.root, href: "./changes.html", tile: 2, icon: "logo-github", branch: H.branch, upstream: !!H.upstream,
     ahead: H.ahead, behind: H.behind, changes: files().map((f) => ({ l: f.letter, path: f.path })),
     last: { t: HEAD.time, a: HEAD.author }, ...ownSince("HEAD", "main") };
   const sub = (s, tile) => {
     const [ahead, behind] = s.upAB ? s.upAB.split("\t").map(Number) : [0, 0]; // HEAD...@{u}: only on this side, then only upstream
     const [t, ...m] = s.last.split("|");
-    return { name: s.path, root: root(s.path), href: s.path === "mailer" ? "./submodule-repo.html" : "./submodules.html", tile, icon: "folder-git-2",
+    return { name: s.path, root: root(s.path), href: s.path === "mailer" ? "./submodule-repo.html" : "./submodules.html", tile, icon: "workflow",
       branch: s.branch, upstream: !!s.upstream, ahead, behind, changes: s.files.map((f) => ({ l: porcelain(f.st), path: f.path })),
       last: { t: Number(t), a: s.log[0]?.a, s: m.join("|") }, log: s.log.map((c) => ({ s: c.s, a: c.a, t: c.t })) };
   };
@@ -46,7 +46,7 @@ export const REPOS = (() => {
     ledgerFreshMain: { ...ledger, branch: "feat/export-retries", upstream: false, ahead: 0, changes: [], last: { t: commit(D.snap.refs.find((r) => r.name === "main").hash).t, a: commit(D.snap.refs.find((r) => r.name === "main").hash).a },
       own: [], base: { branch: "main", at: commit(D.snap.refs.find((r) => r.name === "main").hash) } },
     ledgerFreshFeature: { ...ledger, branch: "feat/csv-export-tests", upstream: false, ahead: 0, own: [], base: { branch: H.branch, at: commit(H.hash) } },
-    platform: { name: P.name, root: P.root, href: "./submodules.html", tile: 4, icon: "layers", branch: P.branch, upstream: true, ahead: 0, behind: 0,
+    platform: { name: P.name, root: P.root, href: "./submodules.html", tile: 4, icon: "logo-github", branch: P.branch, upstream: true, ahead: 0, behind: 0,
       changes: P.status.map((x) => ({ l: porcelain(x.slice(0, 2)), path: x.slice(3) })), unknownSync: true },
     ...subs,
   };

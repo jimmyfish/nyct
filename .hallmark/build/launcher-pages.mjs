@@ -94,7 +94,7 @@ function proposal() {
       <table class="prop-table prop-keys">
         <tbody>
           ${key("type", "Filters the tiles by name. The search field has focus when Home opens.")}
-          ${key("↑ ↓ ← →", "Moves the ring between the tiles left.")}
+          ${key("↑ ↓", "Moves the ring between the tiles left. ← and → move the caret in the field.")}
           ${key("Enter", "Opens the ringed tile, or the first one.")}
           ${key("Esc", "Clears the search.")}
           ${key("⌘O", "Open folder, as today.")}

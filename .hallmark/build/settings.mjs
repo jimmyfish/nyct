@@ -75,7 +75,7 @@ export function settingsDialog() {
       </ul>
       <div class="set-panes">
 ${pane("remotes", `Remotes of ${esc(repo)}`, list(
-    item("origin", "Fetch and push", `${path("../ledger-api-origin.git")}<button type="button" class="btn">Edit…</button>`),
+    item("origin", "Fetch and push", `${path("git@github.com:example/ledger-api.git")}<button type="button" class="btn">Edit…</button>`),
   ) + `<button type="button" class="btn">${ic("plus")}Add a remote…</button>`, true)}
 ${pane("repo-identity", `Identity in ${esc(repo)}`, list(
     item("Use a different name or email here", `Otherwise commits here use your global identity: ${esc(ME.author)}, ${esc(ME.email)}`, sw("set-own-id", false, ' data-enables="repo-id"'), "set-own-id"),

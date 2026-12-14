@@ -893,11 +893,266 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-fold-all
     };
     input.addEventListener("input", run);
     input.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); pick(cur + 1); }
-      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); pick(cur - 1); }
+      // ← and → stay with the field, to move the caret and mend a typo; ↑ and ↓ move the ring
+      if (e.key === "ArrowDown") { e.preventDefault(); pick(cur + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); pick(cur - 1); }
       else if (e.key === "Enter") { const t = $(".hl-tile[data-current]") || visible()[0]; if (t) location.href = t.href; }
       else if (e.key === "Escape") { input.value = ""; run(); }
     });
   }
 }
+// ---------- Tabs: moving a tab, and where it lands ----------
+// Press a repository tab and drag: a copy lifts and follows the pointer, the tab's own place in the row becomes a
+// dashed slot that moves as you go, and the tabs it passes slide aside (each one played from where it was drawn to
+// its new place). Let go and the copy settles into the slot; Esc puts the tab back where it started. A superproject's
+// tab carries its whole group; a submodule moves only among its group's submodules and its copy stops at the group's
+// ends; a tab outside a group lands before or after it, never inside. ⌥⇧← and ⌥⇧→ move the focused tab by the same rules.
+// Double-clicking a superproject's tab collapses its group (again expands it); a grouped tab's right-click menu has
+// Collapse group, a collapsed one's Expand group. A group collapsed by hand keeps it: open one of its tabs and it shows
+// them while you are there, leave and it folds again. With two or more groups, opening one folds the others.
+{
+  const row = $("[data-tab-row]");
+  if (row) {
+    const bar = row.closest(".app-strip");
+    const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // what moves: a superproject's whole group, or the tab itself
+    const unitOf = (tab) => (tab.hasAttribute("data-head") ? tab.parentElement : tab);
+    // what it moves among: a submodule among its group's submodules, anything else among the row's tabs and groups
+    const peersOf = (unit) => (unit.matches("[data-sub]") ? $$(":scope > [data-sub]", unit.parentElement) : $$(":scope > .ptab--project, :scope > .ptab-group", row));
+    // a box's left edge in the layout, without the slide it may be in the middle of
+    const layoutLeft = (el) => el.getBoundingClientRect().left - new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
+    // run a DOM move, then slide every element that moved from where it was drawn to its new place
+    const flip = (els, change) => {
+      const was = new Map(els.map((el) => [el, el.getBoundingClientRect().left]));
+      change();
+      if (still()) return;
+      for (const el of els) { el.style.transition = "none"; el.style.transform = ""; }
+      const dx = new Map(els.map((el) => [el, was.get(el) - el.getBoundingClientRect().left]));
+      for (const el of els) if (dx.get(el)) el.style.transform = `translateX(${dx.get(el)}px)`;
+      row.getBoundingClientRect();
+      for (const el of els) { el.style.transition = ""; el.style.transform = ""; }
+    };
+    // the drag states the static pages open with go once a real drag starts
+    const clearStatic = () => {
+      $$(".ptab-ghost--static").forEach((g) => g.remove());
+      $$("[data-tab-slot]", row).forEach((el) => el.removeAttribute("data-tab-slot"));
+      $$("[data-drag-scope]", row).forEach((el) => el.removeAttribute("data-drag-scope"));
+      row.removeAttribute("data-drag");
+    };
+
+    let drag = null, swallowClick = false;
+    row.addEventListener("dragstart", (e) => e.preventDefault());
+    row.addEventListener("pointerdown", (e) => {
+      const tab = e.target.closest(".ptab--project");
+      if (!tab || e.button !== 0 || e.target.closest(".ptab-close")) return;
+      drag = { unit: unitOf(tab), x0: e.clientX, id: e.pointerId, on: false };
+    });
+    const start = (e) => {
+      clearStatic();
+      const { unit } = drag;
+      const peers = peersOf(unit), others = peers.filter((p) => p !== unit);
+      const r = unit.getBoundingClientRect(), s = bar.getBoundingClientRect();
+      const ghost = unit.cloneNode(true);
+      ghost.classList.add("ptab-ghost");
+      for (const el of [ghost, ...$$("[aria-current]", ghost)]) el.removeAttribute("aria-current");
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.inert = true;
+      ghost.style.width = `${r.width}px`;
+      // the copy's reach: across its peers, from the first one's left edge to the last one's right
+      const first = peers[0].getBoundingClientRect(), last = peers[peers.length - 1].getBoundingClientRect();
+      Object.assign(drag, { on: true, others, ghost, w: r.width, grab: e.clientX - r.left, sx: s.left, min: first.left - s.left, max: last.right - s.left - r.width, back: { parent: unit.parentElement, next: unit.nextSibling } });
+      unit.setAttribute("data-tab-slot", "");
+      const sub = unit.matches("[data-sub]");
+      row.dataset.drag = sub ? "sub" : "tab";
+      if (sub) unit.parentElement.setAttribute("data-drag-scope", "");
+      bar.append(ghost);
+    };
+    const follow = (x) => {
+      drag.gx = Math.max(drag.min, Math.min(drag.max, x - drag.sx - drag.grab));
+      drag.ghost.style.transform = `translateX(${drag.gx}px)`;
+      // the slot goes before the first peer whose middle is right of the copy's middle, else after the last
+      const { unit, others } = drag, mid = drag.sx + drag.gx + drag.w / 2;
+      const next = others.find((p) => layoutLeft(p) + p.offsetWidth / 2 > mid) ?? null;
+      const at = next ? unit.nextElementSibling === next : !others.some((p) => unit.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING);
+      if (at) return;
+      flip(others, () => (next ? next.before(unit) : others[others.length - 1].after(unit)));
+    };
+    const finish = (cancel) => {
+      const d = drag;
+      drag = null;
+      if (!d?.on) return;
+      if (cancel) flip(d.others, () => d.back.parent.insertBefore(d.unit, d.back.next));
+      let done = false;
+      const end = () => {
+        if (done) return;
+        done = true;
+        d.ghost.remove();
+        d.unit.removeAttribute("data-tab-slot");
+        row.removeAttribute("data-drag");
+        $$("[data-drag-scope]", row).forEach((g) => g.removeAttribute("data-drag-scope"));
+      };
+      if (still()) return end();
+      d.ghost.setAttribute("data-settle", "");
+      d.ghost.style.transform = `translateX(${layoutLeft(d.unit) - d.sx}px)`;
+      d.ghost.addEventListener("transitionend", end, { once: true });
+      setTimeout(end, 400);
+    };
+    document.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.on) {
+        if (Math.abs(e.clientX - drag.x0) < 4) return;
+        start(e);
+      }
+      follow(e.clientX);
+    });
+    document.addEventListener("pointerup", () => {
+      if (drag?.on) { swallowClick = true; setTimeout(() => { swallowClick = false; }, 60); }
+      finish(false);
+    });
+    document.addEventListener("pointercancel", () => finish(true));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drag?.on) { e.preventDefault(); e.stopPropagation(); finish(true); } }, true);
+    row.addEventListener("click", (e) => { if (swallowClick) { e.preventDefault(); e.stopPropagation(); } }, true);
+    // a click opens a tab where it is (the chip opens the superproject); × or a middle click closes one
+    const units = () => $$(":scope > .ptab--project, :scope > .ptab-group", row);
+    const tabsInOrder = () => $$(".ptab--project", row).filter((t) => !t.closest(".ptab-ghost"));
+    // a group's folded state, without the slide: the caller plays it. data-collapsed is what shows; data-keep-folded
+    // is the user's own collapse, which a group keeps: open one of its tabs and it shows them while you are there, leave
+    // and it folds again. A group never collapsed by hand stays open when you leave it
+    const setFold = (g, shut) => {
+      const head = $(":scope > [data-head]", g), subs = $$(":scope > [data-sub]", g);
+      g.toggleAttribute("data-collapsed", shut);
+      head.toggleAttribute("data-folded", shut);
+      $(".ptab-main", head).title = `${$(".ptab-name", head).textContent}. Double-click to ${shut ? `show its ${subs.length} submodules` : "collapse the group"}`;
+    };
+    const groupOf = (tab) => (tab?.parentElement?.matches(".ptab-group") ? tab.parentElement : null);
+    // the group a click just expanded by opening its tab, so the double-click that click begins keeps it open
+    let opened = null;
+    // opening a tab: its group (folded or not) shows its tabs while it is open; with two or more groups, every other
+    // group folds and keeps the fold; the group left behind folds again if it was folded by hand
+    const open = (tab, { focus = true } = {}) => {
+      clearStatic();
+      const was = groupOf($(".ptab--project[aria-current]", row));
+      $$("[aria-current]", row).forEach((el) => el.removeAttribute("aria-current"));
+      tab.setAttribute("aria-current", "page");
+      if (!focus) return;
+      const g = groupOf(tab), groups = $$(":scope > .ptab-group", row);
+      const want = new Map();
+      if (was && was !== g && was.hasAttribute("data-keep-folded")) want.set(was, true);
+      if (g) {
+        want.set(g, false);
+        if (groups.length > 1) for (const x of groups) if (x !== g) { x.setAttribute("data-keep-folded", ""); want.set(x, true); }
+      }
+      const change = [...want].filter(([x, shut]) => x.hasAttribute("data-collapsed") !== shut);
+      if (!change.length) return;
+      if (g?.hasAttribute("data-collapsed")) opened = { g, at: performance.now() };
+      flip(units(), () => change.forEach(([x, shut]) => setFold(x, shut)));
+    };
+    const close = (tab) => {
+      clearStatic();
+      const list = tabsInOrder(), i = list.indexOf(tab);
+      const next = tab.hasAttribute("aria-current") ? (list[i + 1] ?? list[i - 1] ?? null) : undefined;
+      const g = tab.parentElement.matches(".ptab-group") ? tab.parentElement : null;
+      flip(units().concat(g ? $$(":scope > .ptab--project", g) : []).filter((el) => el !== tab), () => {
+        if (g && tab.hasAttribute("data-head")) {
+          // the superproject goes: its submodules stand alone where the group was, each naming it
+          const name = $(".ptab-name", tab).textContent;
+          for (const sub of $$(":scope > [data-sub]", g)) {
+            sub.removeAttribute("data-sub");
+            const lab = document.createElement("span");
+            lab.className = "ptab-parent";
+            lab.textContent = `in ${name}`;
+            $(".ptab-main", sub).append(lab);
+            g.before(sub);
+          }
+          g.remove();
+        } else {
+          tab.remove();
+          // a group left with only its superproject is a plain tab again
+          if (g && !$(":scope > [data-sub]", g)) {
+            const head = $(":scope > [data-head]", g);
+            head.removeAttribute("data-head");
+            g.replaceWith(head);
+          }
+        }
+      });
+      if (next) open(next);
+      else if (next === null) $(":scope > a.ptab", row)?.setAttribute("aria-current", "page");
+    };
+    row.addEventListener("click", (e) => {
+      const tab = e.target.closest(".ptab--project");
+      if (!tab) return;
+      if (e.target.closest(".ptab-close")) close(tab);
+      else if (e.target.closest(".ptab-main")) open(tab);
+    });
+    // collapsing: a group folds to its superproject's tab; an open submodule hands over to it
+    const fold = (g, shut) => {
+      if (!g) return;
+      clearStatic();
+      // by hand: the group keeps this, open or not
+      if (g.hasAttribute("data-collapsed") === shut) { g.toggleAttribute("data-keep-folded", shut); return; }
+      const head = $(":scope > [data-head]", g);
+      if (shut && $$(":scope > [data-sub]", g).some((t) => t.hasAttribute("aria-current"))) open(head, { focus: false });
+      g.toggleAttribute("data-keep-folded", shut);
+      flip(units(), () => setFold(g, shut));
+    };
+    row.addEventListener("dblclick", (e) => {
+      const head = e.target.closest(".ptab-main")?.closest(".ptab[data-head]");
+      if (!head) return;
+      const g = head.parentElement;
+      // this double-click's first click showed the group's tabs already: keep them, open from now on
+      if (opened?.g === g && performance.now() - opened.at < 600) { opened = null; g.removeAttribute("data-keep-folded"); return; }
+      fold(g, !g.hasAttribute("data-collapsed"));
+    });
+    // Collapse group and Expand group on a grouped tab's right-click menu; the menu forgets its tab as it closes, so
+    // the tab is kept from the right click
+    let menuTab = null;
+    row.addEventListener("contextmenu", (e) => { menuTab = e.target.closest(".ptab--project"); }, true);
+    document.addEventListener("click", (e) => {
+      const act = e.target.closest(".ctx-menu [data-act]");
+      if (!act || !menuTab) return;
+      closeMenus();
+      fold(menuTab.closest(".ptab-group"), act.dataset.act === "collapse");
+      menuTab = null;
+    }, true);
+    row.addEventListener("auxclick", (e) => {
+      const tab = e.target.closest(".ptab--project");
+      if (tab && e.button === 1) { e.preventDefault(); close(tab); }
+    });
+    row.addEventListener("keydown", (e) => {
+      if (!e.altKey || !e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+      const tab = e.target.closest(".ptab--project");
+      if (!tab) return;
+      e.preventDefault();
+      clearStatic();
+      const unit = unitOf(tab), peers = peersOf(unit), i = peers.indexOf(unit), j = i + (e.key === "ArrowLeft" ? -1 : 1);
+      if (j < 0 || j >= peers.length) return;
+      flip(peers, () => (j < i ? peers[j].before(unit) : peers[j].after(unit)));
+      e.target.focus();
+    });
+  }
+}
+})();
+
+// Add a repository (proposal): a colour picked in the menu shows on the field and the badge; "Its own" opens the
+// identity fields
+(() => {
+  document.addEventListener("click", (e) => {
+    const o = e.target.closest?.("[data-ar-colour]");
+    if (o) {
+      const d = o.closest("[data-ar]"), n = o.dataset.arColour;
+      o.parentElement.querySelectorAll("[data-ar-colour]").forEach((x) => x.setAttribute("aria-checked", String(x === o)));
+      const btn = d.querySelector("[data-ar-pick]");
+      btn.querySelector(".proj-tile").setAttribute("style", `--fg: var(--proj-${n}-fg); --bg: var(--proj-${n}-bg)`);
+      btn.querySelector(".ar-pick-name").textContent = o.textContent.trim();
+      d.style.setProperty("--fg", `var(--proj-${n}-fg)`);
+      d.style.setProperty("--bg", `var(--proj-${n}-bg)`);
+      return;
+    }
+    const w = e.target.closest?.("[data-ar-own]");
+    if (w) {
+      const d = w.closest("[data-ar]"), own = w.dataset.arOwn === "1";
+      d.querySelectorAll("[data-ar-id]").forEach((x) => (x.hidden = !own));
+      d.querySelector("[data-ar-global]").hidden = own;
+    }
+  });
 })();

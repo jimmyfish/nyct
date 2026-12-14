@@ -145,6 +145,8 @@ a.btn { text-decoration: none; }
 /* a tab's name is centred on its lowercase letters, not its line box: trimmed to x-height and baseline, it sits
  * level with the tile and the ×. Repository names are mostly lowercase; centred on cap height they read 1.3px low */
 .ptab-name, .ptab-parent { line-height: 1; text-box: trim-both ex alphabetic; }
+/* Home is capitalised: centred on x-height its capital rides 1px above the house, so it centres on cap height instead */
+.ptabs > .ptab:not(.ptab--project) .ptab-name { text-box: trim-both cap alphabetic; }
 .ptab-parent { margin-left: var(--space-2xs); color: var(--color-muted); font-weight: 400; font-size: var(--text-sm); }
 /* Settings: ypacapy's SettingsModal and SetPicker rules, copied from its preview app.css as they are */
 .set-dlg .sh-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); }
@@ -782,3 +784,123 @@ a.row-main { text-decoration: none; }
 .dialog .wt-err { display: flex; align-items: flex-start; gap: var(--space-2xs); margin-top: calc(-1 * var(--space-sm)); color: var(--color-error); font-size: var(--text-sm); }
 .wt-err .ico { flex-shrink: 0; width: 14px; height: 14px; margin-top: var(--space-3xs); }
 .ask-note code { font: var(--text-code) var(--font-mono); color: var(--color-ink-2); }
+
+/* ---------- Tabs: submodules grouped with their superproject, and a tab that shows where it lands ---------- */
+/* the group, as Chrome draws tab groups: the superproject's tab is the chip, filled in its colour; a 2px line in that
+ * colour runs along the strip's foot under the group; the group's open tab is outlined in it, and its feet curve the
+ * outline down into the line. The open tab hides the line under it, so the group opens into the panel there */
+.app-strip { position: relative; }
+.ptab-group { position: relative; display: flex; align-items: center; align-self: stretch; gap: var(--space-2xs); flex-shrink: 0; margin: 0 var(--space-2xs); }
+.ptab-group::after { content: ""; position: absolute; left: var(--space-2xs); right: var(--space-2xs); bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--fg); pointer-events: none; }
+.ptab-group > .ptab[aria-current="page"] { z-index: 1; box-shadow: inset 2px 0 0 var(--fg), inset -2px 0 0 var(--fg), inset 0 2px 0 var(--fg); }
+/* the feet: 8px of the outline's 2px ring around the 10px curve, set 2px into the tab so the ring meets its sides */
+.ptab-group > .ptab[aria-current="page"]::before { left: -8px; background: radial-gradient(circle at 0 0, transparent 7.5px, var(--fg) 8px, var(--fg) 9.5px, var(--color-paper) 10px); }
+.ptab-group > .ptab[aria-current="page"]::after { right: -8px; background: radial-gradient(circle at 10px 0, transparent 7.5px, var(--fg) 8px, var(--fg) 9.5px, var(--color-paper) 10px); }
+/* the chip: the superproject's name on its colour, its layers mark bare, no × (as Chrome's group label). It closes
+ * from its right-click menu, or a middle click, like any tab */
+.ptab-group > .ptab[data-head]:not([aria-current="page"]) { height: 24px; padding: 0 var(--space-xs); border-radius: 6px; background: var(--fg); color: var(--color-paper); font-weight: 600; }
+.ptab-group > .ptab[data-head]:not([aria-current="page"]):hover { background: color-mix(in srgb, var(--fg) 86%, var(--color-ink)); color: var(--color-paper); }
+.ptabs .ptab-group > .ptab[data-head]:not([aria-current="page"]) .ptab-main { padding: 0; gap: var(--space-2xs); }
+.ptab-group > .ptab[data-head]:not([aria-current="page"]) .proj-tile { width: auto; background: none; color: inherit; }
+.ptab-group > .ptab[data-head]:not([aria-current="page"]) .ptab-close { display: none; }
+/* collapsed: the group keeps only its superproject's tab */
+.ptab-group[data-collapsed] > [data-sub] { display: none; }
+[data-tab-row] .ptab--project, [data-tab-row] .ptab-group { transition: transform var(--dur-short) var(--ease-out), opacity var(--dur-micro) var(--ease-out); }
+/* moving: the tab's slot in the row, dashed, holds its width; the lifted copy follows the pointer above the row */
+.ptabs[data-drag], .ptabs[data-drag] * { cursor: grabbing; }
+.ptabs [data-tab-slot] { position: relative; align-self: center; height: 30px; border-radius: var(--radius-control); background: var(--color-accent-soft); outline: 1.5px dashed var(--color-accent); outline-offset: -1.5px; }
+.ptabs [data-tab-slot] > :not(.ptab-ghost) { visibility: hidden; }
+.ptabs .ptab--project[data-tab-slot][aria-current="page"] { padding-bottom: 0; }
+.ptabs [data-tab-slot]::before, .ptabs [data-tab-slot]::after { display: none; }
+.ptab-ghost { position: absolute; top: 0; left: 0; z-index: var(--z-raised); height: 30px; transform: translateX(var(--gx, 0)); pointer-events: none; visibility: visible; border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink); box-shadow: 0 6px 18px var(--color-shadow), 0 0 0 1px var(--color-edge-soft); }
+.app-strip > .ptab-ghost { top: 7px; } /* level with the row's tabs: (44 - 30) / 2 */
+.ptab-ghost[data-settle] { transition: transform var(--dur-short) var(--ease-out); }
+.ptab-ghost.ptab-group::after { bottom: 0; }
+/* a submodule moving: its group shows the stretch it can move in, and the rest of the row steps back */
+.ptabs[data-drag="sub"] > :not([data-drag-scope]) { opacity: 0.45; }
+.ptab-group[data-drag-scope]::before { content: ""; position: absolute; inset: 4px 0 0; border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--fg) 12%, transparent); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-tab-row] .ptab--project, [data-tab-row] .ptab-group, .ptab-ghost[data-settle] { transition: none; }
+}
+
+/* ---------- Add a repository (proposal, add-pages.mjs): the drop over the window, ypacapy's connection form and its import list ---------- */
+.ar-drop { position: absolute; inset: 44px 0 0; z-index: var(--z-modal); display: grid; place-items: center; padding: var(--space-lg); background: color-mix(in srgb, var(--color-canvas) 82%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: backdrop-in var(--dur-short) var(--ease-out) backwards; }
+.ar-drop::before { content: ""; position: absolute; inset: var(--space-md); border: 3px dashed var(--color-accent); border-radius: 24px; pointer-events: none; }
+.ar-drop[data-tone="warn"]::before { border-color: var(--color-warn); }
+.ar-drop-in { position: relative; display: grid; justify-items: center; gap: var(--space-xs); text-align: center; max-width: 480px; }
+.ar-drop-in strong { color: var(--color-ink); font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: break-word; min-width: 0; }
+.ar-drop-in span:last-child { color: var(--color-muted); font-size: var(--text-md); }
+.ar-drop-tile { width: 72px; height: 72px; margin-bottom: var(--space-xs); border-radius: 20px; }
+.ar-drop-tile .ico { width: 36px; height: 36px; }
+.ar-drop[data-tone="warn"] .ar-drop-tile { background: color-mix(in srgb, var(--color-warn) 14%, var(--color-paper)); color: var(--color-warn); }
+
+/* the form: ypacapy's ConnectModal.css (.cxn-id, .cx-grid) and ConnImportNote.css (.cxn-imp) */
+.dialog.ar { width: 580px; max-height: calc(100% - 48px); overflow-y: auto; }
+.ar-badge { width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; }
+.ar-badge .ico { width: 20px; height: 20px; }
+.ar-note { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border: 1px solid color-mix(in srgb, var(--color-ok) 35%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--color-ok) 8%, var(--color-paper)); font-size: var(--text-sm); }
+.ar-note > .ico { flex-shrink: 0; width: 16px; height: 16px; color: var(--color-ok); }
+.dialog .ar-note p { flex: 1; min-width: 0; margin: 0; color: var(--color-ink-2); }
+.ar-note strong { color: var(--color-ink); font-weight: 600; }
+.ar-note code, .ar-help code { font: var(--text-code) var(--font-mono); }
+.ar-id-panel { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-2); }
+.ar-f { display: grid; align-content: start; gap: var(--space-2xs); min-width: 0; }
+.dialog .ar-f > label { display: block; margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.ar-id-panel .field { background: var(--color-paper); }
+.ar-pick { position: relative; display: grid; }
+.ar-pick-btn { position: relative; display: flex; align-items: center; gap: var(--space-xs); width: 100%; padding: 0 32px 0 var(--space-2xs); color: var(--color-ink); text-align: left; cursor: pointer; }
+.ar-pick-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-pick-btn .ar-chev { position: absolute; top: 50%; right: 10px; width: 14px; height: 14px; transform: translateY(-50%); color: var(--color-muted); pointer-events: none; }
+.ar-pick-menu { position: absolute; top: calc(100% + var(--space-3xs)); left: 0; right: 0; z-index: var(--z-dropdown); }
+.ar-pick-menu [aria-checked="true"] { background: var(--color-accent-soft); font-weight: 600; }
+.ar-form { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; gap: var(--space-sm); }
+.dialog .ar-l { margin: 0; padding-top: 6px; color: var(--color-muted); font-size: var(--text-sm); }
+.ar-c { display: grid; justify-items: start; gap: var(--space-2xs); min-width: 0; }
+.ar-c .field { width: 100%; }
+.ar-help { color: var(--color-muted); font-size: var(--text-sm); }
+.ar-form [hidden] { display: none; }
+
+/* a submodule: asked first, two cards, itself or the repository it sits in */
+.ar-which { display: grid; gap: var(--space-xs); margin: 0; padding: 0; border: 0; }
+.dialog label.ar-opt { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: var(--space-sm); margin: 0; padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: 12px; color: var(--color-ink); font-size: var(--text-md); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+.dialog label.ar-opt:has(input:checked) { border-color: color-mix(in srgb, var(--color-link) 40%, var(--color-rule)); background: color-mix(in srgb, var(--color-accent-soft) 45%, var(--color-paper)); }
+.ar-opt input { width: 16px; height: 16px; margin: 0; accent-color: var(--color-accent); }
+.ar-opt input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.ar-opt .proj-tile { width: 36px; height: 36px; border-radius: 10px; }
+.ar-opt .proj-tile .ico { width: 18px; height: 18px; }
+.ar-opt-text { display: grid; gap: var(--space-3xs); min-width: 0; }
+.ar-opt-text strong { font-weight: 600; }
+.ar-opt-text span { color: var(--color-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.ar-item-ask { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .dialog label.ar-opt { transition: none; } }
+
+/* several folders: ypacapy's ImportModal.css (.imp-*) */
+.dialog.ar--list { width: 620px; }
+.ar-items { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+.ar-item { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-sm); padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: 12px; background: var(--color-paper); transition: border-color 0.15s, background-color 0.15s; }
+.ar-item:has(.ar-check:checked) { border-color: color-mix(in srgb, var(--color-link) 40%, var(--color-rule)); background: color-mix(in srgb, var(--color-accent-soft) 45%, var(--color-paper)); }
+.ar-check { width: 16px; height: 16px; margin: 10px 0 0; accent-color: var(--color-accent); cursor: pointer; }
+.ar-check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.ar-item .ar-item-tile { width: 36px; height: 36px; border-radius: 10px; }
+.ar-item .ar-item-tile .ico { width: 18px; height: 18px; }
+.ar-item-main { display: grid; justify-items: start; gap: var(--space-3xs); min-width: 0; }
+.dialog .ar-item-name { display: flex; align-items: baseline; gap: var(--space-xs); margin: 0; color: var(--color-ink); font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+.ar-item-kind { color: var(--color-muted); font-size: var(--text-sm); font-weight: 400; }
+.ar-item-where { max-width: 100%; overflow: hidden; color: var(--color-ink-2); font: var(--text-code) var(--font-mono); text-overflow: ellipsis; white-space: nowrap; }
+.ar-item-meta { display: inline-flex; align-items: center; gap: var(--space-3xs); color: var(--color-muted); font-size: var(--text-sm); }
+.ar-item-meta .ico { width: 13px; height: 13px; }
+.ar-item .ar-review { align-self: center; min-width: 32px; min-height: 32px; border-radius: 8px; }
+.ar-review .ico { width: 16px; height: 16px; }
+.dialog .ar-left { display: flex; align-items: center; gap: var(--space-2xs); margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.ar-left .ico { flex-shrink: 0; width: 14px; height: 14px; color: var(--color-warn); }
+@media (prefers-reduced-motion: reduce) { .ar-drop { animation: none; } .ar-item { transition: none; } }
+
+/* ---------- Home's tile menu (proposal, home-menu-pages.mjs): the ⋯ sits on the tile's bottom right, beside it in the
+ * markup (a button cannot sit inside the tile's own button); shown on hover, on focus and while its menu is open ---------- */
+.hl-item { position: relative; }
+.hl-item .hl-more { display: inline-grid; place-items: center; margin: 0; position: absolute; right: var(--space-sm); bottom: var(--space-sm); width: 32px; height: 32px; border-radius: 10px; background: var(--color-paper); color: var(--color-ink-2); opacity: 0; transition: opacity var(--dur-micro) ease; }
+.hl-item:hover .hl-more, .hl-item:focus-within .hl-more, .hl-item.menu-open .hl-more, .hl-more[aria-expanded="true"] { opacity: 1; }
+.hl-item .hl-more:hover { color: var(--color-ink); }
+.hl-item .hl-more:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
+.hl-item.menu-open .hl-tile, .hl-item:has(.hl-more[aria-expanded="true"]) .hl-tile { outline: 3px solid var(--fg); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .hl-item .hl-more { transition: none; } }

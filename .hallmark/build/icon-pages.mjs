@@ -1,6 +1,7 @@
 // The app icon in the nyct preview: Diff slip, approved by the owner on 2026-12-13 and drawn from src-tauri/icons/icon.svg, drawn as SVG at 1024 and shown big and at
 // Dock, Finder and menu sizes on light and dark. Colours come from icons.css through classes, so this file names no colour.
-import { doc, strip, esc } from "./kit.mjs";
+import { doc, strip, esc, ic } from "./kit.mjs";
+import { LOGO_NAMES } from "./logo-icons.mjs";
 
 let uid = 0;
 // the macOS tile: 824 on a 1024 grid, 100 in from each edge
@@ -35,6 +36,20 @@ const ICONS = [
 const svg = (ic, px, label) => `<svg class="ip-icon" viewBox="0 0 1024 1024" width="${px}" height="${px}" role="img" aria-label="${esc(label)}">${ic.draw(++uid)}</svg>`;
 const sizes = (ic) => [128, 64, 32, 16].map((px) => svg(ic, px, `${ic.name} at ${px} pixels`)).join("");
 
+// the hosts and tools, nyct's own drawings in Phosphor's duotone manner, at the sizes the UI uses them
+const logoCell = (k) => `<li class="ip-logo">
+          <span class="ip-logo-big">${ic(k)}</span>
+          <span class="ip-logo-sizes">${ic(k, "ip-24")}${ic(k, "ip-20")}${ic(k)}</span>
+          <span class="ip-logo-name">${esc(LOGO_NAMES[k])}</span>
+        </li>`;
+const logos = () => `<section class="ip-logos" aria-labelledby="ip-logos">
+      <h2 id="ip-logos">Hosts and tools</h2>
+      <p class="ip-why">Our own drawings in Phosphor's duotone manner: a 16-unit stroke on the 256 grid and one 0.2 fill. Shown at 64, 24, 20 and 16.</p>
+      ${["light", "dark"].map((t) => `<ul class="ip-logo-grid ip-chip ip-chip--${t}" role="list">
+        ${Object.keys(LOGO_NAMES).map(logoCell).join("\n        ")}
+      </ul>`).join("\n      ")}
+    </section>`;
+
 function iconsPage() {
   const sets = ICONS.map((ic) => `<section class="ip-set" aria-labelledby="ip-${ic.key}">
       <div class="ip-hero">${svg(ic, 256, `${ic.name}, the proposed app icon`)}</div>
@@ -58,6 +73,7 @@ function iconsPage() {
       </div>
     </header>
     ${sets}
+    ${logos()}
   </div>
 </main>`;
   return doc({ title: "App icon, Diff slip, nyct", screen: "icons", body })
