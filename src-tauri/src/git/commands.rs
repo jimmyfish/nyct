@@ -59,6 +59,12 @@ pub async fn home_heads(roots: Vec<String>) -> Result<Vec<git::HomeHead>, String
     blocking(move || Ok(git::home_heads(&roots))).await
 }
 
+/// What each dropped or picked folder holds (its repository root, superproject, branch, remote), read from files.
+#[tauri::command]
+pub async fn repo_probe(paths: Vec<String>) -> Result<Vec<git::Probe>, String> {
+    blocking(move || Ok(git::repo_probe(&paths))).await
+}
+
 #[tauri::command]
 pub async fn repo_log(repo: String, limit: u32) -> Result<Vec<git::Commit>, String> {
     blocking(move || git::log(&repo, limit)).await

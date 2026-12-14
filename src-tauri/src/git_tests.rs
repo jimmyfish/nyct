@@ -1150,3 +1150,168 @@ fn worktree_repair_follows_a_moved_folder() {
     assert!(l.last.is_some());
     assert_eq!(sh(&moved, &["rev-parse", "--abbrev-ref", "HEAD"]), "side");
 }
+
+// ---------- repo_probe and home_heads' remote and parent ----------
+
+/// repo_probe for one path.
+fn probe_of(path: &Path) -> git::Probe {
+    let mut list = git::repo_probe(&[s(path).to_string()]);
+    assert_eq!(list.len(), 1);
+    list.remove(0)
+}
+
+/// The real path, as std::fs::canonicalize gives it (on macOS the temp folder sits behind /var -> /private/var).
+fn canon_s(p: &Path) -> String {
+    std::fs::canonicalize(p).unwrap().to_str().unwrap().to_string()
+}
+
+#[test]
+fn repo_probe_on_a_repo_root_gives_the_canonical_root() {
+    let t = Tmp::new("probe-root");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+
+    let p = probe_of(&r);
+    assert_eq!(p.path, s(&r), "the path comes back exactly as given");
+    assert_eq!(p.root.as_deref(), Some(canon_s(&r).as_str()));
+    assert_eq!(p.root.as_deref(), Some(sh(&r, &["rev-parse", "--show-toplevel"]).as_str()), "the root git itself names");
+    assert_eq!(p.parent, None);
+    assert_eq!(p.branch.as_deref(), Some("main"));
+    assert_eq!(p.remote, None, "no remotes, no remote");
+    assert!(!p.submodules);
+}
+
+#[test]
+fn repo_probe_on_a_nested_subfolder_finds_the_repo_above() {
+    let t = Tmp::new("probe-nested");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let deep = r.join("src").join("deep");
+    std::fs::create_dir_all(&deep).unwrap();
+
+    let p = probe_of(&deep);
+    assert_eq!(p.path, s(&deep));
+    assert_eq!(p.root.as_deref(), Some(canon_s(&r).as_str()), "the root is the repository, not the dropped folder");
+    assert_eq!(p.inside.as_deref(), Some("src/deep"), "the dropped folder, relative to the root");
+    assert_eq!(p.parent, None);
+    assert_eq!(p.branch.as_deref(), Some("main"));
+}
+
+#[test]
+fn repo_probe_on_a_folder_with_no_repository_has_no_root() {
+    let t = Tmp::new("probe-none");
+    let plain = t.path("plain");
+    std::fs::create_dir_all(plain.join("inner")).unwrap();
+    write(&plain, "notes.txt", "hello\n");
+
+    let p = probe_of(&plain);
+    assert_eq!(p.path, s(&plain));
+    assert_eq!(p.root, None);
+    assert_eq!(p.parent, None);
+    assert_eq!(p.branch, None);
+    assert_eq!(p.remote, None);
+    assert!(!p.submodules);
+}
+
+#[test]
+fn repo_probe_answers_each_path_in_order() {
+    let t = Tmp::new("probe-order");
+    let a = t.path("a");
+    init(&a);
+    let plain = t.path("plain");
+    std::fs::create_dir_all(&plain).unwrap();
+    let b = t.path("b");
+    init(&b);
+
+    let list = git::repo_probe(&[s(&b).to_string(), s(&plain).to_string(), s(&a).to_string()]);
+    assert_eq!(list.len(), 3);
+    assert_eq!(list[0].root.as_deref(), Some(canon_s(&b).as_str()));
+    assert_eq!(list[1].root, None);
+    assert_eq!(list[2].root.as_deref(), Some(canon_s(&a).as_str()));
+}
+
+#[test]
+fn repo_probe_on_a_submodule_names_its_superproject() {
+    let t = Tmp::new("probe-sub");
+    let (sup, lib_origin, _, _) = with_submodule(&t);
+    let lib = sup.join("lib");
+    assert!(lib.join(".git").is_file(), "a submodule checkout has a .git file");
+
+    let p = probe_of(&lib);
+    assert_eq!(p.root.as_deref(), Some(canon_s(&lib).as_str()), "the root is the submodule itself");
+    assert_eq!(p.root.as_deref(), Some(sh(&lib, &["rev-parse", "--show-toplevel"]).as_str()));
+    assert_eq!(p.parent.as_deref(), Some(canon_s(&sup).as_str()), "the parent is the superproject, canonical");
+    assert_eq!(p.remote.as_deref(), Some(s(&lib_origin)), "the submodule's own origin");
+    assert!(!p.submodules);
+
+    // a folder inside the submodule lands on the submodule too
+    let inner = lib.join("inner");
+    std::fs::create_dir_all(&inner).unwrap();
+    let q = probe_of(&inner);
+    assert_eq!(q.root.as_deref(), Some(canon_s(&lib).as_str()));
+    assert_eq!(q.parent.as_deref(), Some(canon_s(&sup).as_str()));
+
+    // the superproject: no parent of its own, holds submodules
+    let top = probe_of(&sup);
+    assert_eq!(top.root.as_deref(), Some(canon_s(&sup).as_str()));
+    assert_eq!(top.parent, None);
+    assert!(top.submodules);
+}
+
+#[test]
+fn repo_probe_reads_the_origin_url() {
+    let t = Tmp::new("probe-remote");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    sh(&r, &["remote", "add", "fork", "https://gitlab.com/me/platform.git"]);
+    sh(&r, &["remote", "add", "origin", "git@github.com:acme/platform.git"]);
+
+    let p = probe_of(&r);
+    assert_eq!(p.remote.as_deref(), Some("git@github.com:acme/platform.git"), "origin wins over an earlier remote");
+
+    sh(&r, &["remote", "remove", "origin"]);
+    assert_eq!(probe_of(&r).remote.as_deref(), Some("https://gitlab.com/me/platform.git"), "no origin: the first remote");
+}
+
+#[test]
+fn home_heads_gives_no_remote_and_no_parent_for_a_plain_repo() {
+    let t = Tmp::new("home-plain");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+
+    let h = head_of(&r);
+    assert_eq!(h.remote, None);
+    assert_eq!(h.parent, None);
+}
+
+#[test]
+fn home_heads_gives_the_origin_url() {
+    let t = Tmp::new("home-remote");
+    let r = t.path("repo");
+    init(&r);
+    sh(&r, &["remote", "add", "origin", "https://github.com/acme/platform.git"]);
+
+    assert_eq!(head_of(&r).remote.as_deref(), Some("https://github.com/acme/platform.git"));
+}
+
+#[test]
+fn home_heads_gives_a_submodule_its_parent_and_remote() {
+    let t = Tmp::new("home-sub");
+    let (sup, lib_origin, sup_origin, _) = with_submodule(&t);
+    let lib = sup.join("lib");
+
+    let h = head_of(&lib);
+    assert!(h.exists);
+    let parent = h.parent.as_deref().expect("a submodule has a parent");
+    assert_eq!(canon_s(Path::new(parent)), canon_s(&sup), "the parent is the superproject's working tree");
+    assert_eq!(h.remote.as_deref(), Some(s(&lib_origin)));
+
+    let top = head_of(&sup);
+    assert_eq!(top.parent, None);
+    assert_eq!(top.remote.as_deref(), Some(s(&sup_origin)));
+    assert!(top.submodules);
+}
