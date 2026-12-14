@@ -107,7 +107,7 @@ const SCREENS = [
   ["Merge conflict", [["conflict", "Merge conflict"]]],
   ["Blocked by your edits", [["pull-blocked", "Pull"], ["merge-blocked", "Merge"]]],
   ["Settings", [["settings", "Settings"]]],
-  ["App icon", [["icons", "Diff slip"]]],
+  ["App icon", [["icons", "Circuit Butterfly"]]],
 ];
 export function doc({ title, screen, body }) {
   const gi = Math.max(0, SCREENS.findIndex(([, s]) => s.some(([f]) => f === screen)));

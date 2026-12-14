@@ -1,13 +1,10 @@
-/* Hallmark · shape: app screen (proposal page) · genre: modern-minimal · theme: brand (the ypacapy and voidHTTP kit, by request) · signature: Diff slip, the app icon, shown at 256 and at 128, 64, 32 and 16 on light and dark · v2.0.0
- * approved 2026-12-13: the app icon, Diff slip: a page of code, the removed line sliding out, the added line sliding in; src-tauri/icons/icon.svg is the source, the drawing here must match it */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, one row; the 256 icon leads it so the eye goes to the drawing first */
-/* Hallmark · dismissed 46a · no figures on this page */
+/* Hallmark · shape: app screen (proposal page) · genre: modern-minimal · theme: brand (the ypacapy and voidHTTP kit, by request) · signature: the Circuit Butterfly, the app icon, shown at 256 and at 128, 64, 32 and 16 on light and dark · v2.0.0
+ * approved 2026-12-14: the app icon, the Circuit Butterfly: a stroked butterfly whose wing veins branch out to commit nodes; src-tauri/icons/icon-source.png is the source, the owner's own 2048 export cut to the 1024 grid; build.mjs copies it in, never redraw it here */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, one row; the 256 icon leads it so the eye goes to the icon first */
+/* Hallmark · dismissed 46a · no figures on this page: the icon and the logo drawings only, no metrics or counts */
 
-/* icon colours: each icon names its own, the tile drawings use them through the classes below */
+/* the chips the icon sits on, light and dark */
 :root {
-  --ic-navy-1: #13203d; --ic-navy-2: #0b1226;
-  --ic-paper: #f7f5ef; --ic-bar: #c3c9d6;
-  --ic-del: #e5484d; --ic-add: #2fb873; --ic-on-band: rgb(255 255 255 / 0.92); --ic-lift: rgb(5 10 25 / 0.32);
   --ic-chip-light: #eef1f6; --ic-chip-dark: #0f131b;
   --ic-drop: rgb(14 41 73 / 0.22);
 }
@@ -40,9 +37,3 @@
 .ip-logo-name { font-size: var(--text-sm); text-align: center; }
 
 @media (max-width: 60rem) { .ip-set { grid-template-columns: minmax(0, 1fr); } .ip-hero .ip-icon { width: 192px; height: 192px; } }
-
-/* the drawings */
-.s-navy-1 { stop-color: var(--ic-navy-1); } .s-navy-2 { stop-color: var(--ic-navy-2); }
-.ic-lift { filter: drop-shadow(0 14px 18px var(--ic-lift)); }
-.ic-paper { fill: var(--ic-paper); } .ic-bar { fill: var(--ic-bar); }
-.ic-del { fill: var(--ic-del); } .ic-add { fill: var(--ic-add); } .ic-on-band { fill: var(--ic-on-band); }

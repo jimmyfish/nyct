@@ -1,40 +1,16 @@
-// The app icon in the nyct preview: Diff slip, approved by the owner on 2026-12-13 and drawn from src-tauri/icons/icon.svg, drawn as SVG at 1024 and shown big and at
-// Dock, Finder and menu sizes on light and dark. Colours come from icons.css through classes, so this file names no colour.
+// The app icon in the nyct preview: the Circuit Butterfly, approved by the owner on 2026-12-14. It is the bitmap the app ships,
+// src-tauri/icons/icon-source.png, which build.mjs copies in as app-icon.png; shown big and at Dock, Finder and menu sizes on light and dark.
 import { doc, strip, esc, ic } from "./kit.mjs";
 import { LOGO_NAMES } from "./logo-icons.mjs";
 
-let uid = 0;
-// the macOS tile: 824 on a 1024 grid, 100 in from each edge
-const TILE = `x="100" y="100" width="824" height="824" rx="185"`;
-const grad = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" class="${a}"/><stop offset="1" class="${b}"/></linearGradient>`;
-const bar = (cls, x, y, w, h = 26) => `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/>`;
-
-// Diff slip: a page of code where the removed line slides out one side and the added line slides in the other
-function diffSlip(n) {
-  const g = `ds-g${n}`;
-  return `<defs>${grad(g, "s-navy-1", "s-navy-2")}</defs>
-<rect ${TILE} fill="url(#${g})"/>
-<rect class="ic-paper" x="300" y="210" width="424" height="604" rx="44"/>
-${bar("ic-bar", 360, 284, 240)}${bar("ic-bar", 360, 340, 170)}
-<g class="ic-lift">
-  <rect class="ic-del" x="214" y="398" width="424" height="72" rx="20"/>
-  <rect class="ic-on-band" x="250" y="429" width="34" height="10" rx="5"/>${bar("ic-on-band", 318, 421, 230)}
-</g>
-<g class="ic-lift">
-  <rect class="ic-add" x="386" y="500" width="424" height="72" rx="20"/>
-  <rect class="ic-on-band" x="422" y="531" width="34" height="10" rx="5"/><rect class="ic-on-band" x="434" y="519" width="10" height="34" rx="5"/>${bar("ic-on-band", 490, 523, 250)}
-</g>
-${bar("ic-bar", 360, 610, 210)}${bar("ic-bar", 360, 666, 140)}${bar("ic-bar", 360, 722, 230)}`;
-}
-
 const ICONS = [
-  { key: "diff-slip", name: "Diff slip", draw: diffSlip,
-    idea: "A page of code. The removed line slides out to the left, the added line slides in from the right.",
-    why: "Changes: see exactly what changed before you commit it." },
+  { key: "circuit-butterfly", name: "Circuit Butterfly", src: "./app-icon.png",
+    idea: "A butterfly in single strokes on pale blue. Its wing veins are branches, each ending in a commit node.",
+    why: "Branches: every line in the repository runs out to a commit." },
 ];
 
-const svg = (ic, px, label) => `<svg class="ip-icon" viewBox="0 0 1024 1024" width="${px}" height="${px}" role="img" aria-label="${esc(label)}">${ic.draw(++uid)}</svg>`;
-const sizes = (ic) => [128, 64, 32, 16].map((px) => svg(ic, px, `${ic.name} at ${px} pixels`)).join("");
+const img = (ic, px, label) => `<img class="ip-icon" src="${ic.src}" width="${px}" height="${px}" alt="${esc(label)}">`;
+const sizes = (ic) => [128, 64, 32, 16].map((px) => img(ic, px, `${ic.name} at ${px} pixels`)).join("");
 
 // the hosts and tools, nyct's own drawings in Phosphor's duotone manner, at the sizes the UI uses them
 const logoCell = (k) => `<li class="ip-logo">
@@ -52,7 +28,7 @@ const logos = () => `<section class="ip-logos" aria-labelledby="ip-logos">
 
 function iconsPage() {
   const sets = ICONS.map((ic) => `<section class="ip-set" aria-labelledby="ip-${ic.key}">
-      <div class="ip-hero">${svg(ic, 256, `${ic.name}, the proposed app icon`)}</div>
+      <div class="ip-hero">${img(ic, 256, `${ic.name}, the app icon`)}</div>
       <div class="ip-text">
         <h2 id="ip-${ic.key}">${esc(ic.name)}</h2>
         <p>${esc(ic.idea)}</p>
@@ -69,14 +45,14 @@ function iconsPage() {
     <header class="home-head ip-head">
       <div>
         <h1>The app icon</h1>
-        <p class="lead">Diff slip. The source is src-tauri/icons/icon.svg.</p>
+        <p class="lead">Circuit Butterfly. The source is src-tauri/icons/icon-source.png.</p>
       </div>
     </header>
     ${sets}
     ${logos()}
   </div>
 </main>`;
-  return doc({ title: "App icon, Diff slip, nyct", screen: "icons", body })
+  return doc({ title: "App icon, Circuit Butterfly, nyct", screen: "icons", body })
     .replace('<link rel="stylesheet" href="./preview.css">', '<link rel="stylesheet" href="./preview.css">\n<link rel="stylesheet" href="./icons.css">');
 }
 
