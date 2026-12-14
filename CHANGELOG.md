@@ -65,9 +65,16 @@ All notable changes to nyct are recorded here. The format follows
 - Remove from Home… asks first, then takes the repository off Home and closes its tab. The folder stays on disk.
 - `repo_probe` finds the repository a folder sits in (its root, superproject, branch, main remote and the folder's
   place inside it) by reading files only. `home_heads` also returns the main remote and the superproject.
+- Actions (⌘⇧P, View > Actions…): a box that finds any action by name and runs it, grouped as the menus group
+  them, each row with its shortcut. On Home it lists only Open repository and Settings. ⌘⇧P again closes it.
+- Pull or merge blocked by your edits: when git refuses because it would overwrite files you edited, a dialog lists
+  those files and offers Stash and pull (or merge), which stashes only those files and keeps the stash in Stashes,
+  or Discard and pull (or merge). Either one then runs the pull or merge again. `lib/blocked.ts` reads git's file
+  list.
 
 ### Changed
 
+- Pull is ⌘⌥↓ and Push is ⌘⌥↑ (Ctrl+Alt+↓ and Ctrl+Alt+↑ on Windows and Linux), so ⌘⇧P is free for Actions.
 - Moving a tab: the tab lifts and follows the pointer, a dashed slot shows where it will land, and the tabs it passes
   slide aside. Esc puts it back. A superproject's tab carries its whole group; a submodule moves only within its
   group, and no tab lands inside a group it isn't part of. ⌥⇧← and ⌥⇧→ move the focused tab, and a middle click
@@ -88,11 +95,16 @@ All notable changes to nyct are recorded here. The format follows
 
 ### Fixed
 
+- A failed git command's toast leads with git's `error:` or `fatal:` line rather than the progress lines before it
+  ("Updating a..b", "From host:repo"), and the toast's detail shows twice as many lines.
+- A repository's own identity (`user.name` and `user.email` in its `.git/config`) was never seen: `identity_get`
+  called its scope `"repo"` while the add form and Settings > Identity here looked for `"local"`. Both now show it.
 - Home's search: ← and → move the cursor in the field again. They used to move the tile selection, so a typo could
   only be fixed by deleting back to it. ↑ and ↓ move the selection.
 
 ### Removed
 
+- View > Command Palette… (⌘K), which only opened Switch branch. ⌘B still does.
 - Home: the Clone button (no command behind it), the Add a repository card, the Latest on table (its log read
   every branch), and the unused stats and bars rules.
 - `slideSide` from `lib/motion.ts`.
