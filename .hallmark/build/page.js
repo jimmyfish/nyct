@@ -6,6 +6,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
+// the script is running: rules that hide something until the script moves it are scoped under .js, so the page reads with scripting off
+root.classList.add("js");
 
 // ---------- preview chrome, and the theme as ypacapy's common.js keeps it ----------
 // Auto/Light/Dark plus a colour scheme per appearance. The bar's Light/Dark stands in for the Mac's appearance.

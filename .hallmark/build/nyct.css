@@ -9,6 +9,9 @@
 /* Hallmark · waive 24b · .scheme-dots 3px and 6px, .title-rename -3px are in kit.css, copied from ypacapy · optical offsets the owner set in both apps, kept so nyct matches them pixel for pixel */
 /* Hallmark · waive 39b · tree rows, the branch picker, the Push and sync buttons, the search field and segmented buttons are 24 to 28px, the inline links 19px, the home cards 213px · the kit's desktop sizes in ypacapy and voidHTTP, mouse-driven; a home card is one big target */
 /* Hallmark · waive 72 · diffs and the conflict sides scroll sideways past their right edge · code keeps its indentation, so a long line never wraps */
+/* Hallmark · waive 12 · the checkbox tick's overshoot in kit.css · ypacapy's own check animation, copied unchanged; it settles in one short beat and reduced motion drops it */
+/* Hallmark · dismissed F7 · the pills are chips and tracks, not boxes: the branch chip, the op and status tags, the progress bar track, the round icon badges and the home bar's controls */
+/* Hallmark · dismissed F7 · the shared container is the kit's one panel (rule edge, card radius, paper fill) for lists, tables and code, as ypacapy draws them; role shows in what sits inside */
 /* Hallmark · dismissed 3 · the 3px rule on .divider and .side-resize::after are the kit's drag grips, not card stripes */
 /* Hallmark · dismissed 41 · .home-lead .proj-tile and .home-card .proj-tile take colour from .proj-tile in kit.css (var(--fg)), the project colour on paper */
 /* Hallmark · dismissed F25 F7 · the proposal table and Home are desktop-only (the Tauri window never reaches 375px); branch chips are pills as in the kit, the bar track and list icons are round marks; the hairline panel is the kit’s one container recipe */
@@ -515,7 +518,7 @@ body.row-resizing, body.row-resizing * { cursor: row-resize !important; user-sel
 /* opening the log: it rises 16px out of the bar as it fades in (--dur-long, ease-out); closing sinks it back faster
    (--dur-short, ease-in-out), then it is hidden. Transform and opacity only. The bar's chevron turns over while open. */
 .log { transition: transform var(--dur-short) var(--ease-in-out), opacity var(--dur-short) var(--ease-in-out); }
-.log[data-shown="false"] { transform: translateY(16px); opacity: 0; }
+.js .log[data-shown="false"] { transform: translateY(16px); opacity: 0; }
 .log[data-shown="true"] { transition: transform var(--dur-long) var(--ease-out), opacity var(--dur-short) var(--ease-out); }
 .logbar > .ico:last-child { transition: transform var(--dur-short) var(--ease-out); }
 .logbar[aria-expanded="true"] > .ico:last-child { transform: rotate(180deg); }
