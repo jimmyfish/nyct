@@ -35,7 +35,8 @@ export type CtxMenu = { x: number; y: number; items: MenuItem[] };
  *            "new-tag" (arg: hash), "delete-tag" (arg), "delete-remote-branch" (arg), "force-push"
  *  stashes: "drop-stash" (arg: hash), "stash-branch" (arg: hash)
  *  worktrees: "add-worktree" (arg: a branch to preselect, optional), "remove-worktree" (arg: path), "lock-worktree" (arg: path)
- *  settings: "add-remote", "edit-remote" (arg: name) */
+ *  settings: "add-remote", "edit-remote" (arg: name)
+ *  sync: "blocked-by-edits" (arg: a Blocked as JSON, lib/blocked.ts: a pull or merge git refused over edited files) */
 export type DialogReq = { kind: string; root: string; arg?: string };
 
 /** The Add dialog (store/add.ts). via: how the folders came (a drop, or Open folder's picker).

@@ -1,6 +1,7 @@
 // Branches, remotes and tags: the ref picked in the sidebar and every write their menus and dialogs make. What a
 // merge would do (lineage and forecast) is read per pair of commits and kept, since a pair of hashes never changes.
-import { api } from "../lib/api";
+import { api, errText } from "../lib/api";
+import { blockedFiles, type Blocked } from "../lib/blocked";
 import type { Forecast, Lineage, Ref, RemoteOpts, Settings } from "../types";
 import { readOnce, short } from "./history";
 import type { Slice } from "./types";
@@ -54,7 +55,7 @@ export const syncOpts = (s: Settings, over: Partial<RemoteOpts> = {}): RemoteOpt
 const lineages = new Map<string, Promise<Lineage>>();
 const forecasts = new Map<string, Promise<Forecast>>();
 
-export const branchActions: Slice<BranchActions> = (_set, get) => {
+export const branchActions: Slice<BranchActions> = (set, get) => {
   const done = async (root: string, label: string, fn: () => Promise<unknown>) =>
     (await get().act(root, label, async () => {
       await fn();
@@ -109,7 +110,22 @@ export const branchActions: Slice<BranchActions> = (_set, get) => {
     pushTags: (root) => done(root, "Push every tag", () => api.pushTags(root)),
     pruneRemotes: (root) => done(root, "Forget branches deleted on the remote", () => api.remote(root, "fetch", syncOpts(get().settings, { prune: true }))),
     mergeBranch: async (root, branch) => {
-      const ok = await done(root, `Merge ${branch} into ${here(root)}`, () => api.merge(root, branch));
+      const r = await get().act(root, `Merge ${branch} into ${here(root)}`, async () => {
+        try {
+          await api.merge(root, branch);
+          return true;
+        } catch (e) {
+          // git stopped before merging because it would overwrite edited files: ask to stash or discard them
+          const files = blockedFiles(errText(e));
+          if (files) {
+            const b: Blocked = { op: "merge", branch, files };
+            set({ dialog: { kind: "blocked-by-edits", root, arg: JSON.stringify(b) } });
+            return false;
+          }
+          throw e;
+        }
+      });
+      const ok = r === true;
       toChangesIfStopped(root);
       return ok;
     },

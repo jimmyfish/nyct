@@ -4,6 +4,7 @@
 import { open as pickFolder } from "@tauri-apps/plugin-dialog";
 import { api, errText } from "../lib/api";
 import { pruneFolds, readFolds, setFold, type FoldTree } from "../lib/folds";
+import { blockedFiles, type Blocked } from "../lib/blocked";
 import { basename } from "../lib/platform";
 import { focusGroups, groupHeadOf, moveTabs, normalizeTabs, pruneFolded } from "../lib/tabGroups";
 import type { Workspace } from "../types";
@@ -411,7 +412,20 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
 
     pull: async (root) => {
       const sync = get().settings.sync;
-      await get().act(root, "Pull", () => api.remote(root, "pull", { rebase: sync.pull === "rebase", prune: sync.prune, tags: false, force: false }));
+      await get().act(root, "Pull", async () => {
+        try {
+          return await api.remote(root, "pull", { rebase: sync.pull === "rebase", prune: sync.prune, tags: false, force: false });
+        } catch (e) {
+          // git stopped before pulling because it would overwrite edited files: ask to stash or discard them
+          const files = blockedFiles(errText(e));
+          if (files) {
+            const b: Blocked = { op: "pull", files };
+            set({ dialog: { kind: "blocked-by-edits", root, arg: JSON.stringify(b) } });
+            return undefined;
+          }
+          throw e;
+        }
+      });
     },
 
     fetch: async (root, quiet = false) => {

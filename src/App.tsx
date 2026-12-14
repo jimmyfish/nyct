@@ -9,6 +9,7 @@ import { DiscardDialog } from "./components/DiscardDialog";
 import { LogBar, LogDrawer } from "./components/CommandLog";
 import { CtxHost } from "./components/CtxHost";
 import { dialogOpen } from "./components/Dialog";
+import { BlockedByEdits } from "./components/BlockedByEdits";
 import { ForcePush } from "./components/ForcePush";
 import { HistoryPane } from "./components/HistoryPane";
 import { Home } from "./components/Home";
@@ -225,6 +226,7 @@ export default function App() {
       )}
       <BranchSwitch />
       <ForcePush />
+      <BlockedByEdits />
       <BranchDialogs />
       <StashDialog />
       <WorktreeDialogs />
