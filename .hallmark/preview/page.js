@@ -420,7 +420,7 @@ function openAsk(id) {
   lastFocus = document.activeElement;
   el.hidden = false;
   const input = $("input[data-filter]", el);
-  if (input) { input.value = ""; filter(input); input.focus(); } else $(".ask-act .btn:last-child", el)?.focus();
+  if (input) { if (!input.hasAttribute("data-keep")) input.value = ""; filter(input); input.focus(); } else $(".ask-act .btn:last-child", el)?.focus();
 }
 function closeAsk(el) { el.hidden = true; lastFocus?.focus?.(); }
 document.addEventListener("click", (e) => {
@@ -429,7 +429,7 @@ document.addEventListener("click", (e) => {
   const c = e.target.closest("[data-close]");
   if (c) { closeAsk(c.closest(".backdrop")); return; }
   if (e.target.classList?.contains("backdrop")) { closeAsk(e.target); return; }
-  const li = e.target.closest(".qo-list li");
+  const li = e.target.closest(".qo-list li[role=option]");
   if (li) closeAsk(li.closest(".backdrop"));
 });
 function filter(input) {
@@ -440,6 +440,14 @@ function filter(input) {
   const create = $("[data-create]", list);
   if (create) { create.hidden = !q || !!first; $("[data-create-name]", create).textContent = input.value.trim(); if (!first && q) first = create; }
   first?.setAttribute("aria-selected", "true");
+  // Actions: a group's head shows while any of its rows does; the "no action" line when none does
+  $$("li[data-grp]", list).forEach((h) => {
+    let n = h.nextElementSibling, any = false;
+    while (n && n.matches("li[data-name]")) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+    h.hidden = !any;
+  });
+  const none = $("[data-none]", list);
+  if (none) { none.hidden = !!first; $("[data-none-q]", none).textContent = input.value.trim(); }
 }
 document.addEventListener("input", (e) => {
   if (e.target.matches("input[data-filter]")) filter(e.target);
@@ -467,6 +475,12 @@ document.addEventListener("keydown", (e) => {
   if (!mod) return;
   const k = e.key.toLowerCase();
   if (k === "b") { e.preventDefault(); openAsk("switch"); }
+  // ⌘⇧P: Actions, where the page has the box; the same key again closes it
+  if (k === "p" && e.shiftKey && !e.altKey && document.getElementById("actions")) {
+    e.preventDefault();
+    const box = document.getElementById("actions");
+    if (box.hidden) openAsk("actions"); else closeAsk(box);
+  }
   if (k === "j") { e.preventDefault(); toggleLog(); }
   if (!e.shiftKey && ["1", "2", "3"].includes(k)) { e.preventDefault(); location.href = `./${["changes", "history", "branches"][+k - 1]}.html`; }
 });

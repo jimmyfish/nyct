@@ -96,6 +96,7 @@ const SCREENS = [
   ["Home tile menu (proposal)", [["home-menu-proposal", "Proposal"], ["home-menu", "⋯ on ledger-api"], ["home-menu-sub", "Right-click on mailer"], ["home-menu-gone", "A folder that is gone"], ["home-menu-edit", "Edit…"], ["home-menu-remove", "Remove from Home…"]]],
   ["Add a repository (proposal)", [["home-add-proposal", "Proposal"], ["home-add-drop", "One folder: dragging"], ["home-add", "One folder: Add ledger-api"], ["home-add-own", "One folder: its own identity"], ["home-add-known", "One folder: already on Home"], ["home-add-sub-drop", "One submodule: dragging"], ["home-add-sub-ask", "One submodule: which one?"], ["home-add-sub", "One submodule: Add ui-kit"], ["home-add-inside", "Subfolder: dragging"], ["home-add-inside-form", "Subfolder: Add ledger-api"], ["home-add-many", "Several folders: the list"], ["home-add-review", "Several folders: reviewing 1 of 2"], ["home-add-not-repo", "Not a repository"]]],
   ["Home A (later)", [["home-a-proposal", "Proposal"], ["home-a", "Home"], ["home-a-clean", "Clean and behind"], ["home-a-conflict", "Merge conflict"], ["home-a-many", "12 repositories"], ["home-a-fresh-main", "New branch from main"], ["home-a-fresh-feature", "New branch from a feature branch"], ["home-a-empty", "First run"]]],
+  ["Actions (proposal)", [["actions-proposal", "Proposal"], ["actions", "In a repository"], ["actions-filter", "Typed \"pu\""], ["actions-home", "On Home"]]],
   ["Changes", [["changes", "Files changed"], ["changes-empty", "Nothing to commit"]]],
   ["History", [["history", "History"]]],
   ["Branches", [["branches", "Branches"]]],
@@ -104,6 +105,7 @@ const SCREENS = [
   ["Tabs", [["tabs", "Submodules grouped"], ["tabs-head", "Superproject open"], ["tabs-collapsed", "Group collapsed"], ["tabs-two", "Two groups"], ["tabs-alone", "Superproject not open"], ["tabs-drag", "Moving a tab"], ["tabs-drag-group", "Moving a group"], ["tabs-drag-sub", "Moving a submodule"]]],
   ["Submodules (platform)", [["submodules", "Submodules"], ["submodule-repo", "A submodule opened as a repository"]]],
   ["Merge conflict", [["conflict", "Merge conflict"]]],
+  ["Blocked by your edits", [["pull-blocked", "Pull"], ["merge-blocked", "Merge"]]],
   ["Settings", [["settings", "Settings"]]],
   ["App icon", [["icons", "Diff slip"]]],
 ];
@@ -202,10 +204,10 @@ export function repoBar({ merging = false, branch, ahead } = {}) {
   return `<div class="env-group repo-bar">
     <button type="button" class="env-picker branch-picker" data-open="switch" title="${esc(h.branch)}. Switch branch  ⌘B">${ic("git-branch")}<span class="bp-name">${esc(h.branch)}</span>${merging ? `<span class="bp-state">merging</span>` : ""}${ic("chevron-down")}</button>
     <div class="joined" data-menu-host>
-      <button type="button" class="btn"${merging ? ' aria-disabled="true" title="Finish or cancel the merge first"' : ' title="Push to origin  ⌘⇧P"'}>${ic("arrow-up")}<span class="visually-hidden">Push</span>${h.ahead ? `<span class="btn-n">${h.ahead}</span>` : ""}</button>
+      <button type="button" class="btn"${merging ? ' aria-disabled="true" title="Finish or cancel the merge first"' : ' title="Push to origin  ⌘⌥↑"'}>${ic("arrow-up")}<span class="visually-hidden">Push</span>${h.ahead ? `<span class="btn-n">${h.ahead}</span>` : ""}</button>
       <button type="button" class="btn joined-tail" aria-haspopup="menu" aria-expanded="false" aria-label="More ways to sync" data-menu="sync">${ic("chevron-down")}</button>
       <div class="menu" id="menu-sync" role="menu" hidden>
-        <button type="button" role="menuitem">${ic("arrow-down")}Pull<kbd>⌘⇧L</kbd></button>
+        <button type="button" role="menuitem">${ic("arrow-down")}Pull<kbd>⌘⌥↓</kbd></button>
         <button type="button" role="menuitem">${ic("cloud-download")}Fetch from origin<kbd>⌘⇧F</kbd></button>
         <hr>
         <button type="button" role="menuitem">${ic("arrow-up")}Push, replacing what origin has</button>

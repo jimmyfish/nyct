@@ -1,12 +1,13 @@
 // The screens of the nyct preview, in the ypacapy and voidHTTP kit. Each returns the whole document.
 import * as D from "./data.mjs";
 import { homePages } from "./home-pages.mjs";
-import { launcherPages } from "./launcher-pages.mjs";
+import { launcherPages, launcher, three } from "./launcher-pages.mjs";
 import { addPages } from "./add-pages.mjs";
 import { homeMenuPages } from "./home-menu-pages.mjs";
 import { iconPages } from "./icon-pages.mjs";
 import { worktreePages } from "./worktree-pages.mjs";
 import { tabPages } from "./tab-pages.mjs";
+import { actionsDialog, proposal as actionsProposal } from "./actions-pages.mjs";
 import { doc, strip, rail, repoBar, commitLine, diffEditor, diffStat, overlays, logbar, ask, ic, st, esc, short, plural, when, dayGroup, full, iso, base, dir, pathTree, folderRow, highlight, extOf, MINUS } from "./kit.mjs";
 
 const H = D.snap.head;
@@ -58,7 +59,7 @@ function fileTree(fl, cur) {
       <button type="button" class="icon-btn row-more" aria-label="More for ${esc(e.name)}" aria-haspopup="menu" title="More, or right-click the row">${ic("ellipsis")}</button>
     </div>`).join("\n    ");
 }
-function changes({ empty = false, as } = {}) {
+function changes({ empty = false, as, extra = "" } = {}) {
   const fl = empty ? [] : files();
   const sel = fl[0];
   const inc = fl.filter((f) => f.staged).length;
@@ -94,7 +95,25 @@ ${pane}
 ${empty
     ? commitLine({ disabled: true, placeholder: "Nothing to commit", btn: "Commit", primary: false, title: "Change a file first" })
     : commitLine({ count: inc, disabled: !inc, title: "Tick a file first" })}`;
-  return shell({ screen: as ?? (empty ? "changes-empty" : "changes"), title: `Changes, ${H.branch}, nyct`, active: "changes", sidebar, work, env });
+  return shell({ screen: as ?? (empty ? "changes-empty" : "changes"), title: `Changes, ${H.branch}, nyct`, active: "changes", sidebar, work, env, extra });
+}
+
+// ---------- Blocked by your edits: git stops a pull or merge before it starts ----------
+// "Your local changes to the following files would be overwritten by merge ... Aborting". Nothing was merged, so this
+// is not a conflict (no merge --continue): nyct reads git's file list and offers what Fork offers, stash them and go
+// on (the stash stays in Stashes for the user to apply), or discard them and go on.
+function blocked({ id, verb, what, src }) {
+  const hit = [{ letter: "M", path: "README.md" }];
+  const rows = hit.map((f) => `<li>${st(f.letter)}<span class="pb-path">${dir(f.path) ? `<span class="muted">${esc(dir(f.path))}/</span>` : ""}<b>${esc(base(f.path))}</b></span></li>`).join("");
+  const extra = `<div class="backdrop" id="${id}" hidden>
+  <div class="dialog ask" role="dialog" aria-modal="true" aria-labelledby="${id}-h">
+    <header class="ask-head"><span class="ask-badge" data-tone="warn">${ic("triangle-alert")}</span><div><h3 id="${id}-h">${what} would overwrite your edits</h3><p>${src} ${hit.length === 1 ? "changes a file" : "changes files"} you have edited. Git stopped before it started, so nothing changed.</p></div></header>
+    <ul class="ask-rows pb-files">${rows}</ul>
+    <p class="ask-note">Stash and ${verb} keeps your edits in Stashes. Apply them yourself when you want them back.</p>
+    <footer class="ask-act pb-act"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn btn--danger" data-close title="Your edits to these files are gone for good">${ic("undo-2")}Discard and ${verb}</button><button type="button" class="btn btn--primary" data-close>${ic("archive")}Stash and ${verb}</button></footer>
+  </div>
+</div>`;
+  return changes({ as: id.replace("ask-", ""), extra }).replace("<body", `<body data-open-on-load="${id}"`);
 }
 
 // ---------- History ----------
@@ -483,6 +502,8 @@ export const pages = () => [
   { file: "submodules.html", html: submodules() },
   { file: "submodule-repo.html", html: subRepo() },
   { file: "conflict.html", html: conflictPage() },
+  { file: "pull-blocked.html", html: blocked({ id: "ask-pull-blocked", verb: "pull", what: "Pulling", src: `origin/${esc(H.branch)}` }) },
+  { file: "merge-blocked.html", html: blocked({ id: "ask-merge-blocked", verb: "merge", what: "Merging main", src: "main" }) },
   ...worktreePages(),
   ...tabPages(),
   ...launcherPages(),
@@ -490,5 +511,9 @@ export const pages = () => [
   ...homeMenuPages(),
   ...homePages(),
   ...iconPages(),
+  { file: "actions-proposal.html", html: actionsProposal() },
+  { file: "actions.html", html: changes({ as: "actions", extra: actionsDialog() }).replace("<body", '<body data-open-on-load="actions"') },
+  { file: "actions-filter.html", html: changes({ as: "actions-filter", extra: actionsDialog({ q: "pu" }) }).replace("<body", '<body data-open-on-load="actions"') },
+  { file: "actions-home.html", html: launcher({ screen: "actions-home", list: three, extra: actionsDialog({ home: true }) }).replace("<body", '<body data-open-on-load="actions"') },
   { file: "settings.html", html: changes({ as: "settings" }).replace("<body", '<body data-open-on-load="settings"') },
 ];

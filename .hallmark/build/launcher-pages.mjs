@@ -22,7 +22,7 @@ const tile = (r, q, current) => `<li${q && !r.name.toLowerCase().includes(q.toLo
           </a>
         </li>`;
 
-function launcher({ screen, list, q = "", none = false }) {
+export function launcher({ screen, list, q = "", none = false, extra = "" }) {
   const shown = list.filter((r) => !q || r.name.toLowerCase().includes(q.toLowerCase()));
   const body = `${strip("home")}
 <main class="home hl">
@@ -39,7 +39,7 @@ function launcher({ screen, list, q = "", none = false }) {
     </ul>
     <p class="hl-none"${none ? "" : " hidden"} data-home-none>No repository called “<span data-home-q>${esc(q)}</span>”. Open folder looks on disk.</p>
   </div>
-</main>`;
+</main>${extra ? `\n${extra}` : ""}`;
   return doc({ title: "Home, nyct", screen, body });
 }
 
@@ -56,7 +56,7 @@ function firstRun() {
   return doc({ title: "Home, nyct", screen: "home-empty", body });
 }
 
-const three = [R.ledger, R.platform, R.mailer];
+export const three = [R.ledger, R.platform, R.mailer];
 const twelve = ORDER.map((k) => R[k]);
 
 // ---------- the proposal for B ----------
