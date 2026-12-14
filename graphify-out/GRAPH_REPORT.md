@@ -1,7 +1,7 @@
 # Graph Report - nyct  (2026-12-14)
 
 ## Corpus Check
-- 154 files · ~579,481 words
+- 154 files · ~578,353 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 48 file(s) not represented in the graph (top: .css 40, (none) 4, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f39b2660`
+- Built from commit: `979ca94b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -302,7 +302,7 @@ Nodes (15): abs_path(), clean_err(), which(), conflict_sides(), op_abort(), op_c
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `useStore` connect `useStore` to `BranchDialogs.tsx`, `HistoryPane.tsx`, `DiffView.tsx`, `store.ts`, `Icon`, `branches.ts`, `Actions.tsx`, `react`, `Icon`, `BlockedByEdits.tsx`, `ChangesPane.tsx`, `CommandLog.tsx`, `Icon.tsx`, `SubmodulesPane.tsx`, `BranchesPane.tsx`, `Strip.tsx`, `themes.ts`, `SettingsModal.tsx`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Are the 11 inferred relationships involving `s()` (e.g. with `home_heads_gives_a_submodule_its_parent_and_remote()` and `home_heads_keeps_the_order_and_count_of_the_roots()`) actually correct?**
   _`s()` has 11 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `nyct` to the rest of the system?**
@@ -310,8 +310,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `BranchDialogs.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.11945031712473574 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `BranchDialogs.tsx`, `HistoryPane.tsx`, `DiffView.tsx`, `package.json`, `useStore`, `Icon`, `Actions.tsx`, `Icon`, `BlockedByEdits.tsx`, `ChangesPane.tsx`, `CommandLog.tsx`, `Icon.tsx`, `SubmodulesPane.tsx`, `BranchesPane.tsx`, `themes.ts`, `SettingsModal.tsx`, `tabSlide.ts`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **Should `HistoryPane.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.11436170212765957 - nodes in this community are weakly interconnected._
-- **Why does `tab()` connect `Strip.tsx` to `page.js`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `GitResult` connect `remotes.rs` to `commands.rs`, `run_code`, `GitResult`, `config.rs`, `worktrees.rs`, `git.rs`, `repo.rs`, `os.rs`, `stash.rs`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
