@@ -21,7 +21,8 @@ Windows and Linux paths for config folders, terminals and file reveal.
   then continue or abort the merge or rebase.
 - **Stashes**: stash, browse a stash's files and diffs, apply, restore, drop, or turn a stash into a branch.
 - **Submodules**: list, update and record submodules. The section shows only when the repository has some.
-- **Remotes**: fetch (⌘⇧F), pull (⌘⇧L), push (⌘⇧P) and force push. Add, edit and remove remotes in Settings.
+- **Remotes**: fetch (⌘⇧F), pull (⌘⌥↓), push (⌘⌥↑) and force push. Add, edit and remove remotes in Settings.
+- **Actions** (⌘⇧P): find any action by name and run it. Each row shows its shortcut.
 - **Command log** (⌘J): every git command nyct ran, with its output. Drag its top edge to resize it.
 - **Settings** (⌘,): global and per-repository identity, commit signing, `.gitignore` editing, themes with
   separate light and dark schemes, fonts read from the installed system fonts, and diff options.

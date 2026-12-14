@@ -2,17 +2,30 @@
 // Items about a repository act on the active tab and do nothing on Home.
 import { listen } from "@tauri-apps/api/event";
 import { dialogOpen } from "../components/Dialog";
+import { useSidebar } from "../components/RepoBar";
 import { useStore } from "../store";
 import type { View } from "../store/types";
+import { useActions } from "./actions";
 import { api } from "./api";
 
 /** what a menu id does; exported for the keys App handles itself */
 export function runMenu(id: string) {
   const st = useStore.getState();
+  // Actions (⌘⇧P): the same key again closes the box; it opens on Home too, but never over another dialog
+  if (id === "actions") {
+    const a = useActions.getState();
+    if (a.open) a.hide();
+    else if (!st.dialog && !st.settingsOpen && !dialogOpen()) a.show();
+    return;
+  }
   // a dialog in front keeps the keys: nothing opens behind it or over it
   if ((st.dialog || st.settingsOpen || dialogOpen()) && id !== "refresh") return;
   if (id === "open") {
     void st.openFolder();
+    return;
+  }
+  if (id === "settings") {
+    st.openSettings();
     return;
   }
   const root = st.active;
@@ -29,7 +42,12 @@ export function runMenu(id: string) {
     case "log":
       st.toggleLog();
       break;
-    case "palette":
+    case "branches":
+      view("branches");
+      break;
+    case "sidebar":
+      useSidebar.getState().toggle();
+      break;
     case "branch":
       st.openDialog("switch-branch");
       break;

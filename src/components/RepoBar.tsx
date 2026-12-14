@@ -43,7 +43,7 @@ export function RepoBar({ root }: { root: string }) {
   const ahead = head?.ahead ?? 0;
 
   const sync: MenuItem[] = [
-    { icon: "arrow-down", label: "Pull", kbd: keyLabel("⌘⇧L"), disabled: !!op, onSelect: () => void st.pull(root) },
+    { icon: "arrow-down", label: "Pull", kbd: keyLabel("⌘⌥↓"), disabled: !!op, onSelect: () => void st.pull(root) },
     { icon: "cloud-download", label: `Fetch from ${remote}`, kbd: keyLabel("⌘⇧F"), onSelect: () => void st.fetch(root) },
     "-",
     {
@@ -67,7 +67,7 @@ export function RepoBar({ root }: { root: string }) {
         items={sync}
         disabled={!!op || !snap}
         tailDisabled={!snap}
-        title={op ? `Finish or cancel the ${OP_NOUN[op] ?? op} first` : `Push to ${remote}  ${keyLabel("⌘⇧P")}`}
+        title={op ? `Finish or cancel the ${OP_NOUN[op] ?? op} first` : `Push to ${remote}  ${keyLabel("⌘⌥↑")}`}
         onClick={() => void st.push(root)}
       >
         <Icon name="arrow-up" />

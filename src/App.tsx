@@ -1,5 +1,6 @@
 import "./App.css";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { Actions } from "./components/Actions";
 import { AddRepo } from "./components/AddRepo";
 import { BranchDialogs } from "./components/BranchDialogs";
 import { BranchesPane } from "./components/BranchesPane";
@@ -225,6 +226,7 @@ export default function App() {
         <Home />
       )}
       <BranchSwitch />
+      <Actions />
       <ForcePush />
       <BlockedByEdits />
       <BranchDialogs />
