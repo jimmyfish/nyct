@@ -85,9 +85,10 @@ All notable changes to nyct are recorded here. The format follows
   submodule's tile uses the workflow mark.
 - Home's search matches the name shown and the folder name. Opening a submodule from its superproject no longer
   puts it on Home; only what you opened or added on its own is listed.
-- App icon: a page of code with the removed line sliding out to the left and the added line sliding in from the
-  right. It replaces the branch glyph. The source is `src-tauri/icons/icon.svg`; regenerate every icon file from it
-  with `bun tauri icon src-tauri/icons/icon.svg`.
+- App icon: the Circuit Butterfly, a butterfly in blue strokes whose wing veins branch out to red and yellow commit nodes, on a pale blue squircle. It
+  replaces the branch glyph. The source is `src-tauri/icons/icon-source.png` (1024, transparent corners); regenerate
+  every icon file from it with `bun tauri icon src-tauri/icons/icon-source.png`, then delete the `android/` and
+  `ios/` folders it adds.
 - Tab rows and segmented switches: the marker now lands at its exact box and slides from where it is drawn.
   Nothing snaps when the slide ends, and a new pick during a slide stays smooth.
 - The sidebar slides with a CSS transition on the panel's grid columns instead of a scripted animation.
