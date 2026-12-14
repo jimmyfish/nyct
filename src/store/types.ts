@@ -1,7 +1,8 @@
 // The store's shape. One zustand store (src/store.ts) composed from slices in src/store/*.ts, each owning its own
 // actions; the state below is shared. A slice is `(set, get) => Actions`, like ypacapy's store/tabs.ts.
 import type { StoreApi } from "zustand";
-import type { Commit, LogEntry, Settings, Snapshot, Submodule, Workspace, WorktreeInfo } from "../types";
+import type { AddItem } from "../lib/addPlan";
+import type { Commit, LogEntry, Probe, Settings, Snapshot, Submodule, Workspace, WorktreeInfo } from "../types";
 import type { RepoActions } from "./repos";
 import type { ChangesActions } from "./changes";
 import type { HistoryActions } from "./history";
@@ -10,6 +11,7 @@ import type { StashActions } from "./stashes";
 import type { SubmoduleActions } from "./submodules";
 import type { WorktreeActions } from "./worktrees";
 import type { SettingsActions } from "./settings";
+import type { AddActions } from "./add";
 
 /** the rail's screens, per repository tab */
 export type View = "changes" | "history" | "branches" | "stashes" | "worktrees" | "submodules";
@@ -35,6 +37,15 @@ export type CtxMenu = { x: number; y: number; items: MenuItem[] };
  *  worktrees: "add-worktree" (arg: a branch to preselect, optional), "remove-worktree" (arg: path), "lock-worktree" (arg: path)
  *  settings: "add-remote", "edit-remote" (arg: name) */
 export type DialogReq = { kind: string; root: string; arg?: string };
+
+/** The Add dialog (store/add.ts). via: how the folders came (a drop, or Open folder's picker).
+ *  ask: one submodule, which one to add; form: one repository (edit: a Home tile's Edit…, saved without opening);
+ *  list: several, with the ones ticked, the dropped folders with no repository, and review, the index whose form shows
+ *  over the list (null: the list shows) */
+export type AddFlow =
+  | { step: "ask"; item: AddItem; via: "drop" | "pick" }
+  | { step: "form"; item: AddItem; via: "drop" | "pick"; edit?: boolean }
+  | { step: "list"; items: AddItem[]; ticked: boolean[]; leftOut: string[]; review: number | null };
 
 /** a transient message under the strip: a git error, or what an action did */
 export type Notice = { id: number; tone: "error" | "ok" | "warn"; text: string; detail?: string };
@@ -82,6 +93,8 @@ export type State = {
   repos: Record<string, RepoState>;
   /** the active tab's root, or "home" */
   active: string;
+  /** the folded group whose tabs show while one of them is open; not saved */
+  tabPeek: string | null;
   ctx: CtxMenu | null;
   notices: Notice[];
   commandLog: LogEntry[];
@@ -89,9 +102,13 @@ export type State = {
   dialog: DialogReq | null;
   /** a repository action is running (the strip shows it; actions queue behind it) */
   busy: string | null;
+  /** the Add dialog, or null */
+  addFlow: AddFlow | null;
+  /** what the folders dragged over the window hold (the drop overlay), or null */
+  dragOver: Probe[] | null;
 };
 
-export type Actions = RepoActions & ChangesActions & HistoryActions & BranchActions & StashActions & SubmoduleActions & WorktreeActions & SettingsActions;
+export type Actions = RepoActions & ChangesActions & HistoryActions & BranchActions & StashActions & SubmoduleActions & WorktreeActions & SettingsActions & AddActions;
 export type Store = State & Actions;
 export type Set = StoreApi<Store>["setState"];
 export type Get = StoreApi<Store>["getState"];

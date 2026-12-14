@@ -5,6 +5,7 @@ import { open as pickFolder } from "@tauri-apps/plugin-dialog";
 import { api, errText } from "../lib/api";
 import { pruneFolds, readFolds, setFold, type FoldTree } from "../lib/folds";
 import { basename } from "../lib/platform";
+import { focusGroups, groupHeadOf, moveTabs, normalizeTabs, pruneFolded } from "../lib/tabGroups";
 import type { Workspace } from "../types";
 import { pickWorktree } from "./worktrees";
 import type { MenuItem, Notice, RepoState, SettingsSection, Slice, View } from "./types";
@@ -12,7 +13,7 @@ import type { MenuItem, Notice, RepoState, SettingsSection, Slice, View } from "
 export type RepoActions = {
   /** repositories.toml: Home's list, then the tabs that were open, each opened again; the active one comes back */
   loadWorkspace: () => Promise<void>;
-  /** the folder picker, then openRepo */
+  /** the folder picker, then the Add dialog for what it picked (startAdd, via "pick") */
   openFolder: () => Promise<void>;
   /** opens a repository in a tab (or brings its tab forward); parent is the superproject's root for a submodule */
   openRepo: (path: string, parent?: string) => Promise<void>;
@@ -21,8 +22,13 @@ export type RepoActions = {
   closeOthers: (root: string) => void;
   /** a root, or "home" */
   activate: (root: string) => void;
-  /** moves a tab to an index in the strip */
-  moveTab: (root: string, to: number) => void;
+  /** moves a tab before the tab `before`, or to the end of its scope when null; a superproject takes its group along
+   *  and a submodule stays inside its group (the rules of moveTabs in lib/tabGroups) */
+  moveTab: (root: string, before: string | null) => void;
+  /** collapses (folded true) or expands a group by hand, by its head's root. A hand collapse is sticky: it stays
+   *  folded in repositories.toml until expanded by hand; either way any peek of the group ends. Collapsing while one
+   *  of the group's submodules is active makes the head the active tab */
+  foldGroup: (head: string, folded: boolean) => void;
   setView: (root: string, view: View) => void;
   /** snapshot, log, submodules, worktrees (once read) and the command log, together */
   refresh: (root: string) => Promise<void>;
@@ -63,7 +69,7 @@ const NOTICE_MS: Record<Notice["tone"], number | null> = { ok: 4000, warn: 8000,
 /** at most this many notices show; the oldest goes first */
 const NOTICE_MAX = 3;
 /** Home lists this many repositories */
-const RECENT_MAX = 24;
+export const RECENT_MAX = 24;
 
 /** a tab's state before its first read */
 export function newRepo(root: string, name: string, parent?: string): RepoState {
@@ -92,9 +98,26 @@ const REJECTED = /non-fast-forward|\[rejected\]|fetch first|tip of your current 
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-/** Home's list with this repository first */
+/** Home's list with this repository first; its alias and colour stay */
 function bumpRecent(recent: Workspace["recent"], root: string, name: string): Workspace["recent"] {
-  return [{ root, name, at: Math.floor(Date.now() / 1000) }, ...recent.filter((r) => r.root !== root)].slice(0, RECENT_MAX);
+  const was = recent.find((r) => r.root === root);
+  const look = { ...(was?.alias ? { alias: was.alias } : {}), ...(was?.colour !== undefined ? { colour: was.colour } : {}) };
+  return [{ root, name, at: Math.floor(Date.now() / 1000), ...look }, ...recent.filter((r) => r.root !== root)].slice(0, RECENT_MAX);
+}
+
+/** one entry of Home's list as read back from repositories.toml, or null when it has no root; an alias that is not
+ *  a string or a colour that is not one of the eight tints is dropped */
+function readRecent(r: unknown): Workspace["recent"][number] | null {
+  if (!r || typeof r !== "object") return null;
+  const e = r as Record<string, unknown>;
+  if (typeof e.root !== "string" || !e.root) return null;
+  return {
+    root: e.root,
+    name: typeof e.name === "string" ? e.name : basename(e.root),
+    at: typeof e.at === "number" ? e.at : 0,
+    ...(typeof e.alias === "string" && e.alias ? { alias: e.alias } : {}),
+    ...(typeof e.colour === "number" && Number.isInteger(e.colour) && e.colour >= 1 && e.colour <= 8 ? { colour: e.colour } : {}),
+  };
 }
 
 export const repoActions: Slice<RepoActions> = (set, get) => {
@@ -113,8 +136,14 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
   let restored = false;
 
   /** opens one tab. activate: bring it forward; restoring: a tab read back from repositories.toml, which keeps its
-   *  saved place and is not put first on Home */
-  async function openTab(path: string, parent: string | undefined, activate: boolean, restoring = false): Promise<string | null> {
+   *  saved place and is not put first on Home; folded: a restored group head collapsed by hand keeps it */
+  async function openTab(
+    path: string,
+    parent: string | undefined,
+    activate: boolean,
+    restoring = false,
+    folded = false,
+  ): Promise<string | null> {
     let info: { root: string; name: string };
     try {
       info = await api.open(path);
@@ -130,7 +159,7 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
     const sameTab = !restoring && !!parent && get().settings.submodules.openIn === "same" && !!get().repos[parent];
     set((st) => {
       const tabs = [...st.workspace.tabs];
-      const entry = { root, name, ...(parent ? { parent } : {}) };
+      const entry = { root, name, ...(parent ? { parent } : {}), ...(restoring && folded ? { folded: true } : {}) };
       const pi = parent && !restoring ? tabs.findIndex((t) => t.root === parent) : -1;
       const repos = { ...st.repos, [root]: newRepo(root, name, parent) };
       if (sameTab && pi >= 0) {
@@ -143,11 +172,22 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
         while (at < tabs.length && tabs[at].parent === parent) at++;
         tabs.splice(at, 0, entry);
       } else tabs.push(entry);
+      // a superproject opened after its submodules pulls them into its group, and a restored strip comes back grouped
+      const grouped = normalizeTabs(tabs);
       const active = activate || (sameTab && st.active === parent) ? root : st.active;
+      const focus = focusGroups(grouped, st.active, active, st.tabPeek);
       return {
         repos,
         active,
-        workspace: { ...st.workspace, tabs, active, recent: restoring ? st.workspace.recent : bumpRecent(st.workspace.recent, root, name) },
+        tabPeek: focus.peek,
+        // Home lists what was opened or added on its own: a submodule opened from its superproject stays off it, unless
+        // it is already there (added through Open folder or a drop, which writes its entry first)
+        workspace: {
+          ...st.workspace,
+          tabs: focus.tabs,
+          active,
+          recent: restoring || (parent && !st.workspace.recent.some((r) => r.root === root)) ? st.workspace.recent : bumpRecent(st.workspace.recent, root, name),
+        },
       };
     });
     get().saveWorkspace();
@@ -168,10 +208,16 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
       }
       const repos = { ...st.repos };
       for (const r of gone) delete repos[r];
+      // a head that lost its last submodule loses its folded flag
+      const tabs = pruneFolded(normalizeTabs(st.workspace.tabs.filter((t) => !gone.has(t.root))));
+      const focus = focusGroups(tabs, st.active, active, st.tabPeek);
+      // a peeked group that is gone or no longer a group is peeked no more
+      const tabPeek = focus.peek !== null && groupHeadOf(focus.tabs, focus.peek) !== focus.peek ? null : focus.peek;
       return {
         repos,
         active,
-        workspace: { ...st.workspace, tabs: st.workspace.tabs.filter((t) => !gone.has(t.root)), active },
+        tabPeek,
+        workspace: { ...st.workspace, tabs: focus.tabs, active },
         dialog: st.dialog && gone.has(st.dialog.root) ? null : st.dialog,
       };
     });
@@ -188,12 +234,14 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
       } catch (e) {
         get().notify({ tone: "warn", text: "Couldn't read the list of repositories", detail: errText(e) });
       }
-      const recent = Array.isArray(w.recent) ? w.recent.filter((r) => r && typeof r.root === "string" && r.root) : [];
+      const recent = Array.isArray(w.recent) ? w.recent.map(readRecent).filter((r) => r !== null) : [];
       const folds = readFolds(w.folds);
       set((st) => ({ workspace: { ...st.workspace, recent, folds } }));
       for (const t of Array.isArray(w.tabs) ? w.tabs : []) {
-        if (t && typeof t.root === "string" && t.root) await openTab(t.root, t.parent, false, true);
+        if (t && typeof t.root === "string" && t.root) await openTab(t.root, t.parent, false, true, t.folded === true);
       }
+      // a head whose submodules did not come back keeps no folded flag; no group starts peeked
+      set((st) => ({ tabPeek: null, workspace: { ...st.workspace, tabs: pruneFolded(st.workspace.tabs) } }));
       const want = typeof w.active === "string" ? w.active : "home";
       restored = true;
       get().activate(get().repos[want] ? want : "home");
@@ -201,7 +249,7 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
 
     openFolder: async () => {
       const picked = await pickFolder({ directory: true, multiple: false, title: "Open a repository" }).catch(() => null);
-      if (typeof picked === "string" && picked) await get().openRepo(picked);
+      if (typeof picked === "string" && picked) await get().startAdd([picked], "pick");
     },
 
     openRepo: async (path, parent) => {
@@ -214,21 +262,43 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
 
     activate: (root) => {
       const to = root === "home" || get().repos[root] ? root : "home";
-      set((st) => ({ active: to, workspace: { ...st.workspace, active: to }, ctx: null }));
+      set((st) => {
+        const focus = focusGroups(st.workspace.tabs, st.active, to, st.tabPeek);
+        return { active: to, tabPeek: focus.peek, workspace: { ...st.workspace, tabs: focus.tabs, active: to }, ctx: null };
+      });
       get().saveWorkspace();
       if (to !== "home") void get().refresh(to);
     },
 
-    moveTab: (root, to) => {
-      set((st) => {
-        const tabs = [...st.workspace.tabs];
-        const from = tabs.findIndex((t) => t.root === root);
-        if (from < 0) return {};
-        const [t] = tabs.splice(from, 1);
-        tabs.splice(Math.max(0, Math.min(tabs.length, to)), 0, t);
-        return { workspace: { ...st.workspace, tabs } };
-      });
+    moveTab: (root, before) => {
+      const tabs = get().workspace.tabs;
+      const next = moveTabs(tabs, root, before);
+      if (next === tabs) return;
+      set((st) => ({ workspace: { ...st.workspace, tabs: next } }));
       get().saveWorkspace();
+    },
+
+    foldGroup: (head, folded) => {
+      const st = get();
+      const at = st.workspace.tabs.findIndex((t) => t.root === head);
+      if (at < 0) return;
+      const tabs = [...st.workspace.tabs];
+      const entry = { ...tabs[at] };
+      if (folded) entry.folded = true;
+      else delete entry.folded;
+      tabs[at] = entry;
+      // a submodule of the group hands the active tab to the head; not through activate, whose focus rule would peek
+      // the group open again
+      const handover = folded && st.active !== head && groupHeadOf(tabs, st.active) === head;
+      const active = handover ? head : st.active;
+      set((s) => ({
+        active,
+        tabPeek: s.tabPeek === head ? null : s.tabPeek,
+        workspace: { ...s.workspace, tabs, active },
+        ...(handover ? { ctx: null } : {}),
+      }));
+      get().saveWorkspace();
+      if (handover) void get().refresh(head);
     },
 
     setView: (root, view) => {

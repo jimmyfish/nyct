@@ -27,7 +27,7 @@
           "y": 24
         },
         "transparent": true,
-        "dragDropEnabled": false,
+        "dragDropEnabled": true,
         "windowEffects": {
           "effects": [
             "sidebar"

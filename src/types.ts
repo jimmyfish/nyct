@@ -16,6 +16,7 @@ export type { HomeHead } from "./bindings/HomeHead";
 export type { Identity } from "./bindings/Identity";
 export type { Lineage } from "./bindings/Lineage";
 export type { LogEntry } from "./bindings/LogEntry";
+export type { Probe } from "./bindings/Probe";
 export type { Ref } from "./bindings/Ref";
 export type { Remote } from "./bindings/Remote";
 export type { RemoteOpts } from "./bindings/RemoteOpts";
@@ -60,9 +61,17 @@ export const DEFAULT_SETTINGS: Settings = {
 /** The repositories on Home and the open tabs, kept in repositories.toml (no passwords). */
 export type Workspace = {
   /** most recent first */
-  recent: { root: string; name: string; at: number }[];
+  /** alias: the name shown in place of the folder's ("" or missing: the folder name); colour: a --proj-N tint
+   *  (1..8) chosen in the Add dialog (missing: the colour hashed from the root) */
+  recent: { root: string; name: string; at: number; alias?: string; colour?: number }[];
   /** open tabs, left to right; parent is the superproject's root for a submodule opened as a repository */
-  tabs: { root: string; name: string; parent?: string }[];
+  tabs: {
+    root: string;
+    name: string;
+    parent?: string;
+    /** a superproject's group collapsed by hand; only on a group's head */
+    folded?: boolean;
+  }[];
   /** the root of the active tab, or "home" */
   active: string;
   /** closed folders and groups in the sidebar trees (Changes and Branches), by repository root */

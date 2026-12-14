@@ -1,5 +1,6 @@
 import "./App.css";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { AddRepo } from "./components/AddRepo";
 import { BranchDialogs } from "./components/BranchDialogs";
 import { BranchesPane } from "./components/BranchesPane";
 import { BranchSwitch } from "./components/BranchSwitch";
@@ -227,6 +228,7 @@ export default function App() {
       <BranchDialogs />
       <StashDialog />
       <WorktreeDialogs />
+      <AddRepo />
       <DiscardDialog />
       <RemoteDialogHost />
       {settingsOpen && <SettingsModal />}

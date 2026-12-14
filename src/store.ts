@@ -9,8 +9,9 @@ import { stashActions } from "./store/stashes";
 import { submoduleActions } from "./store/submodules";
 import { worktreeActions } from "./store/worktrees";
 import { settingsActions } from "./store/settings";
+import { addActions } from "./store/add";
 
-export type { CtxMenu, DialogReq, MenuItem, Notice, RepoState, SettingsSection, View } from "./store/types";
+export type { AddFlow, CtxMenu, DialogReq, MenuItem, Notice, RepoState, SettingsSection, View } from "./store/types";
 
 const initial: State = {
   settings: DEFAULT_SETTINGS,
@@ -18,12 +19,15 @@ const initial: State = {
   workspace: { recent: [], tabs: [], active: "home" },
   repos: {},
   active: "home",
+  tabPeek: null,
   ctx: null,
   dialog: null,
   notices: [],
   commandLog: [],
   logOpen: false,
   busy: null,
+  addFlow: null,
+  dragOver: null,
 };
 
 /** One store, composed from the slices in store/. Each slice owns its actions; see store/types.ts. */
@@ -37,6 +41,7 @@ export const useStore = create<Store>()((set, get) => ({
   ...submoduleActions(set, get),
   ...worktreeActions(set, get),
   ...settingsActions(set, get),
+  ...addActions(set, get),
 }));
 
 /** the active repository tab's state, or null on Home */

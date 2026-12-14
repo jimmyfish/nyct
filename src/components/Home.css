@@ -43,6 +43,14 @@
 .hl-where { color: var(--color-ink-2); font-size: var(--text-sm); }
 .hl-op { display: inline-flex; align-items: center; gap: var(--space-3xs); padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-pill); background: var(--color-error); color: var(--color-paper); font-size: var(--text-sm); font-weight: 700; }
 .hl-op .ico { width: 14px; height: 14px; }
+/* the tile's menu (home-menu-pages.mjs): the ⋯ sits on the tile's bottom right, beside it in the markup (a button cannot
+ * sit inside the tile's own button); shown on hover, on focus and while its menu is open (ctx.ts marks the li .menu-open) */
+.hl-item { position: relative; }
+.hl-item .hl-more { display: inline-grid; place-items: center; margin: 0; position: absolute; right: var(--space-sm); bottom: var(--space-sm); width: 32px; height: 32px; border-radius: 10px; background: var(--color-paper); color: var(--color-ink-2); opacity: 0; transition: opacity var(--dur-micro) ease; }
+.hl-item:hover .hl-more, .hl-item:focus-within .hl-more, .hl-item.menu-open .hl-more, .hl-item .hl-more[aria-expanded="true"] { opacity: 1; }
+.hl-item .hl-more:hover { color: var(--color-ink); }
+.hl-item .hl-more:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
+.hl-item.menu-open .hl-tile, .hl-item:has(.hl-more[aria-expanded="true"]) .hl-tile { outline: 3px solid var(--fg); outline-offset: 3px; }
 .hl-none { padding: var(--space-xl) 0; color: var(--color-ink-2); font-size: var(--text-xl); text-align: center; }
 .hl-none span { color: var(--color-ink); font-weight: 700; }
 
@@ -58,4 +66,4 @@
 @media (max-width: 1200px) { .hl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 60rem) { .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hl-bar { flex-wrap: wrap; } }
 @media (max-width: 40rem) { .home { padding: 0 var(--space-md) var(--space-md); } }
-@media (prefers-reduced-motion: reduce) { .hl-tile, .hl-search { transition: none; } .hl-tile:hover, .hl-tile:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hl-tile, .hl-search, .hl-item .hl-more { transition: none; } .hl-tile:hover, .hl-tile:active { transform: none; } }
