@@ -14,7 +14,7 @@ import {
 } from "react";
 import { api, errText } from "../lib/api";
 import { copyText } from "../lib/ctx";
-import { behind, chunks, gitSaid, headline, hostName, lineKind, prLink, remoteSaid, resultWord, took } from "../lib/logOut";
+import { behind, chunks, gitSaid, headline, hostName, lineKind, prLink, remoteSaid, resultWord, shows, took, type Who } from "../lib/logOut";
 import { basename, keyLabel } from "../lib/platform";
 import { clock } from "../lib/time";
 import { useStore } from "../store";
@@ -383,7 +383,7 @@ function LogCard({ e, k, copied, copy }: { e: LogEntry; k: string; copied: (key:
           </div>
           <div>
             <dt>By</dt>
-            <dd>{e.write ? "You" : "nyct"}</dd>
+            <dd>{e.by === "you" ? "You" : "nyct, by itself"}</dd>
           </div>
         </dl>
       </aside>
@@ -432,7 +432,8 @@ function LogCard({ e, k, copied, copy }: { e: LogEntry; k: string; copied: (key:
 }
 
 /** The log itself: every git command nyct ran in this repository, newest first; reads hidden until the Reads chip is
- *  on, Failed keeps only what failed. A line opens its card; Collapse all folds every one. Escape closes the log.
+ *  on, Failed keeps only what failed, Started by keeps what you or nyct started (All each time it opens). A line
+ *  opens its card; Collapse all folds every one. Escape closes the log.
  *  Opening, it rises 16px out of the bar as it fades in: mounted one frame at its closed place, then moved to its own
  *  (CommandLog.css). Closing plays that back, inert at once, and unmounts after CLOSE_MS, as ypacapy's console Fold.
  *  Opened by a drag on the bar's grip it is there at once, under the pointer. */
@@ -444,6 +445,8 @@ export function LogDrawer() {
   const g = useGrip();
   const [reads, setReads] = useState(false);
   const [errs, setErrs] = useState(false);
+  // who started it: All each time the log opens (it unmounts when closed), never remembered
+  const [who, setWho] = useState<Who>("all");
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
   const { copied, copy } = useCopied();
   const [mounted, setMounted] = useState(open);
@@ -498,7 +501,7 @@ export function LogDrawer() {
   }, [log, repo]);
 
   if (!mounted) return null;
-  const rows = keyed.filter(({ flag }) => !((flag === "read" && !reads) || (errs && flag !== "err")));
+  const rows = keyed.filter(({ e }) => shows(e, { who, reads, failed: errs }));
   const writes = keyed.filter(({ e }) => e.write).length;
   const flip = (k: string) =>
     setOpened((s) => {
@@ -533,6 +536,17 @@ export function LogDrawer() {
             "in every repository"
           )}
         </span>
+        <span className="seg log-who-seg" role="group" aria-label="Started by">
+          <button type="button" aria-pressed={who === "all"} onClick={() => setWho("all")}>
+            All
+          </button>
+          <button type="button" aria-pressed={who === "you"} title="What your actions ran: buttons, menus, shortcuts, dialogs" onClick={() => setWho("you")}>
+            You
+          </button>
+          <button type="button" aria-pressed={who === "nyct"} title="What nyct ran by itself: refreshing the screen, the fetch timer" onClick={() => setWho("nyct")}>
+            nyct
+          </button>
+        </span>
         <button
           type="button"
           className="log-chip"
@@ -559,9 +573,12 @@ export function LogDrawer() {
           const isOpen = opened.has(k);
           const id = `log-x-${i}`;
           return (
-            <li key={k} className="log-row" data-flag={flag || undefined} data-open={isOpen || undefined}>
+            <li key={k} className="log-row" data-flag={flag || undefined} data-by={e.by} data-open={isOpen || undefined}>
               <button type="button" className="log-line" title={e.error ?? undefined} aria-expanded={isOpen} aria-controls={isOpen ? id : undefined} onClick={() => flip(k)}>
                 <span className="log-time">{clock(e.at)}</span>
+                <span className="log-who" title={e.by === "you" ? "An action you took ran it" : "nyct ran it by itself"}>
+                  {e.by}
+                </span>
                 <code className="log-cmd">{e.args}</code>
                 <span className="log-res">{resultWord(e)}</span>
                 <span className="log-ms">{took(e.ms)}</span>

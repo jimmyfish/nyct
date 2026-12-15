@@ -430,7 +430,8 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
 
     fetch: async (root, quiet = false) => {
       const sync = get().settings.sync;
-      const run = () => api.remote(root, "fetch", { rebase: false, prune: sync.prune, tags: false, force: false });
+      // quiet is the timer's: nyct started it, so the log says so
+      const run = () => api.remote(root, "fetch", { rebase: false, prune: sync.prune, tags: false, force: false }, quiet);
       if (!quiet) {
         await get().act(root, "Fetch", run);
         return;

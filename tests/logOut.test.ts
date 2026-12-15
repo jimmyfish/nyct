@@ -12,9 +12,11 @@ import {
   prLink,
   remoteSaid,
   resultWord,
+  shows,
   took,
   verb,
 } from "../src/lib/logOut";
+import type { Who } from "../src/lib/logOut";
 
 const PUSH_OK =
   "Enumerating objects: 9, done.\nremote: \nremote: Create a pull request for 'feat/csv-export' on GitHub by visiting:\nremote:      https://github.com/ledger-co/ledger-api/pull/new/feat/csv-export\nremote: \nTo github.com:ledger-co/ledger-api.git\n   9c1e4a2..b47d0e8  feat/csv-export -> feat/csv-export";
@@ -210,5 +212,64 @@ describe("took", () => {
   test("milliseconds under a second, seconds above", () => {
     expect(took(912)).toBe("912 ms");
     expect(took(1840)).toBe("1.84 s");
+  });
+});
+
+describe("shows", () => {
+  const yourWrite = { by: "you" as const, write: true, code: 0 };
+  const nyctWrite = { by: "nyct" as const, write: true, code: 0 };
+  const yourRead = { by: "you" as const, write: false, code: 0 };
+  const nyctRead = { by: "nyct" as const, write: false, code: 0 };
+  const yourFail = { by: "you" as const, write: true, code: 1 };
+  const nyctFail = { by: "nyct" as const, write: true, code: 128 };
+  const f = (who: Who, reads = false, failed = false) => ({ who, reads, failed });
+
+  test("the default filter shows writes by both and hides reads", () => {
+    const d = { who: "all" as Who, reads: false, failed: false };
+    expect(shows(yourWrite, d)).toBe(true);
+    expect(shows(nyctWrite, d)).toBe(true);
+    expect(shows(yourFail, d)).toBe(true);
+    expect(shows(yourRead, d)).toBe(false);
+    expect(shows(nyctRead, d)).toBe(false);
+  });
+
+  test("you hides nyct's commands", () => {
+    expect(shows(yourWrite, f("you"))).toBe(true);
+    expect(shows(nyctWrite, f("you"))).toBe(false);
+  });
+
+  test("nyct hides yours", () => {
+    expect(shows(nyctWrite, f("nyct"))).toBe(true);
+    expect(shows(yourWrite, f("nyct"))).toBe(false);
+  });
+
+  test("reads show only with reads on, and still follow who", () => {
+    expect(shows(yourRead, f("all", true))).toBe(true);
+    expect(shows(nyctRead, f("all", true))).toBe(true);
+    expect(shows(yourRead, f("you", true))).toBe(true);
+    expect(shows(nyctRead, f("you", true))).toBe(false);
+    expect(shows(nyctRead, f("nyct", true))).toBe(true);
+    expect(shows(yourRead, f("nyct", true))).toBe(false);
+    expect(shows(yourRead, f("you"))).toBe(false);
+  });
+
+  test("failed keeps only non-zero exits, combined with who", () => {
+    expect(shows(yourWrite, f("all", false, true))).toBe(false);
+    expect(shows(nyctWrite, f("all", false, true))).toBe(false);
+    expect(shows(yourFail, f("all", false, true))).toBe(true);
+    expect(shows(nyctFail, f("all", false, true))).toBe(true);
+    expect(shows(yourFail, f("you", false, true))).toBe(true);
+    expect(shows(nyctFail, f("you", false, true))).toBe(false);
+    expect(shows(nyctFail, f("nyct", false, true))).toBe(true);
+    expect(shows(yourFail, f("nyct", false, true))).toBe(false);
+  });
+
+  test("a failed read shows even with reads off; failed drops clean reads", () => {
+    const failedRead = { by: "nyct" as const, write: false, code: 1 };
+    expect(shows(failedRead, f("all", false, false))).toBe(true);
+    expect(shows(failedRead, f("all", true, true))).toBe(true);
+    expect(shows(nyctRead, f("all", true, true))).toBe(false);
+    expect(shows(failedRead, f("all", false, true))).toBe(true);
+    expect(shows(failedRead, f("you", false, false))).toBe(false);
   });
 });

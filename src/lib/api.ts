@@ -70,7 +70,9 @@ export const api = {
   merge: (repo: string, branch: string) => invoke<string>("merge", { repo, branch }),
   rebase: (repo: string, onto: string) => invoke<string>("rebase", { repo, onto }),
   /** op: fetch | pull | push. Returns git's output */
-  remote: (repo: string, op: "fetch" | "pull" | "push", opts: RemoteOpts) => invoke<string>("remote_op", { repo, op, opts }),
+  /** background: the fetch timer's run, logged as nyct's own; anything else is the user's */
+  remote: (repo: string, op: "fetch" | "pull" | "push", opts: RemoteOpts, background = false) =>
+    invoke<string>("remote_op", { repo, op, opts, background }),
   remotes: (repo: string) => invoke<Remote[]>("remotes_list", { repo }),
   remoteAdd: (repo: string, name: string, url: string) => invoke<void>("remote_add", { repo, name, url }),
   remoteSetUrl: (repo: string, name: string, url: string) => invoke<void>("remote_set_url", { repo, name, url }),

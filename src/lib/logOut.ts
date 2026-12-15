@@ -102,3 +102,12 @@ export function headline(e: { args: string; code: number }): string {
 export function took(ms: number): string {
   return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`;
 }
+
+/** who started the commands the log shows: everyone, only you, or only nyct */
+export type Who = "all" | "you" | "nyct";
+
+/** whether the log shows a command: a read only with the Reads chip on (a failed read always, as the log showed
+ *  it before), only failures with Failed on, and only who the Started by switch picked */
+export function shows(e: { by: "you" | "nyct"; write: boolean; code: number }, f: { who: Who; reads: boolean; failed: boolean }): boolean {
+  return !((!e.write && e.code === 0 && !f.reads) || (f.failed && e.code === 0) || (f.who !== "all" && e.by !== f.who));
+}
