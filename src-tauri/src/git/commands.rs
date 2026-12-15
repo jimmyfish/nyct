@@ -32,6 +32,11 @@ pub async fn reveal(repo: String, path: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub async fn open_url(url: String) -> Result<(), String> {
+    blocking(move || git::open_url(&url)).await
+}
+
+#[tauri::command]
 pub async fn open_file(repo: String, path: String, line: Option<u32>) -> Result<(), String> {
     blocking(move || git::open_file(&repo, &path, line)).await
 }

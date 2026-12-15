@@ -1,4 +1,4 @@
-//! Files in the OS: show in Finder, open in the editor, open a terminal. Not git commands, so not in the log.
+//! Files in the OS: show in Finder, open in the editor, open a terminal, open a link in the browser. Not git commands, so not in the log.
 
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -31,6 +31,31 @@ pub fn reveal(repo: &str, path: &str) -> GitResult<()> {
     } else {
         let dir = if target.is_dir() { target.clone() } else { target.parent().map(Path::to_path_buf).unwrap_or(target) };
         os_run("xdg-open".as_ref(), &[dir.as_os_str()], true)
+    }
+}
+
+/// Whether `url` is a web address the browser may be handed: http or https, at most 2048 characters, no whitespace
+/// or control characters. The URL comes from git's output (a push prints a pull-request link), so anything else, such
+/// as a file: path or an argument for the opener, is refused.
+pub(crate) fn web_url(url: &str) -> bool {
+    (url.starts_with("https://") || url.starts_with("http://"))
+        && url.len() <= 2048
+        && !url.chars().any(|c| c.is_whitespace() || c.is_control())
+}
+
+/// Opens a web address in the default browser.
+pub fn open_url(url: &str) -> GitResult<()> {
+    if !web_url(url) {
+        let short: String = url.chars().take(80).collect();
+        return Err(format!("not a web address: {short}"));
+    }
+    if cfg!(target_os = "macos") {
+        os_run("open".as_ref(), &[url.as_ref()], true)
+    } else if cfg!(windows) {
+        // rundll32 says nothing useful through its exit code
+        os_run("rundll32".as_ref(), &["url.dll,FileProtocolHandler".as_ref(), url.as_ref()], false)
+    } else {
+        os_run("xdg-open".as_ref(), &[url.as_ref()], true)
     }
 }
 

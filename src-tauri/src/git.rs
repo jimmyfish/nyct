@@ -61,9 +61,16 @@ pub type GitResult<T> = Result<T, String>;
 
 const LOG_CAP: usize = 400;
 
+/// The most characters of a write command's output a log entry keeps. A push or a pull prints a few lines; this is
+/// room for a long rebase or merge report without letting one command fill the log.
+const OUT_CAP: usize = 16_384;
+
 // at: unix milliseconds when the command started; args: `git <args>` without the `-C <repo> -c core.quotepath=off`
-// prefix; ms: duration; write: the command changes repository or remote state; error: the first 400 characters of
-// stderr when it failed
+// prefix; code: the exit code, -1 when git could not start or was killed; ms: duration; write: the command changes
+// repository or remote state; error: the first 400 characters of stderr when it failed; repo: the repository path
+// the command ran in; out: what a write command printed (stdout, then stderr, capped at OUT_CAP characters), so the
+// log can show it when a row is opened, such as the pull-request link a push prints. Reads keep no output: it is
+// what the app shows anyway, and it would fill the log.
 #[derive(Serialize, Clone, Debug)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct LogEntry {
@@ -73,6 +80,8 @@ pub struct LogEntry {
     pub ms: u64,
     pub write: bool,
     pub error: Option<String>,
+    pub repo: String,
+    pub out: Option<String>,
 }
 
 /// Newest entry first.
@@ -86,7 +95,7 @@ pub fn command_log() -> Vec<LogEntry> {
 }
 
 /// Opens `path` for the command log, first dropping lines older than `keep_days` (None keeps all). One JSON object
-/// per line: the LogEntry and the repository it ran in.
+/// per line: the LogEntry, which carries the repository it ran in.
 pub fn open_log_file(path: &Path, keep_days: Option<u64>) {
     if let (Some(days), Ok(text)) = (keep_days, std::fs::read_to_string(path)) {
         let cutoff = now_ms().saturating_sub(days.saturating_mul(86_400_000));
@@ -107,20 +116,36 @@ pub fn open_log_file(path: &Path, keep_days: Option<u64>) {
     }
 }
 
-fn record(repo: &str, entry: LogEntry) {
+fn record(entry: LogEntry) {
     if let Ok(mut file) = LOG_FILE.lock() {
         if let Some(f) = file.as_mut() {
-            let mut line = serde_json::json!({ "repo": repo });
-            if let (Some(obj), Ok(serde_json::Value::Object(e))) = (line.as_object_mut(), serde_json::to_value(&entry)) {
-                obj.extend(e);
+            if let Ok(line) = serde_json::to_string(&entry) {
+                let _ = writeln!(f, "{line}");
             }
-            let _ = writeln!(f, "{line}");
         }
     }
     if let Ok(mut l) = LOG.lock() {
         l.push_front(entry);
         l.truncate(LOG_CAP);
     }
+}
+
+/// What a command printed: stdout, then stderr, each without trailing whitespace, joined by a newline. Only leading
+/// newlines are stripped, since git starts some lines with a space (` ! [rejected]`). None when nothing was printed;
+/// longer than OUT_CAP characters, the rest is cut and the cut is said.
+pub(crate) fn printed(stdout: &[u8], stderr: &[u8]) -> Option<String> {
+    let parts = [String::from_utf8_lossy(stdout), String::from_utf8_lossy(stderr)];
+    let text = parts.iter().map(|p| p.trim_end()).filter(|p| !p.is_empty()).collect::<Vec<_>>().join("\n");
+    let text = text.trim_end().trim_start_matches('\n');
+    if text.is_empty() {
+        return None;
+    }
+    let total = text.chars().count();
+    if total <= OUT_CAP {
+        return Some(text.to_string());
+    }
+    let kept: String = text.chars().take(OUT_CAP).collect();
+    Some(format!("{kept}\n… cut: {} more characters", total - OUT_CAP))
 }
 
 fn format_args(args: &[&str]) -> String {
@@ -211,15 +236,16 @@ fn exec(repo: &str, args: &[&str], input: Option<&str>, env: &[(&str, &str)]) ->
         child.wait_with_output()
     })();
     let ms = started.elapsed().as_millis() as u64;
-    let (code, error) = match &result {
+    let write = is_write(args);
+    let (code, error, out) = match &result {
         Ok(out) => {
             let code = out.status.code().unwrap_or(-1);
             let error = (code != 0).then(|| String::from_utf8_lossy(&out.stderr).trim().chars().take(400).collect());
-            (code, error)
+            (code, error, if write { printed(&out.stdout, &out.stderr) } else { None })
         }
-        Err(e) => (-1, Some(format!("could not start git: {e}"))),
+        Err(e) => (-1, Some(format!("could not start git: {e}")), None),
     };
-    record(repo, LogEntry { at, args: format_args(args), code, ms, write: is_write(args), error });
+    record(LogEntry { at, args: format_args(args), code, ms, write, error, repo: repo.to_string(), out });
     result.map_err(|e| format!("could not start git: {e}"))
 }
 

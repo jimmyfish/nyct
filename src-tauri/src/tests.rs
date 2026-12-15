@@ -408,3 +408,70 @@ fn error_first_puts_the_reason_on_top() {
     assert_eq!(git::error_first("fatal: no remote"), "fatal: no remote");
     assert_eq!(git::error_first("nothing to see"), "nothing to see");
 }
+
+// A write's printed output is kept on its log entry, with the repo it ran in; reads keep none
+#[test]
+fn command_log_keeps_write_output_and_repo() {
+    let t = Tmp::new("logout");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let tag = format!("out-probe-{}", std::process::id());
+    sh(&r, &["tag", &tag]);
+    git::delete_tag(s(&r), &tag).unwrap();
+    git::snapshot(s(&r)).unwrap();
+
+    let log = git::command_log();
+    let mine: Vec<_> = log.iter().filter(|e| e.repo == s(&r)).collect();
+    let deleted = mine.iter().find(|e| e.args == format!("git tag -d {tag}")).expect("tag -d logged with its repo");
+    assert!(deleted.write);
+    let out = deleted.out.as_deref().expect("a write keeps what git printed");
+    assert!(out.starts_with(&format!("Deleted tag '{tag}'")), "{out:?}");
+    assert_eq!(out, out.trim_end());
+    let reads: Vec<_> = mine.iter().filter(|e| !e.write).collect();
+    assert!(!reads.is_empty(), "the snapshot's reads are logged");
+    assert!(reads.iter().all(|e| e.out.is_none()), "reads keep no output");
+}
+
+#[test]
+fn printed_joins_stdout_then_stderr() {
+    assert_eq!(git::printed(b"done\n", b"").as_deref(), Some("done"));
+    assert_eq!(git::printed(b"", b"To origin\n").as_deref(), Some("To origin"));
+    assert_eq!(git::printed(b"Saved\n\n", b"warning: x\n").as_deref(), Some("Saved\nwarning: x"));
+    assert_eq!(git::printed(b"", b""), None);
+    assert_eq!(git::printed(b"\n  \n", b"\n"), None);
+    assert_eq!(
+        git::printed(b"", b" ! [rejected]        main -> main (fetch first)\n").as_deref(),
+        Some(" ! [rejected]        main -> main (fetch first)")
+    );
+    assert_eq!(git::printed(b"\nfirst\n", b"").as_deref(), Some("first"));
+}
+
+#[test]
+fn printed_cuts_long_output_by_characters() {
+    const CAP: usize = 16_384; // git::OUT_CAP, private to git
+    let long = "a".repeat(CAP + 10);
+    let out = git::printed(long.as_bytes(), b"").unwrap();
+    assert_eq!(out, format!("{}\n… cut: 10 more characters", "a".repeat(CAP)));
+
+    let exact = "b".repeat(CAP);
+    assert_eq!(git::printed(exact.as_bytes(), b"").unwrap(), exact);
+
+    let wide = "é".repeat(CAP + 3);
+    let out = git::printed(wide.as_bytes(), b"").unwrap();
+    assert_eq!(out, format!("{}\n… cut: 3 more characters", "é".repeat(CAP)));
+}
+
+#[test]
+fn web_url_accepts_only_plain_http_links() {
+    assert!(git::web_url("https://github.com/o/r/pull/new/b"));
+    assert!(git::web_url("http://gitlab.example/o/r/-/merge_requests/new?x=1"));
+    for bad in ["javascript:alert(1)", "file:///etc/passwd", "https://a b", "https://x\n", "", "https://x\t", "ftp://x"] {
+        assert!(!git::web_url(bad), "{bad:?} should be refused");
+    }
+    let long = format!("https://example.com/{}", "a".repeat(3000 - 20));
+    assert_eq!(long.len(), 3000);
+    assert!(!git::web_url(&long));
+    let edge = format!("https://example.com/{}", "a".repeat(2048 - 20));
+    assert!(git::web_url(&edge));
+}
