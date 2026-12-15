@@ -84,6 +84,12 @@ All notable changes to nyct are recorded here. The format follows
 - `LogEntry` keeps `repo` (where the command ran) and `out` (stdout then stderr, write commands only, up to 16,384
   characters), also in `commands.log`. `open_url` opens an `http(s)` address in the browser and refuses anything
   else.
+- Command log: an All | You | nyct switch, starting on All each time the log opens, and a "you" or "nyct" tag on every
+  row. You is what your actions ran (buttons, menus, shortcuts, dialogs), reads included; nyct is what it ran by
+  itself (refreshing the screen, Home's probes, the fetch timer).
+- `LogEntry` keeps `by` (`"you"` or `"nyct"`). Commands that run an action mark their git processes through
+  `git::as_you`, a thread-local that resets afterwards, also on a panic. `remote_op` takes `background`, which the
+  fetch timer sets so its fetch is logged as nyct.
 
 ### Changed
 
