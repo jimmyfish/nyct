@@ -1,7 +1,7 @@
 // The screens of the nyct preview, in the ypacapy and voidHTTP kit. Each returns the whole document.
 import * as D from "./data.mjs";
 import { homePages } from "./home-pages.mjs";
-import { launcherPages, launcher, three } from "./launcher-pages.mjs";
+import { homeShelvesPages, shelves } from "./home-shelves-pages.mjs";
 import { addPages } from "./add-pages.mjs";
 import { homeMenuPages } from "./home-menu-pages.mjs";
 import { iconPages } from "./icon-pages.mjs";
@@ -511,7 +511,7 @@ export const pages = () => [
   { file: "merge-blocked.html", html: blocked({ id: "ask-merge-blocked", verb: "merge", what: "Merging main", src: "main" }) },
   ...worktreePages(),
   ...tabPages(),
-  ...launcherPages(),
+  ...homeShelvesPages(),
   ...addPages(),
   ...homeMenuPages(),
   ...homePages(),
@@ -519,6 +519,6 @@ export const pages = () => [
   { file: "actions-proposal.html", html: actionsProposal() },
   { file: "actions.html", html: changes({ as: "actions", extra: actionsDialog() }).replace("<body", '<body data-open-on-load="actions"') },
   { file: "actions-filter.html", html: changes({ as: "actions-filter", extra: actionsDialog({ q: "pu" }) }).replace("<body", '<body data-open-on-load="actions"') },
-  { file: "actions-home.html", html: launcher({ screen: "actions-home", list: three, extra: actionsDialog({ home: true }) }).replace("<body", '<body data-open-on-load="actions"') },
+  { file: "actions-home.html", html: shelves({ screen: "actions-home", extra: actionsDialog({ home: true }) }).replace("<body", '<body data-open-on-load="actions"') },
   { file: "settings.html", html: changes({ as: "settings" }).replace("<body", '<body data-open-on-load="settings"') },
 ];

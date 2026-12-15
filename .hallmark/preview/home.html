@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home, nyct</title>
 <meta name="description" content="nyct preview, a desktop Git client in the ypacapy and voidHTTP kit.">
-<link rel="stylesheet" href="./nyct.css?v=968b4686">
+<link rel="stylesheet" href="./nyct.css?v=9f570008">
 <link rel="stylesheet" href="./preview.css?v=0e27fa4f">
 </head>
 <body>
@@ -122,10 +122,10 @@
 <path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M104 176V80H140a26 26 0 0 1 0 52H104M136 132L160 176"/></g></symbol>
 </svg>
 <header class="pv-bar">
-  <label class="pv-pick"><span>Screen</span> <select data-pv-screen><option value="./home-proposal.html" selected>Home B (proposal)</option><option value="./home-menu-proposal.html">Home tile menu (proposal)</option><option value="./home-add-proposal.html">Add a repository (proposal)</option><option value="./home-a-proposal.html">Home A (later)</option><option value="./actions-proposal.html">Actions (proposal)</option><option value="./changes.html">Changes</option><option value="./history.html">History</option><option value="./branches.html">Branches</option><option value="./stash.html">Stashes</option><option value="./worktrees.html">Worktrees (proposal)</option><option value="./tabs.html">Tabs</option><option value="./submodules.html">Submodules (platform)</option><option value="./conflict.html">Merge conflict</option><option value="./pull-blocked.html">Blocked by your edits</option><option value="./settings.html">Settings</option><option value="./icons.html">App icon</option></select></label>
+  <label class="pv-pick"><span>Screen</span> <select data-pv-screen><option value="./home-proposal.html" selected>Home (proposal)</option><option value="./home-menu-proposal.html">Home tile menu (proposal)</option><option value="./home-add-proposal.html">Add a repository (proposal)</option><option value="./home-a-proposal.html">Home A (later)</option><option value="./actions-proposal.html">Actions (proposal)</option><option value="./changes.html">Changes</option><option value="./history.html">History</option><option value="./branches.html">Branches</option><option value="./stash.html">Stashes</option><option value="./worktrees.html">Worktrees (proposal)</option><option value="./tabs.html">Tabs</option><option value="./submodules.html">Submodules (platform)</option><option value="./conflict.html">Merge conflict</option><option value="./pull-blocked.html">Blocked by your edits</option><option value="./settings.html">Settings</option><option value="./icons.html">App icon</option></select></label>
   <div class="pv-states" role="group" aria-label="States">
     <button type="button" class="pv-step" data-pv-step="-1" aria-label="Previous state" title="Previous state ([)"><svg aria-hidden="true" class="ico"><use href="#i-chevron-left"/></svg></button>
-    <label class="pv-pick"><span class="pv-sr">State</span> <select data-pv-state><option value="./home-proposal.html">Proposal</option><option value="./home.html" selected>Three repositories</option><option value="./home-many.html">12 repositories</option><option value="./home-filter.html">Finding &quot;ca&quot;</option><option value="./home-none.html">Nothing found</option><option value="./home-merging.html">Merge in progress</option><option value="./home-empty.html">First run</option></select></label>
+    <label class="pv-pick"><span class="pv-sr">State</span> <select data-pv-state><option value="./home-proposal.html">Proposal</option><option value="./home.html" selected>Cards</option><option value="./home-list.html">List</option><option value="./home-filter.html">Finding &quot;led&quot;</option><option value="./home-none.html">Nothing found</option><option value="./home-merging.html">Merge in progress</option><option value="./home-empty.html">First run</option></select></label>
     <button type="button" class="pv-step" data-pv-step="1" aria-label="Next state" title="Next state (])"><svg aria-hidden="true" class="ico"><use href="#i-chevron-right"/></svg></button>
     <span class="pv-count">2 of 7</span>
   </div>
@@ -152,48 +152,46 @@
   </nav>
   <div class="strip-end"><button type="button" class="icon-btn strip-settings" title="Settings  ⌘," aria-label="Settings" data-open="settings"><svg aria-hidden="true" class="ico"><use href="#i-settings"/></svg></button></div>
 </div>
-<main class="home hl">
-  <div class="hl-col">
-    <header class="hl-head">
-      <h1 id="hl-h">Where to?</h1>
-      <div class="hl-bar">
-        <label class="hl-search"><svg aria-hidden="true" class="ico"><use href="#i-search"/></svg><input type="search" placeholder="Find a repository" aria-label="Find a repository" autocomplete="off" spellcheck="false" value="" data-home-filter></label>
-        <button type="button" class="btn btn--primary"><svg aria-hidden="true" class="ico"><use href="#i-folder-open"/></svg>Open folder<kbd>⌘O</kbd></button>
-      </div>
+<main class="home hs">
+  <div class="hs-col">
+    <header class="hs-head">
+      <h1 class="visually-hidden">Home</h1>
+      <label class="hs-search"><svg aria-hidden="true" class="ico"><use href="#i-search"/></svg><input type="search" placeholder="Find a repository" aria-label="Find a repository" autocomplete="off" spellcheck="false" value="" data-home-filter></label>
+      <div class="seg" role="group" aria-label="Show as"><button type="button" aria-pressed="true"><svg aria-hidden="true" class="ico"><use href="#i-columns-2"/></svg>Cards</button><button type="button" aria-pressed="false"><svg aria-hidden="true" class="ico"><use href="#i-rows-3"/></svg>List</button></div>
+      <button type="button" class="btn btn--primary"><svg aria-hidden="true" class="ico"><use href="#i-folder-open"/></svg>Open folder<kbd>⌘O</kbd></button>
     </header>
-    <ul class="hl-grid" aria-labelledby="hl-h">
-        <li>
-          <a class="hl-tile" href="./changes.html" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)" data-name="ledger-api">
-            <span class="hl-top"><span class="proj-tile"><svg aria-hidden="true" class="ico"><use href="#i-logo-github"/></svg></span></span>
-            <span class="hl-name">ledger-api</span>
-            <span class="hl-branch"><svg aria-hidden="true" class="ico"><use href="#i-git-branch"/></svg><span>feat/csv-export</span></span>
-            <span class="hl-where">in ~/work</span>
-          </a>
-        </li>
-        <li>
-          <a class="hl-tile" href="./submodules.html" style="--fg: var(--proj-4-fg); --bg: var(--proj-4-bg)" data-name="platform">
-            <span class="hl-top"><span class="proj-tile"><svg aria-hidden="true" class="ico"><use href="#i-logo-github"/></svg></span></span>
-            <span class="hl-name">platform</span>
-            <span class="hl-branch"><svg aria-hidden="true" class="ico"><use href="#i-git-branch"/></svg><span>spring-sale</span></span>
-            <span class="hl-where">in ~/work</span>
-          </a>
-        </li>
-        <li>
-          <a class="hl-tile" href="./submodule-repo.html" style="--fg: var(--proj-5-fg); --bg: var(--proj-5-bg)" data-name="mailer">
-            <span class="hl-top"><span class="proj-tile"><svg aria-hidden="true" class="ico"><use href="#i-workflow"/></svg></span></span>
-            <span class="hl-name">mailer</span>
-            <span class="hl-branch"><svg aria-hidden="true" class="ico"><use href="#i-git-branch"/></svg><span>feat/weekly-digest</span></span>
-            <span class="hl-where">in ~/work/platform</span>
-          </a>
-        </li>
-    </ul>
-    <p class="hl-none" hidden data-home-none>No repository called “<span data-home-q></span>”. Open folder looks on disk.</p>
+    <section class="hs-shelf" data-shelf aria-labelledby="hs-s0">
+        <h2 class="hs-shelf-h" id="hs-s0"><button type="button" class="hs-fold" aria-expanded="true"><svg aria-hidden="true" class="ico hs-caret"><use href="#i-chevron-down"/></svg><span class="hs-shelf-mark"><svg aria-hidden="true" class="ico"><use href="#i-folder"/></svg></span><span class="hs-shelf-name">~/work</span><span class="hs-shelf-n">2</span></button></h2>
+        <ul class="hs-items">
+          <li>
+            <a class="hs-card" href="./changes.html" title="ledger-api, 14 commits in the last 11 weeks" data-home-item data-name="ledger-api" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)">
+              <span class="proj-tile"><svg aria-hidden="true" class="ico"><use href="#i-logo-github"/></svg></span>
+              <span class="hs-name" data-home-name>ledger-api</span>
+              <span class="hs-branch"><svg aria-hidden="true" class="ico"><use href="#i-git-branch"/></svg><span>feat/csv-export</span></span>
+              
+              <span class="hs-wash" aria-hidden="true"><i data-l="1"></i><i data-l="1"></i><i data-l="2"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="1"></i><i data-l="1"></i><i data-l="2"></i><i data-l="1"></i><i data-l="1"></i><i data-l="0"></i><i data-l="0"></i><i data-l="1"></i><i data-l="1"></i><i data-l="1"></i><i data-l="0"></i><i data-l="1"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i></span>
+              <span class="hs-when">Opened 8 min ago</span>
+            </a>
+          </li>
+          <li>
+            <a class="hs-card" href="./submodules.html" title="platform, 49 commits in the last 11 weeks, submodules included" data-home-item data-name="platform" style="--fg: var(--proj-4-fg); --bg: var(--proj-4-bg)">
+              <span class="proj-tile"><svg aria-hidden="true" class="ico"><use href="#i-logo-github"/></svg></span>
+              <span class="hs-name" data-home-name>platform</span>
+              <span class="hs-branch"><svg aria-hidden="true" class="ico"><use href="#i-git-branch"/></svg><span>spring-sale</span></span>
+              
+              <span class="hs-wash" aria-hidden="true"><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="3"></i><i data-l="0"></i><i data-l="3"></i><i data-l="3"></i><i data-l="3"></i><i data-l="3"></i><i data-l="3"></i><i data-l="3"></i><i data-l="3"></i><i data-l="1"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i><i data-l="0"></i></span>
+              <span class="hs-when">Opened yesterday</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    <p class="hs-none" hidden data-home-none>No repository called “<span data-home-q></span>”. Open folder looks on disk.</p>
   </div>
 </main>
 </div>
 </div>
 <noscript><p class="pv-muted">Line picking, menus, dialogs and the command log need JavaScript. The rest is static.</p></noscript>
 <script src="./themes.js?v=ea792752"></script>
-<script defer src="./page.js?v=62fd885b"></script>
+<script defer src="./page.js?v=0423c0dc"></script>
 </body>
 </html>

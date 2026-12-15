@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home B proposal, nyct</title>
+<title>Home proposal, nyct</title>
 <meta name="description" content="nyct preview, a desktop Git client in the ypacapy and voidHTTP kit.">
-<link rel="stylesheet" href="./nyct.css?v=968b4686">
+<link rel="stylesheet" href="./nyct.css?v=9f570008">
 <link rel="stylesheet" href="./preview.css?v=0e27fa4f">
 </head>
 <body>
@@ -122,10 +122,10 @@
 <path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M104 176V80H140a26 26 0 0 1 0 52H104M136 132L160 176"/></g></symbol>
 </svg>
 <header class="pv-bar">
-  <label class="pv-pick"><span>Screen</span> <select data-pv-screen><option value="./home-proposal.html" selected>Home B (proposal)</option><option value="./home-menu-proposal.html">Home tile menu (proposal)</option><option value="./home-add-proposal.html">Add a repository (proposal)</option><option value="./home-a-proposal.html">Home A (later)</option><option value="./actions-proposal.html">Actions (proposal)</option><option value="./changes.html">Changes</option><option value="./history.html">History</option><option value="./branches.html">Branches</option><option value="./stash.html">Stashes</option><option value="./worktrees.html">Worktrees (proposal)</option><option value="./tabs.html">Tabs</option><option value="./submodules.html">Submodules (platform)</option><option value="./conflict.html">Merge conflict</option><option value="./pull-blocked.html">Blocked by your edits</option><option value="./settings.html">Settings</option><option value="./icons.html">App icon</option></select></label>
+  <label class="pv-pick"><span>Screen</span> <select data-pv-screen><option value="./home-proposal.html" selected>Home (proposal)</option><option value="./home-menu-proposal.html">Home tile menu (proposal)</option><option value="./home-add-proposal.html">Add a repository (proposal)</option><option value="./home-a-proposal.html">Home A (later)</option><option value="./actions-proposal.html">Actions (proposal)</option><option value="./changes.html">Changes</option><option value="./history.html">History</option><option value="./branches.html">Branches</option><option value="./stash.html">Stashes</option><option value="./worktrees.html">Worktrees (proposal)</option><option value="./tabs.html">Tabs</option><option value="./submodules.html">Submodules (platform)</option><option value="./conflict.html">Merge conflict</option><option value="./pull-blocked.html">Blocked by your edits</option><option value="./settings.html">Settings</option><option value="./icons.html">App icon</option></select></label>
   <div class="pv-states" role="group" aria-label="States">
     <button type="button" class="pv-step" data-pv-step="-1" aria-label="Previous state" title="Previous state ([)" disabled><svg aria-hidden="true" class="ico"><use href="#i-chevron-left"/></svg></button>
-    <label class="pv-pick"><span class="pv-sr">State</span> <select data-pv-state><option value="./home-proposal.html" selected>Proposal</option><option value="./home.html">Three repositories</option><option value="./home-many.html">12 repositories</option><option value="./home-filter.html">Finding &quot;ca&quot;</option><option value="./home-none.html">Nothing found</option><option value="./home-merging.html">Merge in progress</option><option value="./home-empty.html">First run</option></select></label>
+    <label class="pv-pick"><span class="pv-sr">State</span> <select data-pv-state><option value="./home-proposal.html" selected>Proposal</option><option value="./home.html">Cards</option><option value="./home-list.html">List</option><option value="./home-filter.html">Finding &quot;led&quot;</option><option value="./home-none.html">Nothing found</option><option value="./home-merging.html">Merge in progress</option><option value="./home-empty.html">First run</option></select></label>
     <button type="button" class="pv-step" data-pv-step="1" aria-label="Next state" title="Next state (])"><svg aria-hidden="true" class="ico"><use href="#i-chevron-right"/></svg></button>
     <span class="pv-count">1 of 7</span>
   </div>
@@ -139,36 +139,30 @@
 <main class="home prop">
   <div class="prop-col">
     <header class="prop-head">
-      <h1>Home B, the launcher</h1>
-      <p>Type a few letters, press Enter, you are in.</p>
+      <h1>Home, Shelves</h1>
+      <p>Repositories on shelves by folder, each card washed with how busy it has been.</p>
     </header>
 
     <section class="prop-sec" aria-labelledby="states-h">
       <h2 id="states-h">Six states, live</h2>
       <div class="prop-shots">
       <figure class="prop-shot prop-shot--big" style="--h: 800">
-        <a class="prop-frame" href="./home.html" aria-label="Open Three repositories">
-          <iframe src="./home.html" title="Three repositories" loading="lazy" tabindex="-1" inert></iframe>
+        <a class="prop-frame" href="./home.html" aria-label="Open Cards">
+          <iframe src="./home.html" title="Cards" loading="lazy" tabindex="-1" inert></iframe>
         </a>
-        <figcaption><strong>Three repositories</strong><span>Each tile: the name, the branch, the folder. The search field leads.</span></figcaption>
+        <figcaption><strong>Cards</strong><span>Shelves by folder, last opened first. Each card: name, branch, when it was opened, 11 weeks of commits behind it.</span></figcaption>
       </figure>
       <figure class="prop-shot" style="--h: 800">
-        <a class="prop-frame" href="./home-filter.html" aria-label="Open Finding “ca”">
-          <iframe src="./home-filter.html" title="Finding “ca”" loading="lazy" tabindex="-1" inert></iframe>
+        <a class="prop-frame" href="./home-list.html" aria-label="Open List">
+          <iframe src="./home-list.html" title="List" loading="lazy" tabindex="-1" inert></iframe>
         </a>
-        <figcaption><strong>Finding “ca”</strong><span>Typing filters by name and marks the match. Enter opens the ringed tile.</span></figcaption>
-      </figure>
-      <figure class="prop-shot" style="--h: 860">
-        <a class="prop-frame" href="./home-many.html" aria-label="Open 12 repositories">
-          <iframe src="./home-many.html" title="12 repositories" loading="lazy" tabindex="-1" inert></iframe>
-        </a>
-        <figcaption><strong>12 repositories</strong><span>Four to a row, newest first. Typing finds one faster than scrolling.</span></figcaption>
+        <figcaption><strong>List</strong><span>The same shelves, one repository to a row; the weeks run as one line of days.</span></figcaption>
       </figure>
       <figure class="prop-shot" style="--h: 800">
-        <a class="prop-frame" href="./home-merging.html" aria-label="Open Merge in progress">
-          <iframe src="./home-merging.html" title="Merge in progress" loading="lazy" tabindex="-1" inert></iframe>
+        <a class="prop-frame" href="./home-filter.html" aria-label="Open Finding “led”">
+          <iframe src="./home-filter.html" title="Finding “led”" loading="lazy" tabindex="-1" inert></iframe>
         </a>
-        <figcaption><strong>Merge in progress</strong><span>The one badge Home shows: a merge or rebase left under way.</span></figcaption>
+        <figcaption><strong>Finding “led”</strong><span>Typing filters by name and marks the match; a shelf with no match folds away. Enter opens the ringed card.</span></figcaption>
       </figure>
       <figure class="prop-shot" style="--h: 800">
         <a class="prop-frame" href="./home-none.html" aria-label="Open Nothing found">
@@ -177,92 +171,49 @@
         <figcaption><strong>Nothing found</strong><span>Says so, and points at Open folder.</span></figcaption>
       </figure>
       <figure class="prop-shot" style="--h: 800">
+        <a class="prop-frame" href="./home-merging.html" aria-label="Open Merge in progress">
+          <iframe src="./home-merging.html" title="Merge in progress" loading="lazy" tabindex="-1" inert></iframe>
+        </a>
+        <figcaption><strong>Merge in progress</strong><span>The one badge Home shows: a merge or rebase left under way.</span></figcaption>
+      </figure>
+      <figure class="prop-shot" style="--h: 800">
         <a class="prop-frame" href="./home-empty.html" aria-label="Open First run">
           <iframe src="./home-empty.html" title="First run" loading="lazy" tabindex="-1" inert></iframe>
         </a>
-        <figcaption><strong>First run</strong><span>One sentence and Open folder.</span></figcaption>
+        <figcaption><strong>First run</strong><span>Unchanged: one sentence and Open folder.</span></figcaption>
       </figure>
       </div>
-    </section>
-
-    <section class="prop-sec" aria-labelledby="keys-h">
-      <h2 id="keys-h">Keys</h2>
-      <table class="prop-table prop-keys">
-        <tbody>
-          <tr><td><kbd>type</kbd></td><td>Filters the tiles by name. The search field has focus when Home opens.</td></tr>
-          <tr><td><kbd>↑ ↓</kbd></td><td>Moves the ring between the tiles left. ← and → move the caret in the field.</td></tr>
-          <tr><td><kbd>Enter</kbd></td><td>Opens the ringed tile, or the first one.</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Clears the search.</td></tr>
-          <tr><td><kbd>⌘O</kbd></td><td>Open folder, as today.</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <section class="prop-sec" aria-labelledby="reads-h">
       <h2 id="reads-h">What Home reads</h2>
       <table class="prop-table">
-        <thead><tr><th scope="col">Repository</th><th scope="col">Read</th><th scope="col">Files</th><th scope="col" class="prop-n">Git processes</th></tr></thead>
+        <thead><tr><th scope="col">Shows</th><th scope="col">Files</th><th scope="col" class="prop-n">Git processes</th></tr></thead>
         <tbody>
-          <tr><td>Every one</td><td><code>home_heads(roots)</code></td><td><code>.git/HEAD</code>, <code>MERGE_HEAD</code>, <code>rebase-merge/</code>; a <code>.git</code> file is followed to its gitdir</td><td class="prop-n">0</td></tr>
+          <tr><td>Branch, merge or rebase under way</td><td><code>.git/HEAD</code>, <code>MERGE_HEAD</code>, <code>rebase-merge/</code>, as today</td><td class="prop-n">0</td></tr>
+          <tr><td>11 weeks of commits</td><td><code>.git/logs/HEAD</code> of the repository and each submodule’s <code>.git/modules/&lt;name&gt;/logs/HEAD</code>, only their <code>commit</code> lines</td><td class="prop-n">0</td></tr>
+          <tr><td>When it was opened, its shelf</td><td><code>workspace.recent[].at</code> and <code>parent</code></td><td class="prop-n">0</td></tr>
         </tbody>
       </table>
-      <div class="prop-bars" aria-label="Git processes for 24 repositories, none open">
-        <div class="prop-bar">
-          <span class="prop-bar-label">Today</span>
-          <span class="prop-bar-track"><span class="prop-bar-fill" style="--w: 100.0%"></span></span>
-          <span class="prop-bar-n">216</span>
-        </div>
-        <div class="prop-bar">
-          <span class="prop-bar-label">Home A</span>
-          <span class="prop-bar-track"><span class="prop-bar-fill" style="--w: 35.6%"></span></span>
-          <span class="prop-bar-n">77</span>
-        </div>
-        <div class="prop-bar" data-tone="next">
-          <span class="prop-bar-label">Home B</span>
-          <span class="prop-bar-track"><span class="prop-bar-fill" style="--w: 0.0%"></span></span>
-          <span class="prop-bar-n">0</span>
-        </div>
-      </div>
-      <p class="prop-note">24 repositories, the list’s limit. One call for the whole list, file reads only, no fetch.</p>
-    </section>
-
-    <section class="prop-sec prop-two" aria-label="What goes and what stays">
-      <div>
-        <h2>Gone</h2>
-        <ul class="prop-list" data-tone="gone">
-          <li><svg aria-hidden="true" class="ico"><use href="#i-x"/></svg><strong>Clone…</strong>No clone command behind it.</li>
-          <li><svg aria-hidden="true" class="ico"><use href="#i-x"/></svg><strong>Add a repository</strong>The same as Open folder.</li>
-          <li><svg aria-hidden="true" class="ico"><use href="#i-x"/></svg><strong>Latest on the branch</strong>History shows it, and its log read every branch.</li>
-          <li><svg aria-hidden="true" class="ico"><use href="#i-x"/></svg><strong>Changed, to push, to pull</strong>Each repository’s own tab shows them. Home A keeps them, for later.</li>
-        </ul>
-      </div>
-      <div>
-        <h2>Kept</h2>
-        <ul class="prop-list" data-tone="kept">
-          <li><svg aria-hidden="true" class="ico"><use href="#i-check"/></svg><strong>openFolder() and openRepo(root)</strong>Unchanged.</li>
-          <li><svg aria-hidden="true" class="ico"><use href="#i-check"/></svg><strong>The order</strong>workspace.recent, last opened first.</li>
-          <li><svg aria-hidden="true" class="ico"><use href="#i-check"/></svg><strong>Tile colours and ⌘O</strong>As the strip shows them.</li>
-        </ul>
-      </div>
+      <p class="prop-note">The preview stands in the recorded commits for the reflog; platform’s own are not in the record, so its weeks are its submodules’ alone. The opened times are stand-ins: the record keeps only the order.</p>
     </section>
 
     <section class="prop-sec" aria-labelledby="layer-h">
       <h2 id="layer-h">New in the data layer</h2>
       <div class="prop-contracts prop-contracts--one">
-        <pre class="prop-code"><code>home_heads(roots: Vec&lt;String&gt;) -&gt; Vec&lt;HomeHead&gt;
-  root: String
-  exists: bool             // the folder is still there
-  branch: Option&lt;String&gt;   // from HEAD: ref: refs/heads/…
-  detached: Option&lt;String&gt; // HEAD’s hash, short, when no branch
-  op: Option&lt;String&gt;       // merge, rebase</code></pre>
+        <pre class="prop-code"><code>HomeHead, as today, plus
+  activity: Vec&lt;i64&gt;   // unix seconds of the reflog's commit lines in the last 78 days, its own and its submodules'
+
+settings.home.view: "cards" | "list"   // Cards / List, kept per machine</code></pre>
       </div>
     </section>
 
-    <section class="prop-sec" aria-labelledby="open-h">
-      <h2 id="open-h">Still open</h2>
-      <ul class="prop-list" data-tone="open">
-        <li><svg aria-hidden="true" class="ico"><use href="#i-circle-alert"/></svg><strong>Find by path too?</strong>Today only the name matches; “platform” would also find its submodules by path.</li>
-        <li><svg aria-hidden="true" class="ico"><use href="#i-circle-alert"/></svg><strong>Detached HEAD and Folder not found</strong>Both come free from the read; neither is drawn without a recorded example.</li>
+    <section class="prop-sec" aria-labelledby="dec-h">
+      <h2 id="dec-h">Decided</h2>
+      <ul class="prop-list" data-tone="kept">
+        <li><svg aria-hidden="true" class="ico"><use href="#i-check"/></svg><strong>Submodules get no shelf</strong>Home lists only what was opened or added on its own; the superproject’s Submodules pane has the rest.</li>
+        <li><svg aria-hidden="true" class="ico"><use href="#i-check"/></svg><strong>Opening a submodule from Home</strong>Opens its superproject’s tab too, with the submodule grouped under it, as <a href="./submodule-repo.html">mailer under platform</a>. It never joins Home’s recent list on its own.</li>
+        <li><svg aria-hidden="true" class="ico"><use href="#i-check"/></svg><strong>Cards or List</strong>A 40px pill switch beside Open folder; the list is one repository to a row at every width.</li>
       </ul>
     </section>
   </div>
@@ -271,6 +222,6 @@
 </div>
 <noscript><p class="pv-muted">Line picking, menus, dialogs and the command log need JavaScript. The rest is static.</p></noscript>
 <script src="./themes.js?v=ea792752"></script>
-<script defer src="./page.js?v=62fd885b"></script>
+<script defer src="./page.js?v=0423c0dc"></script>
 </body>
 </html>

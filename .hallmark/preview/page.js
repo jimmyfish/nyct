@@ -965,11 +965,12 @@ function saveFolds() {
 })();
 document.addEventListener("click", (e) => { if (e.target.closest("[data-fold-all], .tree .row-main[aria-expanded]")) saveFolds(); });
 
-// ---------- Home B: type to find a repository, arrows to move, Enter to open, Esc to clear ----------
+// ---------- Home: type to find a repository, arrows to move, Enter to open, Esc to clear ----------
 {
   const input = $("[data-home-filter]");
   if (input) {
-    const tiles = [...document.querySelectorAll(".hl-tile")];
+    const tiles = [...document.querySelectorAll("[data-home-item]")];
+    const shelves = [...document.querySelectorAll("[data-shelf]")];
     const none = $("[data-home-none]"), qOut = $("[data-home-q]");
     const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     let cur = 0;
@@ -980,8 +981,10 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-fold-all
       for (const t of tiles) {
         const name = t.dataset.name, i = q ? name.toLowerCase().indexOf(q) : -1;
         t.parentElement.hidden = !!q && i < 0;
-        t.querySelector(".hl-name").innerHTML = i < 0 ? esc(name) : `${esc(name.slice(0, i))}<mark>${esc(name.slice(i, i + q.length))}</mark>${esc(name.slice(i + q.length))}`;
+        t.querySelector("[data-home-name]").innerHTML = i < 0 ? esc(name) : `${esc(name.slice(0, i))}<mark>${esc(name.slice(i, i + q.length))}</mark>${esc(name.slice(i + q.length))}`;
       }
+      // a shelf with no match left folds away
+      for (const sh of shelves) sh.hidden = !!q && !sh.querySelector("li:not([hidden])");
       if (none) { none.hidden = !q || visible().length > 0; if (qOut) qOut.textContent = input.value.trim(); }
       pick(0);
     };
@@ -990,7 +993,7 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-fold-all
       // ← and → stay with the field, to move the caret and mend a typo; ↑ and ↓ move the ring
       if (e.key === "ArrowDown") { e.preventDefault(); pick(cur + 1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); pick(cur - 1); }
-      else if (e.key === "Enter") { const t = $(".hl-tile[data-current]") || visible()[0]; if (t) location.href = t.href; }
+      else if (e.key === "Enter") { const t = $("[data-home-item][data-current]") || visible()[0]; if (t) location.href = t.href; }
       else if (e.key === "Escape") { input.value = ""; run(); }
     });
   }
@@ -1251,3 +1254,20 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-fold-all
   });
 })();
 
+// ---------- Home, Shelves: a shelf folds; Cards and List switch the layout in place ----------
+document.addEventListener("click", (e) => {
+  const fold = e.target.closest(".hs-fold");
+  if (fold) {
+    const open = fold.getAttribute("aria-expanded") !== "true";
+    fold.setAttribute("aria-expanded", String(open));
+    const items = fold.closest("[data-shelf]")?.querySelector(".hs-items");
+    if (items) items.hidden = !open;
+    return;
+  }
+  const seg = e.target.closest(".hs-head .seg button");
+  if (seg) {
+    const btns = [...seg.parentElement.querySelectorAll("button")];
+    btns.forEach((b) => b.setAttribute("aria-pressed", String(b === seg)));
+    document.querySelector(".hs")?.classList.toggle("hs--list", btns.indexOf(seg) === 1);
+  }
+});
