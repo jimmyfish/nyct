@@ -74,8 +74,8 @@ export type RepoState = {
     picks: Record<string, string[]>;
     summary: string;
     description: string;
-    /** what the diff tab shows */
-    tab: "diff" | "file";
+    /** what the diff tab shows: the diff, the whole file with its changes coloured ("with"), or the plain file */
+    tab: "diff" | "with" | "file";
   };
   history: { selected: string | null; file: string | null; filter: string; tab: "files" | "message" };
   branches: { selected: string | null };

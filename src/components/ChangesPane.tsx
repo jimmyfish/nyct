@@ -5,7 +5,7 @@ import { pickSlot } from "../store/changes";
 import { api, errText } from "../lib/api";
 import { glideRows } from "../lib/motion";
 import { copyText, ctxAt, ctxBelow } from "../lib/ctx";
-import { parseDiff } from "../lib/diff";
+import { diffStats, FULL_CONTEXT, parseDiff } from "../lib/diff";
 import { extOf, highlight } from "../lib/highlight";
 import { COPY } from "../lib/platform";
 import { isUnder, openRows, pathTree } from "../lib/tree";
@@ -89,9 +89,15 @@ function Changes({ root }: { root: string }) {
   const staged = sel ? (sel.staged && sel.unstaged ? !!inView[sel.path] : sel.staged && !sel.unstaged) : false;
   const slot = sel ? pickSlot(sel.path, staged) : "";
   const picked = (cv && slot && cv.picks[slot]) || [];
+  // File with changes picks in the full-context diff, whose hunk:line keys aren't the Diff tab's, so it has its own
+  // slot; after a \0, so stash and discard (split("\0")[0]) still find the file's picks
+  const withSlot = slot ? `${slot}\0with` : "";
+  const withPicked = (cv && withSlot && cv.picks[withSlot]) || [];
 
   // the selected file's diff: the part not in the commit (index to worktree), or the part in it (HEAD to index)
   const [diff, setDiff] = useState<{ key: string; raw: string | null; error: string }>({ key: "", raw: null, error: "" });
+  // the same diff read with the whole file as context: the Diff tab's expand arrows, and File with changes
+  const [fullDiff, setFullDiff] = useState<{ key: string; raw: string | null; error: string }>({ key: "", raw: null, error: "" });
   const seen = useRef<Record<string, string>>({});
   const key = sel ? `${sel.path}|${staged}|${sel.untracked}` : "";
   // key holds sel's path, the part and untracked; snap: the diff is read again after every refresh, since a write or
@@ -111,6 +117,24 @@ function Changes({ root }: { root: string }) {
         if (was !== undefined && was !== raw && (useStore.getState().repos[root]?.changes.picks[slot]?.length ?? 0) > 0) st.setPicks(root, slot, []);
       })
       .catch((e) => live && setDiff({ key, raw: null, error: errText(e) }));
+    return () => {
+      live = false;
+    };
+  }, [root, key, snap]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: as above, read again when key or snap changes
+  useEffect(() => {
+    if (!sel) return;
+    let live = true;
+    api
+      .diffWorktree(root, sel.path, staged, sel.untracked && !staged, FULL_CONTEXT)
+      .then((raw) => {
+        if (!live) return;
+        setFullDiff({ key, raw, error: "" });
+        const was = seen.current[withSlot];
+        seen.current[withSlot] = raw;
+        if (was !== undefined && was !== raw && (useStore.getState().repos[root]?.changes.picks[withSlot]?.length ?? 0) > 0) st.setPicks(root, withSlot, []);
+      })
+      .catch((e) => live && setFullDiff({ key, raw: null, error: errText(e) }));
     return () => {
       live = false;
     };
@@ -356,9 +380,14 @@ function Changes({ root }: { root: string }) {
     );
   } else {
     const raw = diff.key === key ? diff.raw : null;
+    const fullRaw = fullDiff.key === key ? fullDiff.raw : null;
     const parsed = raw !== null ? parseDiff(raw) : null;
     const add = parsed ? parsed.hunks.reduce((n, h) => n + h.lines.filter((l) => l.t === "+").length, 0) : 0;
     const del = parsed ? parsed.hunks.reduce((n, h) => n + h.lines.filter((l) => l.t === "-").length, 0) : 0;
+    // the two reads land apart after a refresh: until the whole-file read carries the same change, no expand arrows,
+    // so a hidden line never comes from the older read
+    const fullStats = fullRaw !== null ? diffStats(fullRaw) : null;
+    const fullFits = !!fullStats && fullStats.add === add && fullStats.del === del;
     // a new file is staged whole (its checkbox); lines are picked in files git already has
     const canPick = !sel.untracked && !!parsed?.hunks.length && !parsed.binary;
     const gone = sel.y === "D" || (!sel.unstaged && sel.x === "D");
@@ -369,6 +398,9 @@ function Changes({ root }: { root: string }) {
           <button type="button" className="subtab" aria-pressed={tab === "diff"} onClick={() => st.setChangesTab(root, "diff")}>
             Diff
             {parsed?.hunks.length ? <span className="n">{parsed.hunks.length}</span> : null}
+          </button>
+          <button type="button" className="subtab" aria-pressed={tab === "with"} aria-disabled={gone || undefined} title={gone ? "The file is deleted" : undefined} onClick={() => !gone && st.setChangesTab(root, "with")}>
+            File with changes
           </button>
           <button type="button" className="subtab" aria-pressed={tab === "file"} aria-disabled={gone || undefined} title={gone ? "The file is deleted" : undefined} onClick={() => !gone && st.setChangesTab(root, "file")}>
             Whole file
@@ -408,20 +440,36 @@ function Changes({ root }: { root: string }) {
             ) : (
               <span className="fh-state">{staged ? "In the commit" : "Not in the commit yet"}</span>
             )}
-            {canPick && tab === "diff" && <span className="fh-tip">Click a line to pick it. Shift-click picks a range.</span>}
+            {canPick && tab !== "file" && <span className="fh-tip">Click a line to pick it. Shift-click picks a range.</span>}
           </div>
           {tab === "file" ? (
             <WholeFile root={root} path={sel.path} snapKey={snap} />
+          ) : tab === "with" ? (
+            fullDiff.key !== key ? null : fullDiff.error ? (
+              <Unread error={fullDiff.error} />
+            ) : (
+              <DiffView
+                raw={fullRaw ?? ""}
+                file={sel.path}
+                whole
+                pick={
+                  canPick
+                    ? {
+                        picked: withPicked,
+                        onChange: (p) => st.setPicks(root, withSlot, p),
+                        onApply: (p) => void st.includePicked(root, withSlot, fullRaw ?? "", p, staged),
+                        verb: staged ? "Leave out" : "Include",
+                      }
+                    : undefined
+                }
+              />
+            )
           ) : diff.key !== key ? null : diff.error ? (
-            <div className="editor">
-              <div className="empty">
-                <strong>This diff could not be read.</strong>
-                <span>{diff.error}</span>
-              </div>
-            </div>
+            <Unread error={diff.error} />
           ) : (
             <DiffView
               raw={raw ?? ""}
+              full={fullFits ? (fullRaw ?? undefined) : undefined}
               file={sel.path}
               pick={
                 canPick
@@ -449,6 +497,18 @@ function Changes({ root }: { root: string }) {
         <CommitLine root={root} count={inc} empty={!files.length} />
       </main>
     </>
+  );
+}
+
+/** a diff git would not give */
+function Unread({ error }: { error: string }) {
+  return (
+    <div className="editor">
+      <div className="empty">
+        <strong>This diff could not be read.</strong>
+        <span>{error}</span>
+      </div>
+    </div>
   );
 }
 

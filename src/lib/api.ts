@@ -34,7 +34,8 @@ export const api = {
   log: (repo: string, limit = 2000) => invoke<Commit[]>("repo_log", { repo, limit }),
   detail: (repo: string, hash: string) => invoke<CommitDetail>("commit_detail", { repo, hash }),
   diffCommit: (repo: string, hash: string, path: string) => invoke<string>("diff_commit", { repo, hash, path }),
-  diffWorktree: (repo: string, path: string, staged: boolean, untracked: boolean) => invoke<string>("diff_worktree", { repo, path, staged, untracked }),
+  /** context: lines of context around each change; absent, git's default. FULL_CONTEXT reads the whole file */
+  diffWorktree: (repo: string, path: string, staged: boolean, untracked: boolean, context?: number) => invoke<string>("diff_worktree", { repo, path, staged, untracked, context: context ?? null }),
   lineage: (repo: string, sel: string, base: string) => invoke<Lineage>("lineage", { repo, sel, base }),
   forecast: (repo: string, ours: string, theirs: string) => invoke<Forecast>("forecast", { repo, ours, theirs }),
 

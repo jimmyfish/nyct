@@ -45,6 +45,40 @@ export function parseDiff(raw: string): ParsedDiff {
   return out;
 }
 
+/** context lines that read the whole file: a diff read with this many has one hunk spanning the file */
+export const FULL_CONTEXT = 100000;
+/** lines one expand arrow shows */
+export const EXPAND = 10;
+
+/** The unchanged lines a diff leaves out, from the same diff read with FULL_CONTEXT: above[hi] holds the context lines
+ *  between hunk hi-1's last new line (0 for the first hunk) and hunk hi's new start, end those after the last hunk.
+ *  Keyed by new line number, so the two diffs' hunks needn't line up. */
+export function contextGaps(d: ParsedDiff, full: ParsedDiff): { above: DiffLine[][]; end: DiffLine[] } {
+  const ctx = new Map<number, DiffLine>();
+  let last = 0;
+  for (const h of full.hunks) for (const l of h.lines) {
+    if (l.t !== " " || l.n === null) continue;
+    ctx.set(l.n, l);
+    if (l.n > last) last = l.n;
+  }
+  const span = (from: number, to: number) => {
+    const out: DiffLine[] = [];
+    for (let n = from; n < to; n++) {
+      const l = ctx.get(n);
+      if (l) out.push(l);
+    }
+    return out;
+  };
+  let end = 0;
+  const above = d.hunks.map((h) => {
+    const start = Number(HUNK.exec(h.header)?.[3] ?? 0);
+    const ls = span(end + 1, start);
+    for (const l of h.lines) if (l.n !== null && l.n > end) end = l.n;
+    return ls;
+  });
+  return { above, end: span(end + 1, last + 1) };
+}
+
 /** a picked line's key: hunk index, then line index inside the hunk */
 export const lineKey = (hunk: number, line: number) => `${hunk}:${line}`;
 

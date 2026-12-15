@@ -5,7 +5,7 @@
 // Outside src/ on purpose so tsc (include: ["src"]) doesn't see bun:test. Run: bun test tests/
 
 import { describe, expect, test } from "bun:test";
-import { buildPatch, diffStats, type Hunk, lineKey, parseDiff, splitRows } from "../src/lib/diff";
+import { buildPatch, contextGaps, diffStats, EXPAND, FULL_CONTEXT, type Hunk, lineKey, parseDiff, splitRows } from "../src/lib/diff";
 
 /** worktree diff of src/export/csv.rs: two added lines, then one line changed. The blank context line is git's single
  * space, written ${" "} so an editor that strips trailing spaces can't empty it. */
@@ -306,5 +306,123 @@ describe("buildPatch", () => {
     const del = hunksOf(buildPatch(NO_NL, [lineKey(0, 1)]));
     expect(del[0].at).toMatch(/^@@ -1,2 \+1,1 @@/);
     expect(del[0].body).toEqual([" hello", "-world", "\\ No newline at end of file"]);
+  });
+});
+
+// ---------- hidden context between hunks (contextGaps) ----------
+
+/** CSV read with whole-file context (.hallmark/build/fullfile-data.json, "src/export/csv.rs|false"): one hunk, every line */
+const CSV_FULL = `diff --git a/src/export/csv.rs b/src/export/csv.rs
+index 3f4b8fd..21e0aa8 100644
+--- a/src/export/csv.rs
++++ b/src/export/csv.rs
+@@ -1,17 +1,19 @@
+ pub async fn write_ledger_csv(
+     pool: &PgPool,
+     period: &Period,
+     out: impl AsyncWrite + Unpin,
+ ) -> Result<(), ExportError> {
+     let mut rows = stream_entries(pool, period);
+     let mut w = AsyncSerializer::from_writer(out);
+     w.write_record(header(&schema)).await?;
+     while let Some(row) = rows.try_next().await? {
+         w.serialize(row).await?;
+     }
++    w.flush().await.map_err(ExportError::Write)?;
++    tracing::debug!(period = %period, "csv export finished");
+     Ok(())
+ }
+${" "}
+-fn header(schema: &AccountSchema) -> Vec<&str> {
++fn header(schema: &AccountSchema) -> Vec<&'static str> {
+     schema.columns().map(|c| c.name).collect()
+ }
+`;
+
+/** A 40-line file ("line 1".."line 40"): a line added after line 5, and line 30 changed. LONG is git's -U3 diff of it,
+ * LONG_FULL the same change with whole-file context. Built in code so the 41 context lines can't drift. */
+const L = (i: number) => `line ${i}`;
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const LONG_HEAD = ["diff --git a/long.txt b/long.txt", "index 1111111..2222222 100644", "--- a/long.txt", "+++ b/long.txt"];
+const LONG = `${[
+  ...LONG_HEAD,
+  "@@ -3,6 +3,7 @@",
+  ...range(3, 5).map((i) => ` ${L(i)}`),
+  "+added",
+  ...range(6, 8).map((i) => ` ${L(i)}`),
+  "@@ -27,7 +28,7 @@ line 26",
+  ...range(27, 29).map((i) => ` ${L(i)}`),
+  `-${L(30)}`,
+  "+line thirty",
+  ...range(31, 33).map((i) => ` ${L(i)}`),
+].join("\n")}\n`;
+const LONG_FULL = `${[
+  ...LONG_HEAD,
+  "@@ -1,40 +1,41 @@",
+  ...range(1, 5).map((i) => ` ${L(i)}`),
+  "+added",
+  ...range(6, 29).map((i) => ` ${L(i)}`),
+  `-${L(30)}`,
+  "+line thirty",
+  ...range(31, 40).map((i) => ` ${L(i)}`),
+].join("\n")}\n`;
+
+/** a new file: every line added, so no context anywhere */
+const NEW_FILE = `diff --git a/notes.txt b/notes.txt
+new file mode 100644
+index 0000000..3b18e51
+--- /dev/null
++++ b/notes.txt
+@@ -0,0 +1,3 @@
++one
++two
++three
+`;
+
+const on = (ls: { o: number | null; n: number | null }[]) => ls.map((l) => [l.o, l.n]);
+
+describe("contextGaps", () => {
+  test("the constants", () => {
+    expect(EXPAND).toBe(10);
+    expect(FULL_CONTEXT).toBe(100000);
+  });
+
+  test("real diff: the 8 lines above the hunk, nothing after it", () => {
+    const g = contextGaps(parseDiff(CSV), parseDiff(CSV_FULL));
+    expect(g.above).toHaveLength(1);
+    expect(g.above[0]).toHaveLength(8);
+    expect(g.above[0].every((l) => l.t === " ")).toBe(true);
+    expect(on(g.above[0])).toEqual(range(1, 8).map((i) => [i, i]));
+    expect(g.above[0][0].text).toBe("pub async fn write_ledger_csv(");
+    expect(g.above[0][7].text).toBe("    w.write_record(header(&schema)).await?;");
+    // the hunk runs to the file's last line (new 19)
+    expect(g.end).toEqual([]);
+  });
+
+  test("two hunks: the gap between them is offset by the added line, and the tail follows the last hunk", () => {
+    const d = parseDiff(LONG);
+    expect(d.hunks).toHaveLength(2);
+    const g = contextGaps(d, parseDiff(LONG_FULL));
+    expect(g.above).toHaveLength(2);
+    // above the first hunk: lines 1-2, unshifted
+    expect(on(g.above[0])).toEqual([[1, 1], [2, 2]]);
+    expect(g.above[0].map((l) => l.text)).toEqual([L(1), L(2)]);
+    // first hunk ends at new 9, second starts at new 28: new 10..27, old one behind (9..26) after "added"
+    expect(g.above[1]).toHaveLength(18);
+    expect(g.above[1].length).toBeGreaterThan(EXPAND);
+    expect(g.above[1].every((l) => l.t === " ")).toBe(true);
+    expect(on(g.above[1])).toEqual(range(10, 27).map((n) => [n - 1, n]));
+    expect(g.above[1][0].text).toBe(L(9));
+    expect(g.above[1][17].text).toBe(L(26));
+    // second hunk ends at new 34: new 35..41, old 34..40
+    expect(on(g.end)).toEqual(range(35, 41).map((n) => [n - 1, n]));
+    expect(g.end.map((l) => l.text)).toEqual(range(34, 40).map(L));
+  });
+
+  test("a new file hides nothing", () => {
+    const d = parseDiff(NEW_FILE);
+    const g = contextGaps(d, parseDiff(NEW_FILE));
+    expect(g.above).toEqual([[]]);
+    expect(g.end).toEqual([]);
   });
 });
