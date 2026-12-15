@@ -17,7 +17,7 @@ const PH = { ...JSON.parse(fs.readFileSync(new URL("./phosphor-data.json", impor
 const ICONS = ["house", "x", "plus", "search", "settings", "chevron-down", "chevron-right", "chevron-left", "chevron-up", "ellipsis", "check",
   "file-diff", "history", "git-branch", "git-commit-horizontal", "git-merge", "git-compare", "archive", "archive-restore", "square-terminal",
   "arrow-up", "arrow-down", "cloud-download", "cloud", "undo-2", "rotate-ccw", "folder-git-2", "folder-open", "folder", "tag", "copy", "trash-2",
-  "triangle-alert", "circle-check", "circle-alert", "panel-left-close", "panel-left-open", "chevrons-down-up", "chevrons-up-down", "columns-2", "rows-3", "external-link", "text", "file-pen-line",
+  "triangle-alert", "circle-check", "circle-x", "circle-alert", "panel-left-close", "panel-left-open", "chevrons-down-up", "chevrons-up-down", "columns-2", "rows-3", "external-link", "text", "file-pen-line",
   "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text", "folder-plus", "lock", "workflow",
   "logo-github", "logo-bitbucket", "logo-gitlab", "logo-gitea", "logo-mercurial", "logo-sapling", "logo-subversion",
   "logo-codeberg", "logo-azure-repos", "logo-aws-codecommit", "logo-sourceforge", "logo-rhodecode"];
@@ -97,7 +97,7 @@ const SCREENS = [
   ["Add a repository (proposal)", [["home-add-proposal", "Proposal"], ["home-add-drop", "One folder: dragging"], ["home-add", "One folder: Add ledger-api"], ["home-add-own", "One folder: its own identity"], ["home-add-known", "One folder: already on Home"], ["home-add-sub-drop", "One submodule: dragging"], ["home-add-sub-ask", "One submodule: which one?"], ["home-add-sub", "One submodule: Add ui-kit"], ["home-add-inside", "Subfolder: dragging"], ["home-add-inside-form", "Subfolder: Add ledger-api"], ["home-add-many", "Several folders: the list"], ["home-add-review", "Several folders: reviewing 1 of 2"], ["home-add-not-repo", "Not a repository"]]],
   ["Home A (later)", [["home-a-proposal", "Proposal"], ["home-a", "Home"], ["home-a-clean", "Clean and behind"], ["home-a-conflict", "Merge conflict"], ["home-a-many", "12 repositories"], ["home-a-fresh-main", "New branch from main"], ["home-a-fresh-feature", "New branch from a feature branch"], ["home-a-empty", "First run"]]],
   ["Actions (proposal)", [["actions-proposal", "Proposal"], ["actions", "In a repository"], ["actions-filter", "Typed \"pu\""], ["actions-home", "On Home"]]],
-  ["Changes", [["changes", "Files changed"], ["changes-with-file", "File with changes tab"], ["changes-empty", "Nothing to commit"]]],
+  ["Changes", [["changes", "Files changed"], ["changes-with-file", "File with changes tab"], ["changes-empty", "Nothing to commit"], ["log-output", "Command log: push output"], ["log-output-fail", "Command log: failed push"]]],
   ["History", [["history", "History"]]],
   ["Branches", [["branches", "Branches"]]],
   ["Stashes", [["stash", "Stashes"]]],
@@ -454,6 +454,55 @@ export function ctxMenus() {
 }
 
 // ---------- overlays every repo screen carries: switch branch, the asks, the command log ----------
+// one command in the log: a line, and the card it opens into, after ypacapy's console history. The line is the
+// button: a click opens the card under it (the card unfolds, rows 0fr to 1fr), another folds it. The card has the
+// outcome on the left and what git printed on the right, numbered. What the remote said (the pull request a push
+// offers) and the error git gave are lifted out into a note under the output; links open in the browser.
+const URL_RE = /https?:\/\/[^\s'"<>]+/g;
+const linkify = (t) => esc(t).replace(/https?:\/\/[^\s'"&<>]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const outLine = (l) => {
+  const cls = /^(error|fatal):|^ ! \[/.test(l) ? "o-err" : /^hint:/.test(l) ? "o-hint" : /^remote:/.test(l) ? "o-remote" : "";
+  return `<span class="log-l${cls ? ` ${cls}` : ""}">${linkify(l)}</span>`;
+};
+// the page a push offers for a pull request (GitHub), merge request (GitLab) or pull request (Bitbucket)
+const prLink = (out) => (out.match(URL_RE) ?? []).find((u) => /\/pull\/new\/|\/merge_requests\/new|\/pull-requests\/new/.test(u));
+const host = (out) => (/github\.com/.test(out) ? "GitHub" : /gitlab/.test(out) ? "GitLab" : /bitbucket/.test(out) ? "Bitbucket" : "origin");
+function logNote(e) {
+  const lines = e.out.split("\n");
+  if (e.code) {
+    const err = lines.filter((l) => /^(error|fatal):|^ ! \[/.test(l)).map((l) => l.replace(/^(error|fatal):\s*/, "").trim());
+    const hint = lines.filter((l) => /^hint:/.test(l)).map((l) => l.replace(/^hint:\s?/, "")).join(" ");
+    // a push origin turned away because it has commits this branch lacks ("fetch first", "non-fast-forward"): the
+    // way on is to bring them in, so the note offers it. Pull brings them in and rebases or merges, as Settings says;
+    // Fetch only looks, for someone who wants to see what came first. Neither pushes again by itself.
+    const behind = /\((fetch first|non-fast-forward)\)/.test(e.out);
+    const ref = (e.out.match(/->\s+(\S+)\s+\(/) ?? [])[1] ?? "the branch";
+    const acts = behind ? `<p class="log-note-fix">origin/${esc(ref)} has commits you don't have yet. Bring them in, then push again.</p>
+      <div class="log-note-acts"><button type="button" class="btn btn--primary" title="git pull  ⌘⌥↓">${ic("arrow-down")}Pull</button><button type="button" class="btn" title="git fetch origin  ⌘⇧F">${ic("cloud-download")}Fetch</button></div>` : "";
+    return `<div class="log-note log-note--err" role="note">${ic("circle-alert")}<div><p class="log-note-who">git says</p>${err.map((l) => `<p class="log-note-msg">${esc(l)}</p>`).join("")}${acts || (hint ? `<p class="log-note-hint">${esc(hint)}</p>` : "")}</div></div>`;
+  }
+  const said = lines.filter((l) => /^remote:\s*\S/.test(l)).map((l) => l.replace(/^remote:\s*/, ""));
+  if (!said.length) return "";
+  const pr = prLink(e.out);
+  return `<div class="log-note" role="note">${ic("cloud")}<div><p class="log-note-who">${host(e.out)} says</p>${said.filter((l) => !URL_RE.test(l) || !pr).map((l) => `<p class="log-note-msg">${linkify(l)}</p>`).join("")}${pr ? `<p class="log-note-link"><a href="${esc(pr)}" target="_blank" rel="noopener">${esc(pr.replace(/^https:\/\//, ""))}</a></p>` : ""}</div>${pr ? `<a class="btn log-pr" href="${esc(pr)}" target="_blank" rel="noopener">${ic("external-link")}Open pull request</a>` : ""}</div>`;
+}
+function logCard(e) {
+  const fail = !!e.code, lines = e.out ? e.out.split("\n") : [];
+  return `<div class="log-card"><aside class="log-outcome" data-tone="${fail ? "err" : "ok"}">
+    <p class="log-outcome-head">${ic(fail ? "circle-x" : "circle-check")}<span>${esc(e.head ?? (fail ? "Failed" : "Done"))}</span><small>exit ${e.code}</small></p>
+    <dl class="log-facts"><div><dt>Took</dt><dd class="num">${e.ms < 1000 ? `${e.ms} ms` : `${(e.ms / 1000).toFixed(2)} s`}</dd></div><div><dt>Ran</dt><dd class="num">${e.at}</dd></div><div><dt>In</dt><dd>${esc(D.repo.name)}</dd></div><div><dt>By</dt><dd>${e.write ? "You" : "nyct"}</dd></div></dl></aside>
+  <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>${lines.length ? `${lines.length} ${lines.length === 1 ? "line" : "lines"} printed` : "Printed nothing"}</span>
+    <span class="log-x-acts">${lines.length ? `<button type="button" class="icon-btn" data-copy-out aria-label="Copy the output" title="Copy the output">${ic("copy")}</button>` : ""}<button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command">${ic("square-terminal")}</button></span></div>
+    ${lines.length ? `<pre class="log-full">${lines.map(outLine).join("")}</pre>` : `<p class="log-empty">git printed nothing for this one.</p>`}
+    ${e.out ? logNote(e) : ""}</div></div>`;
+}
+function logRow(e, i) {
+  const flag = e.code ? "err" : e.write ? "" : "read";
+  return `<li class="log-row" data-log-row${flag ? ` data-flag="${flag}"` : ""}${e.write ? "" : " hidden"} data-cmd="${esc(e.args)}">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-${i}"><span class="log-time">${e.at}</span><code class="log-cmd">${esc(e.args)}</code><span class="log-res">${esc(e.res ?? (e.code ? `exit ${e.code}` : "done"))}</span><span class="log-ms">${e.ms} ms</span></button>
+  <div class="log-x" id="log-x-${i}" hidden data-shown="false"><div class="log-x-in">${logCard(e)}</div></div></li>`;
+}
+
 export function overlays() {
   const h = D.snap.head;
   const locals = D.snap.refs.filter((r) => r.kind === "local");
@@ -495,13 +544,12 @@ ${(() => {
 })()}
 <section class="log" id="log" hidden aria-labelledby="log-h">
   <div class="log-grip" data-log-grip role="separator" aria-orientation="horizontal" aria-controls="log" aria-label="Resize the command log" tabindex="0"></div>
-  <header class="log-head"><h2 id="log-h">${ic("square-terminal")}Command log</h2><span class="muted">Every git command nyct ran in ${esc(D.repo.name)}, newest first.</span>
-    <label class="log-reads"><input type="checkbox" data-reads> Show reads</label>
+  <header class="log-head"><h2 id="log-h">${ic("square-terminal")}Command log<span class="log-n num">${D.commandLog.filter((e) => e.write).length}</span></h2><span class="log-in">in <strong>${esc(D.repo.name)}</strong></span>
+    <button type="button" class="log-chip" data-reads aria-pressed="false" title="Reads: status, log, diff and the rest nyct runs to draw the screen">${ic("eye")}Reads</button>
+    <button type="button" class="log-chip log-chip--err" data-errs aria-pressed="false">${ic("circle-alert")}Failed</button>
+    <button type="button" class="icon-btn log-fold-all" data-fold-log aria-label="Collapse all" title="Collapse all">${ic("chevrons-down-up")}</button>
     <button type="button" class="icon-btn" data-close-log aria-label="Close the command log" title="Close  ⌘J">${ic("x")}</button></header>
-  <div class="log-scroll"><table class="log-table">
-    <thead><tr><th scope="col">Time</th><th scope="col">Command</th><th scope="col" class="r">Took</th><th scope="col" class="r">Exit</th></tr></thead>
-    <tbody>${D.commandLog.map((e) => `<tr${e.write ? "" : ' class="is-read" hidden'}><td class="num">${e.at}</td><td><code>${esc(e.args)}</code></td><td class="num r">${e.ms} ms</td><td class="num r ${e.code ? "fail" : "ok"}">${e.code}</td></tr>`).join("")}</tbody>
-  </table></div>
+  <ol class="log-list">${D.commandLog.map(logRow).join("")}</ol>
 </section>`;
 }
 

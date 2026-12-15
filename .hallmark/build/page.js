@@ -574,8 +574,55 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-open-log]")) toggleLog();
   if (e.target.closest("[data-close-log]")) toggleLog(false);
 });
-document.addEventListener("change", (e) => {
-  if (e.target.matches("[data-reads]")) $$("#log tr.is-read").forEach((r) => { r.hidden = !e.target.checked; });
+// ---------- the log's rows, after ypacapy's console history ----------
+// A line opens its card: mounted, then one frame later shown, so it unfolds (rows 0fr to 1fr); closing folds it back
+// and hides it after --dur-short. Reads and Failed filter the rows; Collapse all folds every open card.
+function toggleOut(row, force) {
+  const b = row.querySelector(".log-line"), x = row.querySelector(".log-x");
+  const show = force ?? b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", String(show));
+  row.toggleAttribute("data-open", show);
+  clearTimeout(x._t);
+  if (show) {
+    x.hidden = false;
+    x.inert = false;
+    if (still()) { x.dataset.shown = "true"; return; }
+    requestAnimationFrame(() => requestAnimationFrame(() => { x.dataset.shown = "true"; }));
+  } else {
+    x.dataset.shown = "false";
+    x.inert = true;
+    x._t = setTimeout(() => { x.hidden = true; }, still() ? 0 : ms("--dur-short"));
+  }
+}
+function filterLog() {
+  const reads = $("#log [data-reads]")?.getAttribute("aria-pressed") === "true";
+  const errs = $("#log [data-errs]")?.getAttribute("aria-pressed") === "true";
+  $$("#log [data-log-row]").forEach((r) => {
+    const f = r.dataset.flag;
+    r.hidden = (f === "read" && !reads) || (errs && f !== "err");
+  });
+}
+document.addEventListener("click", (e) => {
+  const chip = e.target.closest("#log [data-reads], #log [data-errs]");
+  if (chip) { chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true")); filterLog(); return; }
+  if (e.target.closest("[data-fold-log]")) { $$("#log [data-log-row][data-open]").forEach((r) => toggleOut(r, false)); return; }
+  const copy = e.target.closest("[data-copy-out], [data-copy-cmd]");
+  if (copy) {
+    const row = copy.closest("[data-log-row]");
+    navigator.clipboard?.writeText(copy.matches("[data-copy-out]") ? row.querySelector(".log-full").innerText : row.dataset.cmd);
+    copy.title = "Copied";
+    setTimeout(() => { copy.title = copy.getAttribute("aria-label"); }, 1400);
+    return;
+  }
+  const line = e.target.closest(".log-line");
+  if (line) toggleOut(line.closest("[data-log-row]"));
+});
+addEventListener("DOMContentLoaded", () => {
+  const n = document.body.dataset.logOnLoad;
+  if (n == null) return;
+  setLogH(Math.min(logMax(), 470), false);
+  toggleLog(true);
+  String(n).split(",").forEach((i) => { const row = $$("#log [data-log-row]")[Number(i)]; if (row) toggleOut(row, true); });
 });
 
 // ---------- the description grows with its text, up to its max-height ----------
@@ -1198,3 +1245,4 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-fold-all
     }
   });
 })();
+

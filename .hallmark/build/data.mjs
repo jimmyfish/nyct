@@ -96,7 +96,36 @@ export const worktrees = JSON.parse(fs.readFileSync(path.join(here, "worktrees-d
 export const fullFileDiffs = JSON.parse(fs.readFileSync(path.join(here, "fullfile-data.json"), "utf8"));
 
 // measured against a copy of the demo repo (ms, exit code); clock times are the preview's
+// res: the word the row ends with; head: the card's outcome line; out: what git printed (stdout and stderr, in the order it came), shown when the row is opened
 export const commandLog = [
+  { at: "18:38:12", args: "git push --follow-tags", ms: 1840, code: 0, write: true, res: "pushed", head: "Pushed 2 commits", out: [
+    "Enumerating objects: 9, done.",
+    "Counting objects: 100% (9/9), done.",
+    "Delta compression using up to 10 threads",
+    "Compressing objects: 100% (5/5), done.",
+    "Writing objects: 100% (5/5), 1.12 KiB | 1.12 MiB/s, done.",
+    "Total 5 (delta 3), reused 0 (delta 0), pack-reused 0",
+    "remote: ",
+    "remote: Create a pull request for 'feat/csv-export' on GitHub by visiting:",
+    "remote:      https://github.com/ledger-co/ledger-api/pull/new/feat/csv-export",
+    "remote: ",
+    "To github.com:ledger-co/ledger-api.git",
+    "   9c1e4a2..b47d0e8  feat/csv-export -> feat/csv-export",
+  ].join("\n") },
+  { at: "18:38:04", args: "git pull --rebase", ms: 912, code: 0, write: true, res: "rebased", head: "Rebased on origin", out: [
+    "From github.com:ledger-co/ledger-api",
+    "   3f0aa71..9c1e4a2  feat/csv-export -> origin/feat/csv-export",
+    "Successfully rebased and updated refs/heads/feat/csv-export.",
+  ].join("\n") },
+  { at: "18:37:51", args: "git push --follow-tags", ms: 1310, code: 1, write: true, res: "rejected", head: "Push rejected", out: [
+    "To github.com:ledger-co/ledger-api.git",
+    " ! [rejected]        feat/csv-export -> feat/csv-export (fetch first)",
+    "error: failed to push some refs to 'github.com:ledger-co/ledger-api.git'",
+    "hint: Updates were rejected because the remote contains work that you do not",
+    "hint: have locally. This is usually caused by another repository pushing to",
+    "hint: the same ref. If you want to integrate the remote changes, use",
+    "hint: 'git pull' before pushing again.",
+  ].join("\n") },
   { at: "18:37:02", args: "git stash apply --index stash@{0}", ms: 26, code: 0, write: true },
   { at: "18:36:55", args: "git stash push --include-untracked -m \"nyct: discarded fixtures/period-2026-11.csv\" -- fixtures/period-2026-11.csv", ms: 37, code: 0, write: true },
   { at: "18:36:20", args: "git restore --staged -- src/export/csv.rs", ms: 9, code: 0, write: true },

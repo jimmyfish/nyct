@@ -498,6 +498,8 @@ export const pages = () => [
   { file: "changes.html", html: changes() },
   { file: "changes-with-file.html", html: changes({ tab: "with" }) },
   { file: "changes-empty.html", html: changes({ empty: true }) },
+  { file: "log-output.html", html: changes({ as: "log-output" }).replace("<body", '<body data-log-on-load="0"') },
+  { file: "log-output-fail.html", html: changes({ as: "log-output-fail" }).replace("<body", '<body data-log-on-load="2"') },
   { file: "history.html", html: history() },
   { file: "branches.html", html: branches() },
   { file: "stash.html", html: stashPage() },
