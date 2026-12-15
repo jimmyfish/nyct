@@ -8,6 +8,11 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> GitResult<T> + Send + '
     tauri::async_runtime::spawn_blocking(f).await.map_err(|e| e.to_string())?
 }
 
+// An action you took runs through yours, so the command log credits its git commands to you; reads stay blocking.
+async fn yours<T: Send + 'static>(f: impl FnOnce() -> GitResult<T> + Send + 'static) -> Result<T, String> {
+    blocking(move || git::as_you(f)).await
+}
+
 // ---------- app ----------
 
 /// The repository named on the command line or in NYCT_REPO, if any.
@@ -104,109 +109,111 @@ pub async fn forecast(repo: String, ours: String, theirs: String) -> Result<git:
 
 #[tauri::command]
 pub async fn stage(repo: String, paths: Vec<String>) -> Result<(), String> {
-    blocking(move || git::stage(&repo, &paths)).await
+    yours(move || git::stage(&repo, &paths)).await
 }
 
 #[tauri::command]
 pub async fn unstage(repo: String, paths: Vec<String>) -> Result<(), String> {
-    blocking(move || git::unstage(&repo, &paths)).await
+    yours(move || git::unstage(&repo, &paths)).await
 }
 
 #[tauri::command]
 pub async fn apply_patch(repo: String, patch: String, reverse: bool) -> Result<(), String> {
-    blocking(move || git::apply_patch(&repo, &patch, reverse)).await
+    yours(move || git::apply_patch(&repo, &patch, reverse)).await
 }
 
 #[tauri::command]
 pub async fn commit(repo: String, message: String, amend: bool) -> Result<String, String> {
-    blocking(move || git::commit(&repo, &message, amend)).await
+    yours(move || git::commit(&repo, &message, amend)).await
 }
 
 #[tauri::command]
 pub async fn reword(repo: String, hash: String, message: String) -> Result<String, String> {
-    blocking(move || git::reword(&repo, &hash, &message)).await
+    yours(move || git::reword(&repo, &hash, &message)).await
 }
 
 #[tauri::command]
 pub async fn undo_commit(repo: String) -> Result<String, String> {
-    blocking(move || git::undo_commit(&repo)).await
+    yours(move || git::undo_commit(&repo)).await
 }
 
 #[tauri::command]
 pub async fn discard(repo: String, paths: Vec<String>, stash_first: bool) -> Result<Option<String>, String> {
-    blocking(move || git::discard(&repo, &paths, stash_first)).await
+    yours(move || git::discard(&repo, &paths, stash_first)).await
 }
 
 #[tauri::command]
 pub async fn revert(repo: String, hash: String) -> Result<String, String> {
-    blocking(move || git::revert(&repo, &hash)).await
+    yours(move || git::revert(&repo, &hash)).await
 }
 
 #[tauri::command]
 pub async fn cherry_pick(repo: String, hash: String) -> Result<String, String> {
-    blocking(move || git::cherry_pick(&repo, &hash)).await
+    yours(move || git::cherry_pick(&repo, &hash)).await
 }
 
 #[tauri::command]
 pub async fn reset(repo: String, hash: String, mode: String) -> Result<Option<String>, String> {
-    blocking(move || git::reset(&repo, &hash, &mode)).await
+    yours(move || git::reset(&repo, &hash, &mode)).await
 }
 
 // ---------- branches, tags and remotes ----------
 
 #[tauri::command]
 pub async fn switch_branch(repo: String, branch: String, submodules: bool) -> Result<(), String> {
-    blocking(move || git::switch_branch(&repo, &branch, submodules)).await
+    yours(move || git::switch_branch(&repo, &branch, submodules)).await
 }
 
 #[tauri::command]
 pub async fn create_branch(repo: String, name: String, start: Option<String>) -> Result<(), String> {
-    blocking(move || git::create_branch(&repo, &name, start.as_deref())).await
+    yours(move || git::create_branch(&repo, &name, start.as_deref())).await
 }
 
 #[tauri::command]
 pub async fn delete_branch(repo: String, name: String, force: bool) -> Result<(), String> {
-    blocking(move || git::delete_branch(&repo, &name, force)).await
+    yours(move || git::delete_branch(&repo, &name, force)).await
 }
 
 #[tauri::command]
 pub async fn rename_branch(repo: String, old: String, new: String) -> Result<(), String> {
-    blocking(move || git::rename_branch(&repo, &old, &new)).await
+    yours(move || git::rename_branch(&repo, &old, &new)).await
 }
 
 #[tauri::command]
 pub async fn delete_remote_branch(repo: String, name: String) -> Result<(), String> {
-    blocking(move || git::delete_remote_branch(&repo, &name)).await
+    yours(move || git::delete_remote_branch(&repo, &name)).await
 }
 
 #[tauri::command]
 pub async fn create_tag(repo: String, name: String, hash: String, message: Option<String>) -> Result<(), String> {
-    blocking(move || git::create_tag(&repo, &name, &hash, message.as_deref())).await
+    yours(move || git::create_tag(&repo, &name, &hash, message.as_deref())).await
 }
 
 #[tauri::command]
 pub async fn delete_tag(repo: String, name: String) -> Result<(), String> {
-    blocking(move || git::delete_tag(&repo, &name)).await
+    yours(move || git::delete_tag(&repo, &name)).await
 }
 
 #[tauri::command]
 pub async fn push_tags(repo: String) -> Result<String, String> {
-    blocking(move || git::push_tags(&repo)).await
+    yours(move || git::push_tags(&repo)).await
 }
 
 #[tauri::command]
 pub async fn merge(repo: String, branch: String) -> Result<String, String> {
-    blocking(move || git::merge(&repo, &branch)).await
+    yours(move || git::merge(&repo, &branch)).await
 }
 
 #[tauri::command]
 pub async fn rebase(repo: String, onto: String) -> Result<String, String> {
-    blocking(move || git::rebase(&repo, &onto)).await
+    yours(move || git::rebase(&repo, &onto)).await
 }
 
 #[tauri::command]
-pub async fn remote_op(repo: String, op: String, opts: RemoteOpts) -> Result<String, String> {
-    blocking(move || git::remote_op(&repo, &op, &opts)).await
+pub async fn remote_op(repo: String, op: String, opts: RemoteOpts, background: Option<bool>) -> Result<String, String> {
+    let run = move || git::remote_op(&repo, &op, &opts);
+    // the fetch timer passes background: nyct fetched, not you
+    if background == Some(true) { blocking(run).await } else { yours(run).await }
 }
 
 #[tauri::command]
@@ -216,24 +223,24 @@ pub async fn remotes_list(repo: String) -> Result<Vec<git::Remote>, String> {
 
 #[tauri::command]
 pub async fn remote_add(repo: String, name: String, url: String) -> Result<(), String> {
-    blocking(move || git::remote_add(&repo, &name, &url)).await
+    yours(move || git::remote_add(&repo, &name, &url)).await
 }
 
 #[tauri::command]
 pub async fn remote_set_url(repo: String, name: String, url: String) -> Result<(), String> {
-    blocking(move || git::remote_set_url(&repo, &name, &url)).await
+    yours(move || git::remote_set_url(&repo, &name, &url)).await
 }
 
 #[tauri::command]
 pub async fn remote_remove(repo: String, name: String) -> Result<(), String> {
-    blocking(move || git::remote_remove(&repo, &name)).await
+    yours(move || git::remote_remove(&repo, &name)).await
 }
 
 // ---------- merge, rebase and conflicts ----------
 
 #[tauri::command]
 pub async fn resolve(repo: String, path: String, side: String) -> Result<(), String> {
-    blocking(move || git::resolve(&repo, &path, &side)).await
+    yours(move || git::resolve(&repo, &path, &side)).await
 }
 
 #[tauri::command]
@@ -243,24 +250,24 @@ pub async fn conflict_sides(repo: String, path: String) -> Result<(String, Strin
 
 #[tauri::command]
 pub async fn resolve_with(repo: String, path: String, text: String) -> Result<(), String> {
-    blocking(move || git::resolve_with(&repo, &path, &text)).await
+    yours(move || git::resolve_with(&repo, &path, &text)).await
 }
 
 #[tauri::command]
 pub async fn op_abort(repo: String) -> Result<(), String> {
-    blocking(move || git::op_abort(&repo)).await
+    yours(move || git::op_abort(&repo)).await
 }
 
 #[tauri::command]
 pub async fn op_continue(repo: String) -> Result<(), String> {
-    blocking(move || git::op_continue(&repo)).await
+    yours(move || git::op_continue(&repo)).await
 }
 
 // ---------- stashes ----------
 
 #[tauri::command]
 pub async fn stash_push(repo: String, message: String, paths: Vec<String>, untracked: bool) -> Result<String, String> {
-    blocking(move || git::stash_push(&repo, &message, &paths, untracked)).await
+    yours(move || git::stash_push(&repo, &message, &paths, untracked)).await
 }
 
 #[tauri::command]
@@ -275,22 +282,22 @@ pub async fn stash_diff(repo: String, hash: String, path: String) -> Result<Stri
 
 #[tauri::command]
 pub async fn stash_apply(repo: String, hash: String) -> Result<(), String> {
-    blocking(move || git::stash_apply(&repo, &hash)).await
+    yours(move || git::stash_apply(&repo, &hash)).await
 }
 
 #[tauri::command]
 pub async fn stash_restore(repo: String, hash: String) -> Result<(), String> {
-    blocking(move || git::stash_restore(&repo, &hash)).await
+    yours(move || git::stash_restore(&repo, &hash)).await
 }
 
 #[tauri::command]
 pub async fn stash_drop(repo: String, hash: String) -> Result<(), String> {
-    blocking(move || git::stash_drop(&repo, &hash)).await
+    yours(move || git::stash_drop(&repo, &hash)).await
 }
 
 #[tauri::command]
 pub async fn stash_branch(repo: String, hash: String, name: String) -> Result<(), String> {
-    blocking(move || git::stash_branch(&repo, &hash, &name)).await
+    yours(move || git::stash_branch(&repo, &hash, &name)).await
 }
 
 // ---------- submodules ----------
@@ -302,12 +309,12 @@ pub async fn submodule_list(repo: String) -> Result<Vec<git::Submodule>, String>
 
 #[tauri::command]
 pub async fn submodule_record(repo: String, paths: Vec<String>) -> Result<(), String> {
-    blocking(move || git::submodule_record(&repo, &paths)).await
+    yours(move || git::submodule_record(&repo, &paths)).await
 }
 
 #[tauri::command]
 pub async fn submodule_update(repo: String, paths: Vec<String>) -> Result<(), String> {
-    blocking(move || git::submodule_update(&repo, &paths)).await
+    yours(move || git::submodule_update(&repo, &paths)).await
 }
 
 // ---------- worktrees ----------
@@ -319,32 +326,32 @@ pub async fn worktree_list(repo: String, base: Option<String>) -> Result<Vec<git
 
 #[tauri::command]
 pub async fn worktree_add(repo: String, path: String, mode: String, target: String, start: Option<String>) -> Result<String, String> {
-    blocking(move || git::worktree_add(&repo, &path, &mode, &target, start.as_deref())).await
+    yours(move || git::worktree_add(&repo, &path, &mode, &target, start.as_deref())).await
 }
 
 #[tauri::command]
 pub async fn worktree_remove(repo: String, path: String, stash_first: bool) -> Result<Option<String>, String> {
-    blocking(move || git::worktree_remove(&repo, &path, stash_first)).await
+    yours(move || git::worktree_remove(&repo, &path, stash_first)).await
 }
 
 #[tauri::command]
 pub async fn worktree_lock(repo: String, path: String, reason: String) -> Result<(), String> {
-    blocking(move || git::worktree_lock(&repo, &path, &reason)).await
+    yours(move || git::worktree_lock(&repo, &path, &reason)).await
 }
 
 #[tauri::command]
 pub async fn worktree_unlock(repo: String, path: String) -> Result<(), String> {
-    blocking(move || git::worktree_unlock(&repo, &path)).await
+    yours(move || git::worktree_unlock(&repo, &path)).await
 }
 
 #[tauri::command]
 pub async fn worktree_prune(repo: String) -> Result<(), String> {
-    blocking(move || git::worktree_prune(&repo)).await
+    yours(move || git::worktree_prune(&repo)).await
 }
 
 #[tauri::command]
 pub async fn worktree_repair(repo: String, path: String) -> Result<(), String> {
-    blocking(move || git::worktree_repair(&repo, &path)).await
+    yours(move || git::worktree_repair(&repo, &path)).await
 }
 
 // ---------- identity and repository settings ----------
@@ -356,12 +363,12 @@ pub async fn identity_get(repo: Option<String>) -> Result<git::Identity, String>
 
 #[tauri::command]
 pub async fn identity_set(repo: Option<String>, name: String, email: String, sign: bool) -> Result<(), String> {
-    blocking(move || git::identity_set(repo.as_deref(), &name, &email, sign)).await
+    yours(move || git::identity_set(repo.as_deref(), &name, &email, sign)).await
 }
 
 #[tauri::command]
 pub async fn identity_unset_repo(repo: String) -> Result<(), String> {
-    blocking(move || git::identity_unset_repo(&repo)).await
+    yours(move || git::identity_unset_repo(&repo)).await
 }
 
 #[tauri::command]
@@ -371,10 +378,10 @@ pub async fn ignore_read(repo: String) -> Result<String, String> {
 
 #[tauri::command]
 pub async fn ignore_write(repo: String, text: String) -> Result<(), String> {
-    blocking(move || git::ignore_write(&repo, &text)).await
+    yours(move || git::ignore_write(&repo, &text)).await
 }
 
 #[tauri::command]
 pub async fn ignore_add(repo: String, pattern: String) -> Result<(), String> {
-    blocking(move || git::ignore_add(&repo, &pattern)).await
+    yours(move || git::ignore_add(&repo, &pattern)).await
 }

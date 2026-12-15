@@ -475,3 +475,87 @@ fn web_url_accepts_only_plain_http_links() {
     let edge = format!("https://example.com/{}", "a".repeat(2048 - 20));
     assert!(git::web_url(&edge));
 }
+
+#[test]
+fn command_log_marks_writes_inside_as_you_and_reads_outside_as_nyct() {
+    let t = Tmp::new("byyou");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let tag = format!("by-probe-{}", std::process::id());
+    git::as_you(|| git::create_tag(s(&r), &tag, "HEAD", None)).unwrap();
+    git::snapshot(s(&r)).unwrap();
+
+    let log = git::command_log();
+    let mine: Vec<_> = log.iter().filter(|e| e.repo == s(&r)).collect();
+    let made = mine.iter().find(|e| e.args == format!("git tag {tag} HEAD")).expect("tag logged with its repo");
+    assert!(made.write);
+    assert_eq!(made.by, git::By::You);
+    let check = mine
+        .iter()
+        .find(|e| e.args == format!("git check-ref-format refs/tags/{tag}"))
+        .expect("the name check logged");
+    assert_eq!(check.by, git::By::You, "every command inside as_you is yours, reads too");
+    let status: Vec<_> = mine.iter().filter(|e| e.args.contains("status")).collect();
+    assert!(!status.is_empty(), "the snapshot's status read is logged");
+    assert!(status.iter().all(|e| e.by == git::By::Nyct), "the snapshot ran outside as_you");
+}
+
+#[test]
+fn as_you_restores_nyct_after_it_returns_even_when_nested() {
+    let t = Tmp::new("bynest");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let pid = std::process::id();
+    let (inner, middle, after) = (format!("nest-in-{pid}"), format!("nest-mid-{pid}"), format!("nest-out-{pid}"));
+    for t in [&inner, &middle, &after] {
+        sh(&r, &["tag", t]);
+    }
+    git::as_you(|| {
+        git::as_you(|| git::delete_tag(s(&r), &inner)).unwrap();
+        // the inner as_you put back You, not Nyct
+        git::delete_tag(s(&r), &middle).unwrap();
+    });
+    git::delete_tag(s(&r), &after).unwrap();
+
+    let log = git::command_log();
+    let by = |name: &str| {
+        log.iter()
+            .find(|e| e.repo == s(&r) && e.args == format!("git tag -d {name}"))
+            .unwrap_or_else(|| panic!("no log entry for {name}"))
+            .by
+    };
+    assert_eq!(by(&inner), git::By::You);
+    assert_eq!(by(&middle), git::By::You);
+    assert_eq!(by(&after), git::By::Nyct);
+}
+
+#[test]
+fn as_you_restores_nyct_when_the_closure_panics() {
+    let t = Tmp::new("bypanic");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let tag = format!("panic-probe-{}", std::process::id());
+    sh(&r, &["tag", &tag]);
+    let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        git::as_you(|| panic!("boom"));
+    }));
+    assert!(caught.is_err());
+    // same thread: the panic must not leave it marked as yours
+    git::delete_tag(s(&r), &tag).unwrap();
+
+    let log = git::command_log();
+    let deleted = log
+        .iter()
+        .find(|e| e.repo == s(&r) && e.args == format!("git tag -d {tag}"))
+        .expect("tag -d logged with its repo");
+    assert_eq!(deleted.by, git::By::Nyct);
+}
+
+#[test]
+fn by_serializes_lowercase() {
+    assert_eq!(serde_json::to_string(&git::By::You).unwrap(), "\"you\"");
+    assert_eq!(serde_json::to_string(&git::By::Nyct).unwrap(), "\"nyct\"");
+}

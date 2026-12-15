@@ -16,6 +16,7 @@
 //!
 //! Every function is re-exported here, so callers write `git::name`.
 
+use std::cell::Cell;
 use std::collections::VecDeque;
 use std::fs::File;
 use std::io::Write;
@@ -68,7 +69,7 @@ const OUT_CAP: usize = 16_384;
 // at: unix milliseconds when the command started; args: `git <args>` without the `-C <repo> -c core.quotepath=off`
 // prefix; code: the exit code, -1 when git could not start or was killed; ms: duration; write: the command changes
 // repository or remote state; error: the first 400 characters of stderr when it failed; repo: the repository path
-// the command ran in; out: what a write command printed (stdout, then stderr, capped at OUT_CAP characters), so the
+// the command ran in; by: who started it (see By); out: what a write command printed (stdout, then stderr, capped at OUT_CAP characters), so the
 // log can show it when a row is opened, such as the pull-request link a push prints. Reads keep no output: it is
 // what the app shows anyway, and it would fill the log.
 #[derive(Serialize, Clone, Debug)]
@@ -81,7 +82,36 @@ pub struct LogEntry {
     pub write: bool,
     pub error: Option<String>,
     pub repo: String,
+    pub by: By,
     pub out: Option<String>,
+}
+
+/// Who started a git command: you, through one of your actions, or nyct by itself (refreshing the screen, the Home
+/// probes, the fetch timer). The log shows it so a command you did not ask for is never a mystery.
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub enum By {
+    You,
+    Nyct,
+}
+
+thread_local! {
+    // Git runs on the thread that calls exec, so a mark set on that thread follows every command it starts.
+    static BY: Cell<By> = const { Cell::new(By::Nyct) };
+}
+
+/// Runs f with every git command it starts marked as yours. The previous mark comes back afterwards, also when f
+/// panics, so a blocking thread the runtime reuses never carries a stale mark into nyct's own work.
+pub fn as_you<T>(f: impl FnOnce() -> T) -> T {
+    struct Restore(By);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            BY.with(|by| by.set(self.0));
+        }
+    }
+    let _restore = Restore(BY.with(|by| by.replace(By::You)));
+    f()
 }
 
 /// Newest entry first.
@@ -245,7 +275,7 @@ fn exec(repo: &str, args: &[&str], input: Option<&str>, env: &[(&str, &str)]) ->
         }
         Err(e) => (-1, Some(format!("could not start git: {e}")), None),
     };
-    record(LogEntry { at, args: format_args(args), code, ms, write, error, repo: repo.to_string(), out });
+    record(LogEntry { at, args: format_args(args), code, ms, write, error, repo: repo.to_string(), by: BY.with(Cell::get), out });
     result.map_err(|e| format!("could not start git: {e}"))
 }
 
