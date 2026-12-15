@@ -499,6 +499,7 @@ export const pages = () => [
   { file: "changes-with-file.html", html: changes({ tab: "with" }) },
   { file: "changes-empty.html", html: changes({ empty: true }) },
   { file: "log-output.html", html: changes({ as: "log-output" }).replace("<body", '<body data-log-on-load="0"') },
+  { file: "log-who-nyct.html", html: changes({ as: "log-who-nyct" }).replace("<body", '<body data-log-on-load="3" data-log-who="nyct"') },
   { file: "log-output-fail.html", html: changes({ as: "log-output-fail" }).replace("<body", '<body data-log-on-load="2"') },
   { file: "history.html", html: history() },
   { file: "branches.html", html: branches() },

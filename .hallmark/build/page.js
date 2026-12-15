@@ -597,12 +597,15 @@ function toggleOut(row, force) {
 function filterLog() {
   const reads = $("#log [data-reads]")?.getAttribute("aria-pressed") === "true";
   const errs = $("#log [data-errs]")?.getAttribute("aria-pressed") === "true";
+  const who = $("#log [data-who][aria-pressed='true']")?.dataset.who ?? "all";
   $$("#log [data-log-row]").forEach((r) => {
     const f = r.dataset.flag;
-    r.hidden = (f === "read" && !reads) || (errs && f !== "err");
+    r.hidden = (f === "read" && !reads) || (errs && f !== "err") || (who !== "all" && r.dataset.by !== who);
   });
 }
 document.addEventListener("click", (e) => {
+  const whoBtn = e.target.closest("#log [data-who]");
+  if (whoBtn) { $$("#log [data-who]").forEach((b) => b.setAttribute("aria-pressed", String(b === whoBtn))); filterLog(); return; }
   const chip = e.target.closest("#log [data-reads], #log [data-errs]");
   if (chip) { chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true")); filterLog(); return; }
   if (e.target.closest("[data-fold-log]")) { $$("#log [data-log-row][data-open]").forEach((r) => toggleOut(r, false)); return; }
@@ -622,6 +625,8 @@ addEventListener("DOMContentLoaded", () => {
   if (n == null) return;
   setLogH(Math.min(logMax(), 470), false);
   toggleLog(true);
+  const by = document.body.dataset.logWho;
+  if (by) { $$("#log [data-who]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.who === by))); filterLog(); }
   String(n).split(",").forEach((i) => { const row = $$("#log [data-log-row]")[Number(i)]; if (row) toggleOut(row, true); });
 });
 

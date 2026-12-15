@@ -97,7 +97,7 @@ const SCREENS = [
   ["Add a repository (proposal)", [["home-add-proposal", "Proposal"], ["home-add-drop", "One folder: dragging"], ["home-add", "One folder: Add ledger-api"], ["home-add-own", "One folder: its own identity"], ["home-add-known", "One folder: already on Home"], ["home-add-sub-drop", "One submodule: dragging"], ["home-add-sub-ask", "One submodule: which one?"], ["home-add-sub", "One submodule: Add ui-kit"], ["home-add-inside", "Subfolder: dragging"], ["home-add-inside-form", "Subfolder: Add ledger-api"], ["home-add-many", "Several folders: the list"], ["home-add-review", "Several folders: reviewing 1 of 2"], ["home-add-not-repo", "Not a repository"]]],
   ["Home A (later)", [["home-a-proposal", "Proposal"], ["home-a", "Home"], ["home-a-clean", "Clean and behind"], ["home-a-conflict", "Merge conflict"], ["home-a-many", "12 repositories"], ["home-a-fresh-main", "New branch from main"], ["home-a-fresh-feature", "New branch from a feature branch"], ["home-a-empty", "First run"]]],
   ["Actions (proposal)", [["actions-proposal", "Proposal"], ["actions", "In a repository"], ["actions-filter", "Typed \"pu\""], ["actions-home", "On Home"]]],
-  ["Changes", [["changes", "Files changed"], ["changes-with-file", "File with changes tab"], ["changes-empty", "Nothing to commit"], ["log-output", "Command log: push output"], ["log-output-fail", "Command log: failed push"]]],
+  ["Changes", [["changes", "Files changed"], ["changes-with-file", "File with changes tab"], ["changes-empty", "Nothing to commit"], ["log-output", "Command log: push output"], ["log-output-fail", "Command log: failed push"], ["log-who-nyct", "Command log: only nyct"]]],
   ["History", [["history", "History"]]],
   ["Branches", [["branches", "Branches"]]],
   ["Stashes", [["stash", "Stashes"]]],
@@ -490,7 +490,7 @@ function logCard(e) {
   const fail = !!e.code, lines = e.out ? e.out.split("\n") : [];
   return `<div class="log-card"><aside class="log-outcome" data-tone="${fail ? "err" : "ok"}">
     <p class="log-outcome-head">${ic(fail ? "circle-x" : "circle-check")}<span>${esc(e.head ?? (fail ? "Failed" : "Done"))}</span><small>exit ${e.code}</small></p>
-    <dl class="log-facts"><div><dt>Took</dt><dd class="num">${e.ms < 1000 ? `${e.ms} ms` : `${(e.ms / 1000).toFixed(2)} s`}</dd></div><div><dt>Ran</dt><dd class="num">${e.at}</dd></div><div><dt>In</dt><dd>${esc(D.repo.name)}</dd></div><div><dt>By</dt><dd>${e.write ? "You" : "nyct"}</dd></div></dl></aside>
+    <dl class="log-facts"><div><dt>Took</dt><dd class="num">${e.ms < 1000 ? `${e.ms} ms` : `${(e.ms / 1000).toFixed(2)} s`}</dd></div><div><dt>Ran</dt><dd class="num">${e.at}</dd></div><div><dt>In</dt><dd>${esc(D.repo.name)}</dd></div><div><dt>By</dt><dd>${e.by === "you" ? "You" : "nyct, by itself"}</dd></div></dl></aside>
   <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>${lines.length ? `${lines.length} ${lines.length === 1 ? "line" : "lines"} printed` : "Printed nothing"}</span>
     <span class="log-x-acts">${lines.length ? `<button type="button" class="icon-btn" data-copy-out aria-label="Copy the output" title="Copy the output">${ic("copy")}</button>` : ""}<button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command">${ic("square-terminal")}</button></span></div>
     ${lines.length ? `<pre class="log-full">${lines.map(outLine).join("")}</pre>` : `<p class="log-empty">git printed nothing for this one.</p>`}
@@ -498,8 +498,8 @@ function logCard(e) {
 }
 function logRow(e, i) {
   const flag = e.code ? "err" : e.write ? "" : "read";
-  return `<li class="log-row" data-log-row${flag ? ` data-flag="${flag}"` : ""}${e.write ? "" : " hidden"} data-cmd="${esc(e.args)}">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-${i}"><span class="log-time">${e.at}</span><code class="log-cmd">${esc(e.args)}</code><span class="log-res">${esc(e.res ?? (e.code ? `exit ${e.code}` : "done"))}</span><span class="log-ms">${e.ms} ms</span></button>
+  return `<li class="log-row" data-log-row data-by="${e.by}"${flag ? ` data-flag="${flag}"` : ""}${e.write ? "" : " hidden"} data-cmd="${esc(e.args)}">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-${i}"><span class="log-time">${e.at}</span><span class="log-who" title="${e.by === "you" ? "An action you took ran it" : "nyct ran it by itself"}">${e.by}</span><code class="log-cmd">${esc(e.args)}</code><span class="log-res">${esc(e.res ?? (e.code ? `exit ${e.code}` : "done"))}</span><span class="log-ms">${e.ms} ms</span></button>
   <div class="log-x" id="log-x-${i}" hidden data-shown="false"><div class="log-x-in">${logCard(e)}</div></div></li>`;
 }
 
@@ -545,6 +545,7 @@ ${(() => {
 <section class="log" id="log" hidden aria-labelledby="log-h">
   <div class="log-grip" data-log-grip role="separator" aria-orientation="horizontal" aria-controls="log" aria-label="Resize the command log" tabindex="0"></div>
   <header class="log-head"><h2 id="log-h">${ic("square-terminal")}Command log<span class="log-n num">${D.commandLog.filter((e) => e.write).length}</span></h2><span class="log-in">in <strong>${esc(D.repo.name)}</strong></span>
+    <span class="seg log-who-seg" role="group" aria-label="Started by"><button type="button" data-who="all" aria-pressed="true">All</button><button type="button" data-who="you" aria-pressed="false" title="What your actions ran: buttons, menus, shortcuts, dialogs">You</button><button type="button" data-who="nyct" aria-pressed="false" title="What nyct ran by itself: refreshing the screen, the fetch timer">nyct</button></span>
     <button type="button" class="log-chip" data-reads aria-pressed="false" title="Reads: status, log, diff and the rest nyct runs to draw the screen">${ic("eye")}Reads</button>
     <button type="button" class="log-chip log-chip--err" data-errs aria-pressed="false">${ic("circle-alert")}Failed</button>
     <button type="button" class="icon-btn log-fold-all" data-fold-log aria-label="Collapse all" title="Collapse all">${ic("chevrons-down-up")}</button>

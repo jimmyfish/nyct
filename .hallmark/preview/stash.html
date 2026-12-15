@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stashes, feat/csv-export, nyct</title>
 <meta name="description" content="nyct preview, a desktop Git client in the ypacapy and voidHTTP kit.">
-<link rel="stylesheet" href="./nyct.css?v=b9af3f9d">
+<link rel="stylesheet" href="./nyct.css?v=968b4686">
 <link rel="stylesheet" href="./preview.css?v=0e27fa4f">
 </head>
 <body>
@@ -582,29 +582,30 @@
 </div>
 <section class="log" id="log" hidden aria-labelledby="log-h">
   <div class="log-grip" data-log-grip role="separator" aria-orientation="horizontal" aria-controls="log" aria-label="Resize the command log" tabindex="0"></div>
-  <header class="log-head"><h2 id="log-h"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg>Command log<span class="log-n num">7</span></h2><span class="log-in">in <strong>ledger-api</strong></span>
+  <header class="log-head"><h2 id="log-h"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg>Command log<span class="log-n num">9</span></h2><span class="log-in">in <strong>ledger-api</strong></span>
+    <span class="seg log-who-seg" role="group" aria-label="Started by"><button type="button" data-who="all" aria-pressed="true">All</button><button type="button" data-who="you" aria-pressed="false" title="What your actions ran: buttons, menus, shortcuts, dialogs">You</button><button type="button" data-who="nyct" aria-pressed="false" title="What nyct ran by itself: refreshing the screen, the fetch timer">nyct</button></span>
     <button type="button" class="log-chip" data-reads aria-pressed="false" title="Reads: status, log, diff and the rest nyct runs to draw the screen"><svg aria-hidden="true" class="ico"><use href="#i-eye"/></svg>Reads</button>
     <button type="button" class="log-chip log-chip--err" data-errs aria-pressed="false"><svg aria-hidden="true" class="ico"><use href="#i-circle-alert"/></svg>Failed</button>
     <button type="button" class="icon-btn log-fold-all" data-fold-log aria-label="Collapse all" title="Collapse all"><svg aria-hidden="true" class="ico"><use href="#i-chevrons-down-up"/></svg></button>
     <button type="button" class="icon-btn" data-close-log aria-label="Close the command log" title="Close  ⌘J"><svg aria-hidden="true" class="ico"><use href="#i-x"/></svg></button></header>
-  <ol class="log-list"><li class="log-row" data-log-row data-cmd="git push --follow-tags">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-0"><span class="log-time">18:38:12</span><code class="log-cmd">git push --follow-tags</code><span class="log-res">pushed</span><span class="log-ms">1840 ms</span></button>
+  <ol class="log-list"><li class="log-row" data-log-row data-by="you" data-cmd="git push --follow-tags">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-0"><span class="log-time">18:38:12</span><span class="log-who" title="An action you took ran it">you</span><code class="log-cmd">git push --follow-tags</code><span class="log-res">pushed</span><span class="log-ms">1840 ms</span></button>
   <div class="log-x" id="log-x-0" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
     <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-check"/></svg><span>Pushed 2 commits</span><small>exit 0</small></p>
     <dl class="log-facts"><div><dt>Took</dt><dd class="num">1.84 s</dd></div><div><dt>Ran</dt><dd class="num">18:38:12</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>You</dd></div></dl></aside>
   <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>12 lines printed</span>
     <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-out aria-label="Copy the output" title="Copy the output"><svg aria-hidden="true" class="ico"><use href="#i-copy"/></svg></button><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
     <pre class="log-full"><span class="log-l">Enumerating objects: 9, done.</span><span class="log-l">Counting objects: 100% (9/9), done.</span><span class="log-l">Delta compression using up to 10 threads</span><span class="log-l">Compressing objects: 100% (5/5), done.</span><span class="log-l">Writing objects: 100% (5/5), 1.12 KiB | 1.12 MiB/s, done.</span><span class="log-l">Total 5 (delta 3), reused 0 (delta 0), pack-reused 0</span><span class="log-l o-remote">remote: </span><span class="log-l o-remote">remote: Create a pull request for 'feat/csv-export' on GitHub by visiting:</span><span class="log-l o-remote">remote:      <a href="https://github.com/ledger-co/ledger-api/pull/new/feat/csv-export" target="_blank" rel="noopener">https://github.com/ledger-co/ledger-api/pull/new/feat/csv-export</a></span><span class="log-l o-remote">remote: </span><span class="log-l">To github.com:ledger-co/ledger-api.git</span><span class="log-l">   9c1e4a2..b47d0e8  feat/csv-export -&gt; feat/csv-export</span></pre>
-    <div class="log-note" role="note"><svg aria-hidden="true" class="ico"><use href="#i-cloud"/></svg><div><p class="log-note-who">GitHub says</p><p class="log-note-msg">Create a pull request for 'feat/csv-export' on GitHub by visiting:</p><p class="log-note-link"><a href="https://github.com/ledger-co/ledger-api/pull/new/feat/csv-export" target="_blank" rel="noopener">github.com/ledger-co/ledger-api/pull/new/feat/csv-export</a></p></div><a class="btn log-pr" href="https://github.com/ledger-co/ledger-api/pull/new/feat/csv-export" target="_blank" rel="noopener"><svg aria-hidden="true" class="ico"><use href="#i-external-link"/></svg>Open pull request</a></div></div></div></div></div></li><li class="log-row" data-log-row data-cmd="git pull --rebase">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-1"><span class="log-time">18:38:04</span><code class="log-cmd">git pull --rebase</code><span class="log-res">rebased</span><span class="log-ms">912 ms</span></button>
+    <div class="log-note" role="note"><svg aria-hidden="true" class="ico"><use href="#i-cloud"/></svg><div><p class="log-note-who">GitHub says</p><p class="log-note-msg">Create a pull request for 'feat/csv-export' on GitHub by visiting:</p><p class="log-note-link"><a href="https://github.com/ledger-co/ledger-api/pull/new/feat/csv-export" target="_blank" rel="noopener">github.com/ledger-co/ledger-api/pull/new/feat/csv-export</a></p></div><a class="btn log-pr" href="https://github.com/ledger-co/ledger-api/pull/new/feat/csv-export" target="_blank" rel="noopener"><svg aria-hidden="true" class="ico"><use href="#i-external-link"/></svg>Open pull request</a></div></div></div></div></div></li><li class="log-row" data-log-row data-by="you" data-cmd="git pull --rebase">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-1"><span class="log-time">18:38:04</span><span class="log-who" title="An action you took ran it">you</span><code class="log-cmd">git pull --rebase</code><span class="log-res">rebased</span><span class="log-ms">912 ms</span></button>
   <div class="log-x" id="log-x-1" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
     <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-check"/></svg><span>Rebased on origin</span><small>exit 0</small></p>
     <dl class="log-facts"><div><dt>Took</dt><dd class="num">912 ms</dd></div><div><dt>Ran</dt><dd class="num">18:38:04</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>You</dd></div></dl></aside>
   <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>3 lines printed</span>
     <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-out aria-label="Copy the output" title="Copy the output"><svg aria-hidden="true" class="ico"><use href="#i-copy"/></svg></button><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
     <pre class="log-full"><span class="log-l">From github.com:ledger-co/ledger-api</span><span class="log-l">   3f0aa71..9c1e4a2  feat/csv-export -&gt; origin/feat/csv-export</span><span class="log-l">Successfully rebased and updated refs/heads/feat/csv-export.</span></pre>
-    </div></div></div></div></li><li class="log-row" data-log-row data-flag="err" data-cmd="git push --follow-tags">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-2"><span class="log-time">18:37:51</span><code class="log-cmd">git push --follow-tags</code><span class="log-res">rejected</span><span class="log-ms">1310 ms</span></button>
+    </div></div></div></div></li><li class="log-row" data-log-row data-by="you" data-flag="err" data-cmd="git push --follow-tags">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-2"><span class="log-time">18:37:51</span><span class="log-who" title="An action you took ran it">you</span><code class="log-cmd">git push --follow-tags</code><span class="log-res">rejected</span><span class="log-ms">1310 ms</span></button>
   <div class="log-x" id="log-x-2" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="err">
     <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-x"/></svg><span>Push rejected</span><small>exit 1</small></p>
     <dl class="log-facts"><div><dt>Took</dt><dd class="num">1.31 s</dd></div><div><dt>Ran</dt><dd class="num">18:37:51</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>You</dd></div></dl></aside>
@@ -612,51 +613,59 @@
     <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-out aria-label="Copy the output" title="Copy the output"><svg aria-hidden="true" class="ico"><use href="#i-copy"/></svg></button><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
     <pre class="log-full"><span class="log-l">To github.com:ledger-co/ledger-api.git</span><span class="log-l o-err"> ! [rejected]        feat/csv-export -&gt; feat/csv-export (fetch first)</span><span class="log-l o-err">error: failed to push some refs to 'github.com:ledger-co/ledger-api.git'</span><span class="log-l o-hint">hint: Updates were rejected because the remote contains work that you do not</span><span class="log-l o-hint">hint: have locally. This is usually caused by another repository pushing to</span><span class="log-l o-hint">hint: the same ref. If you want to integrate the remote changes, use</span><span class="log-l o-hint">hint: 'git pull' before pushing again.</span></pre>
     <div class="log-note log-note--err" role="note"><svg aria-hidden="true" class="ico"><use href="#i-circle-alert"/></svg><div><p class="log-note-who">git says</p><p class="log-note-msg">! [rejected]        feat/csv-export -&gt; feat/csv-export (fetch first)</p><p class="log-note-msg">failed to push some refs to 'github.com:ledger-co/ledger-api.git'</p><p class="log-note-fix">origin/feat/csv-export has commits you don't have yet. Bring them in, then push again.</p>
-      <div class="log-note-acts"><button type="button" class="btn btn--primary" title="git pull  ⌘⌥↓"><svg aria-hidden="true" class="ico"><use href="#i-arrow-down"/></svg>Pull</button><button type="button" class="btn" title="git fetch origin  ⌘⇧F"><svg aria-hidden="true" class="ico"><use href="#i-cloud-download"/></svg>Fetch</button></div></div></div></div></div></div></div></li><li class="log-row" data-log-row data-cmd="git stash apply --index stash@{0}">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-3"><span class="log-time">18:37:02</span><code class="log-cmd">git stash apply --index stash@{0}</code><span class="log-res">done</span><span class="log-ms">26 ms</span></button>
+      <div class="log-note-acts"><button type="button" class="btn btn--primary" title="git pull  ⌘⌥↓"><svg aria-hidden="true" class="ico"><use href="#i-arrow-down"/></svg>Pull</button><button type="button" class="btn" title="git fetch origin  ⌘⇧F"><svg aria-hidden="true" class="ico"><use href="#i-cloud-download"/></svg>Fetch</button></div></div></div></div></div></div></div></li><li class="log-row" data-log-row data-by="nyct" data-cmd="git fetch --prune origin">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-3"><span class="log-time">18:37:30</span><span class="log-who" title="nyct ran it by itself">nyct</span><code class="log-cmd">git fetch --prune origin</code><span class="log-res">fetched</span><span class="log-ms">640 ms</span></button>
   <div class="log-x" id="log-x-3" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
+    <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-check"/></svg><span>Fetched</span><small>exit 0</small></p>
+    <dl class="log-facts"><div><dt>Took</dt><dd class="num">640 ms</dd></div><div><dt>Ran</dt><dd class="num">18:37:30</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>nyct, by itself</dd></div></dl></aside>
+  <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>2 lines printed</span>
+    <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-out aria-label="Copy the output" title="Copy the output"><svg aria-hidden="true" class="ico"><use href="#i-copy"/></svg></button><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
+    <pre class="log-full"><span class="log-l">From github.com:ledger-co/ledger-api</span><span class="log-l">   3f0aa71..9c1e4a2  feat/csv-export -&gt; origin/feat/csv-export</span></pre>
+    </div></div></div></div></li><li class="log-row" data-log-row data-by="you" data-cmd="git stash apply --index stash@{0}">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-4"><span class="log-time">18:37:02</span><span class="log-who" title="An action you took ran it">you</span><code class="log-cmd">git stash apply --index stash@{0}</code><span class="log-res">done</span><span class="log-ms">26 ms</span></button>
+  <div class="log-x" id="log-x-4" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
     <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-check"/></svg><span>Done</span><small>exit 0</small></p>
     <dl class="log-facts"><div><dt>Took</dt><dd class="num">26 ms</dd></div><div><dt>Ran</dt><dd class="num">18:37:02</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>You</dd></div></dl></aside>
   <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>Printed nothing</span>
     <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
     <p class="log-empty">git printed nothing for this one.</p>
-    </div></div></div></div></li><li class="log-row" data-log-row data-cmd="git stash push --include-untracked -m &quot;nyct: discarded fixtures/period-2026-11.csv&quot; -- fixtures/period-2026-11.csv">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-4"><span class="log-time">18:36:55</span><code class="log-cmd">git stash push --include-untracked -m &quot;nyct: discarded fixtures/period-2026-11.csv&quot; -- fixtures/period-2026-11.csv</code><span class="log-res">done</span><span class="log-ms">37 ms</span></button>
-  <div class="log-x" id="log-x-4" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
+    </div></div></div></div></li><li class="log-row" data-log-row data-by="you" data-cmd="git stash push --include-untracked -m &quot;nyct: discarded fixtures/period-2026-11.csv&quot; -- fixtures/period-2026-11.csv">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-5"><span class="log-time">18:36:55</span><span class="log-who" title="An action you took ran it">you</span><code class="log-cmd">git stash push --include-untracked -m &quot;nyct: discarded fixtures/period-2026-11.csv&quot; -- fixtures/period-2026-11.csv</code><span class="log-res">done</span><span class="log-ms">37 ms</span></button>
+  <div class="log-x" id="log-x-5" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
     <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-check"/></svg><span>Done</span><small>exit 0</small></p>
     <dl class="log-facts"><div><dt>Took</dt><dd class="num">37 ms</dd></div><div><dt>Ran</dt><dd class="num">18:36:55</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>You</dd></div></dl></aside>
   <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>Printed nothing</span>
     <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
     <p class="log-empty">git printed nothing for this one.</p>
-    </div></div></div></div></li><li class="log-row" data-log-row data-cmd="git restore --staged -- src/export/csv.rs">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-5"><span class="log-time">18:36:20</span><code class="log-cmd">git restore --staged -- src/export/csv.rs</code><span class="log-res">done</span><span class="log-ms">9 ms</span></button>
-  <div class="log-x" id="log-x-5" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
+    </div></div></div></div></li><li class="log-row" data-log-row data-by="you" data-cmd="git restore --staged -- src/export/csv.rs">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-6"><span class="log-time">18:36:20</span><span class="log-who" title="An action you took ran it">you</span><code class="log-cmd">git restore --staged -- src/export/csv.rs</code><span class="log-res">done</span><span class="log-ms">9 ms</span></button>
+  <div class="log-x" id="log-x-6" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
     <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-check"/></svg><span>Done</span><small>exit 0</small></p>
     <dl class="log-facts"><div><dt>Took</dt><dd class="num">9 ms</dd></div><div><dt>Ran</dt><dd class="num">18:36:20</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>You</dd></div></dl></aside>
   <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>Printed nothing</span>
     <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
     <p class="log-empty">git printed nothing for this one.</p>
-    </div></div></div></div></li><li class="log-row" data-log-row data-cmd="git add -- src/export/csv.rs">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-6"><span class="log-time">18:36:18</span><code class="log-cmd">git add -- src/export/csv.rs</code><span class="log-res">done</span><span class="log-ms">10 ms</span></button>
-  <div class="log-x" id="log-x-6" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
+    </div></div></div></div></li><li class="log-row" data-log-row data-by="you" data-cmd="git add -- src/export/csv.rs">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-7"><span class="log-time">18:36:18</span><span class="log-who" title="An action you took ran it">you</span><code class="log-cmd">git add -- src/export/csv.rs</code><span class="log-res">done</span><span class="log-ms">10 ms</span></button>
+  <div class="log-x" id="log-x-7" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
     <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-check"/></svg><span>Done</span><small>exit 0</small></p>
     <dl class="log-facts"><div><dt>Took</dt><dd class="num">10 ms</dd></div><div><dt>Ran</dt><dd class="num">18:36:18</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>You</dd></div></dl></aside>
   <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>Printed nothing</span>
     <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
     <p class="log-empty">git printed nothing for this one.</p>
-    </div></div></div></div></li><li class="log-row" data-log-row data-flag="read" hidden data-cmd="git fetch --all --prune">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-7"><span class="log-time">18:35:01</span><code class="log-cmd">git fetch --all --prune</code><span class="log-res">done</span><span class="log-ms">33 ms</span></button>
-  <div class="log-x" id="log-x-7" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
+    </div></div></div></div></li><li class="log-row" data-log-row data-by="nyct" data-cmd="git fetch --all --prune">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-8"><span class="log-time">18:35:01</span><span class="log-who" title="nyct ran it by itself">nyct</span><code class="log-cmd">git fetch --all --prune</code><span class="log-res">fetched</span><span class="log-ms">33 ms</span></button>
+  <div class="log-x" id="log-x-8" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
     <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-check"/></svg><span>Done</span><small>exit 0</small></p>
-    <dl class="log-facts"><div><dt>Took</dt><dd class="num">33 ms</dd></div><div><dt>Ran</dt><dd class="num">18:35:01</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>nyct</dd></div></dl></aside>
+    <dl class="log-facts"><div><dt>Took</dt><dd class="num">33 ms</dd></div><div><dt>Ran</dt><dd class="num">18:35:01</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>nyct, by itself</dd></div></dl></aside>
   <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>Printed nothing</span>
     <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
     <p class="log-empty">git printed nothing for this one.</p>
-    </div></div></div></div></li><li class="log-row" data-log-row data-flag="read" hidden data-cmd="git status --porcelain=v2 -z">
-  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-8"><span class="log-time">18:35:01</span><code class="log-cmd">git status --porcelain=v2 -z</code><span class="log-res">done</span><span class="log-ms">12 ms</span></button>
-  <div class="log-x" id="log-x-8" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
+    </div></div></div></div></li><li class="log-row" data-log-row data-by="nyct" data-flag="read" hidden data-cmd="git status --porcelain=v2 -z">
+  <button type="button" class="log-line" aria-expanded="false" aria-controls="log-x-9"><span class="log-time">18:35:01</span><span class="log-who" title="nyct ran it by itself">nyct</span><code class="log-cmd">git status --porcelain=v2 -z</code><span class="log-res">done</span><span class="log-ms">12 ms</span></button>
+  <div class="log-x" id="log-x-9" hidden data-shown="false"><div class="log-x-in"><div class="log-card"><aside class="log-outcome" data-tone="ok">
     <p class="log-outcome-head"><svg aria-hidden="true" class="ico"><use href="#i-circle-check"/></svg><span>Done</span><small>exit 0</small></p>
-    <dl class="log-facts"><div><dt>Took</dt><dd class="num">12 ms</dd></div><div><dt>Ran</dt><dd class="num">18:35:01</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>nyct</dd></div></dl></aside>
+    <dl class="log-facts"><div><dt>Took</dt><dd class="num">12 ms</dd></div><div><dt>Ran</dt><dd class="num">18:35:01</dd></div><div><dt>In</dt><dd>ledger-api</dd></div><div><dt>By</dt><dd>nyct, by itself</dd></div></dl></aside>
   <div class="log-src"><div class="log-src-bar"><span class="log-lang">git</span><span>Printed nothing</span>
     <span class="log-x-acts"><button type="button" class="icon-btn" data-copy-cmd aria-label="Copy the command" title="Copy the command"><svg aria-hidden="true" class="ico"><use href="#i-square-terminal"/></svg></button></span></div>
     <p class="log-empty">git printed nothing for this one.</p>
@@ -676,6 +685,6 @@
 </div>
 <noscript><p class="pv-muted">Line picking, menus, dialogs and the command log need JavaScript. The rest is static.</p></noscript>
 <script src="./themes.js?v=ea792752"></script>
-<script defer src="./page.js?v=6c0652e6"></script>
+<script defer src="./page.js?v=62fd885b"></script>
 </body>
 </html>
