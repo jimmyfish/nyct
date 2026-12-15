@@ -1,8 +1,24 @@
 import "./CommandLog.css";
-import { type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, useEffect, useState, useSyncExternalStore } from "react";
-import { keyLabel } from "../lib/platform";
+import {
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { api, errText } from "../lib/api";
+import { copyText } from "../lib/ctx";
+import { behind, chunks, gitSaid, headline, hostName, lineKind, prLink, remoteSaid, resultWord, took } from "../lib/logOut";
+import { basename, keyLabel } from "../lib/platform";
 import { clock } from "../lib/time";
 import { useStore } from "../store";
+import type { LogEntry } from "../types";
 import { dialogOpen } from "./Dialog";
 import { Icon } from "./Icon";
 
@@ -161,15 +177,275 @@ export function LogBar() {
   );
 }
 
-/** The log itself: every git command nyct ran, newest first; reads hidden until asked for. Escape closes it.
+// ---------- the log's rows, after ypacapy's console history ----------
+// One mono line each, newest first; a click opens its card under it (Fold), another folds it. The card has the
+// outcome on the left and what git printed on the right, numbered. What the remote said (the pull request a push
+// offers) and the error git gave are lifted out into a note under the output; links open in the browser.
+
+/** how long a card takes to fold shut (--dur-short); it stays mounted until then */
+const FOLD_MS = 220;
+/** how long a copy button says Copied */
+const COPIED_MS = 1400;
+
+/**
+ * A row's card, unfolding from nothing to its own height (CSS grid rows 0fr to 1fr) as it fades in. Mounted on open,
+ * one frame closed and then open, so the unfold plays; on close it folds back and unmounts after FOLD_MS. Closed, it
+ * is inert: out of focus and the accessibility tree.
+ */
+function Fold({ open, id, children }: { open: boolean; id: string; children: ReactNode }) {
+  const [mounted, setMounted] = useState(open);
+  const [shown, setShown] = useState(open);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      if (calm()) {
+        setShown(true);
+        return;
+      }
+      let inner = 0;
+      const outer = requestAnimationFrame(() => {
+        inner = requestAnimationFrame(() => setShown(true));
+      });
+      return () => {
+        cancelAnimationFrame(outer);
+        cancelAnimationFrame(inner);
+      };
+    }
+    setShown(false);
+    const t = setTimeout(() => setMounted(false), calm() ? 0 : FOLD_MS);
+    return () => clearTimeout(t);
+  }, [open]);
+  if (!mounted) return null;
+  return (
+    <div className="log-x" id={id} data-shown={shown} {...(shown ? {} : { inert: "" })}>
+      <div className="log-x-in">{children}</div>
+    </div>
+  );
+}
+
+/** a copy button's answer: copy(text, key) copies and marks key for COPIED_MS, so the button says Copied */
+function useCopied() {
+  const [mark, setMark] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = useCallback((text: string, key: string) => {
+    copyText(text);
+    clearTimeout(timer.current);
+    setMark(key);
+    timer.current = setTimeout(() => setMark(null), COPIED_MS);
+  }, []);
+  return { copied: (key: string) => mark === key, copy };
+}
+
+/** a link git or the remote printed: it opens in the browser, never in the webview */
+function openLink(e: ReactMouseEvent, url: string) {
+  e.preventDefault();
+  api.openUrl(url).catch((err) => useStore.getState().notify({ tone: "error", text: "The link could not be opened", detail: errText(err) }));
+}
+
+function Linked({ line }: { line: string }) {
+  return (
+    <>
+      {chunks(line).map((c, i) =>
+        "url" in c ? (
+          <a key={i} href={c.url} onClick={(e) => openLink(e, c.url)}>
+            {c.url}
+          </a>
+        ) : (
+          c.text
+        ),
+      )}
+    </>
+  );
+}
+
+/** what git printed, one numbered line each; errors red, hints and the remote's words muted */
+function OutLine({ line }: { line: string }) {
+  const k = lineKind(line);
+  return (
+    <span className={k === "plain" ? "log-l" : k === "err" ? "log-l o-err" : k === "hint" ? "log-l o-hint" : "log-l o-remote"}>
+      <Linked line={line} />
+    </span>
+  );
+}
+
+/** what the remote or git said, lifted out of the output: the pull request a push offers, the error a push met */
+function LogNote({ e, out }: { e: LogEntry; out: string }) {
+  const known = useStore((s) => !!s.repos[e.repo]);
+  if (e.code) {
+    const { errors, hint } = gitSaid(out);
+    // a push origin turned away because it has commits this branch lacks ("fetch first", "non-fast-forward"): the
+    // way on is to bring them in, so the note offers it. Pull brings them in and rebases or merges, as Settings says;
+    // Fetch only looks, for someone who wants to see what came first. Neither pushes again by itself.
+    const b = behind(out);
+    const name = basename(e.repo);
+    return (
+      <div className="log-note log-note--err" role="note">
+        <Icon name="circle-alert" />
+        <div>
+          <p className="log-note-who">git says</p>
+          {errors.map((l, i) => (
+            <p key={i} className="log-note-msg">
+              {l}
+            </p>
+          ))}
+          {b ? (
+            <>
+              <p className="log-note-fix">origin/{b.ref} has commits you don't have yet. Bring them in, then push again.</p>
+              <div className="log-note-acts">
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={!known}
+                  title={known ? `git pull  ${keyLabel("⌘⌥↓")}` : `Open ${name} to pull`}
+                  onClick={() => void useStore.getState().pull(e.repo)}
+                >
+                  <Icon name="arrow-down" />
+                  Pull
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={!known}
+                  title={known ? `git fetch origin  ${keyLabel("⌘⇧F")}` : `Open ${name} to fetch`}
+                  onClick={() => void useStore.getState().fetch(e.repo)}
+                >
+                  <Icon name="cloud-download" />
+                  Fetch
+                </button>
+              </div>
+            </>
+          ) : (
+            hint && <p className="log-note-hint">{hint}</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+  const said = remoteSaid(out);
+  if (!said.length) return null;
+  const pr = prLink(out);
+  return (
+    <div className="log-note" role="note">
+      <Icon name="cloud" />
+      <div>
+        <p className="log-note-who">{hostName(out)} says</p>
+        {(pr ? said.filter((l) => !/https?:\/\//.test(l)) : said).map((l, i) => (
+          <p key={i} className="log-note-msg">
+            <Linked line={l} />
+          </p>
+        ))}
+        {pr && (
+          <p className="log-note-link">
+            <a href={pr} onClick={(ev) => openLink(ev, pr)}>
+              {pr.replace(/^https:\/\//, "")}
+            </a>
+          </p>
+        )}
+      </div>
+      {pr && (
+        <a className="btn log-pr" href={pr} onClick={(ev) => openLink(ev, pr)}>
+          <Icon name="external-link" />
+          Open pull request
+        </a>
+      )}
+    </div>
+  );
+}
+
+/** an opened row: the outcome on the left, what git printed on the right */
+function LogCard({ e, k, copied, copy }: { e: LogEntry; k: string; copied: (key: string) => boolean; copy: (text: string, key: string) => void }) {
+  const fail = !!e.code;
+  const out = (e.out ?? "").replace(/\n+$/, "");
+  const lines = out ? out.split("\n") : [];
+  const outKey = `${k}:out`;
+  const cmdKey = `${k}:cmd`;
+  return (
+    <div className="log-card">
+      <aside className="log-outcome" data-tone={fail ? "err" : "ok"}>
+        <p className="log-outcome-head">
+          <Icon name={fail ? "circle-x" : "circle-check"} />
+          <span>{headline(e)}</span>
+          <small>exit {e.code}</small>
+        </p>
+        <dl className="log-facts">
+          <div>
+            <dt>Took</dt>
+            <dd className="num">{took(e.ms)}</dd>
+          </div>
+          <div>
+            <dt>Ran</dt>
+            <dd className="num">{clock(e.at)}</dd>
+          </div>
+          <div>
+            <dt>In</dt>
+            <dd title={e.repo}>{basename(e.repo)}</dd>
+          </div>
+          <div>
+            <dt>By</dt>
+            <dd>{e.write ? "You" : "nyct"}</dd>
+          </div>
+        </dl>
+      </aside>
+      <div className="log-src">
+        <div className="log-src-bar">
+          <span className="log-lang">git</span>
+          <span>{lines.length ? `${lines.length} ${lines.length === 1 ? "line" : "lines"} printed` : "Printed nothing"}</span>
+          <span className="log-x-acts">
+            {lines.length > 0 && (
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={copied(outKey) ? "Copied" : "Copy the output"}
+                title={copied(outKey) ? "Copied" : "Copy the output"}
+                data-copied={copied(outKey) || undefined}
+                onClick={() => copy(out, outKey)}
+              >
+                <Icon name={copied(outKey) ? "check" : "copy"} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={copied(cmdKey) ? "Copied" : "Copy the command"}
+              title={copied(cmdKey) ? "Copied" : "Copy the command"}
+              data-copied={copied(cmdKey) || undefined}
+              onClick={() => copy(e.args, cmdKey)}
+            >
+              <Icon name={copied(cmdKey) ? "check" : "square-terminal"} />
+            </button>
+          </span>
+        </div>
+        {lines.length ? (
+          <pre className="log-full">
+            {lines.map((l, i) => (
+              <OutLine key={i} line={l} />
+            ))}
+          </pre>
+        ) : (
+          <p className="log-empty">git printed nothing for this one.</p>
+        )}
+        {out && <LogNote e={e} out={out} />}
+      </div>
+    </div>
+  );
+}
+
+/** The log itself: every git command nyct ran in this repository, newest first; reads hidden until the Reads chip is
+ *  on, Failed keeps only what failed. A line opens its card; Collapse all folds every one. Escape closes the log.
  *  Opening, it rises 16px out of the bar as it fades in: mounted one frame at its closed place, then moved to its own
  *  (CommandLog.css). Closing plays that back, inert at once, and unmounts after CLOSE_MS, as ypacapy's console Fold.
  *  Opened by a drag on the bar's grip it is there at once, under the pointer. */
 export function LogDrawer() {
   const log = useStore((s) => s.commandLog);
   const open = useStore((s) => s.logOpen);
+  // in a repository's tab, only what ran there; on Home, everything, in every repository
+  const repo = useStore((s) => (s.repos[s.active] ? s.active : null));
   const g = useGrip();
   const [reads, setReads] = useState(false);
+  const [errs, setErrs] = useState(false);
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
+  const { copied, copy } = useCopied();
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(open);
 
@@ -205,8 +481,31 @@ export function LogDrawer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // each entry's key, stable as new ones arrive: oldest first, its time and command, and how many came before it
+  // with both the same
+  const keyed = useMemo(() => {
+    const seen = new Map<string, number>();
+    return [...log]
+      .filter((e) => repo === null || e.repo === repo)
+      .sort((a, b) => a.at - b.at)
+      .map((e) => {
+        const base = `${e.at}|${e.args}`;
+        const n = seen.get(base) ?? 0;
+        seen.set(base, n + 1);
+        return { e, k: `${base}|${n}`, flag: e.code ? "err" : e.write ? "" : "read" };
+      })
+      .reverse();
+  }, [log, repo]);
+
   if (!mounted) return null;
-  const rows = [...log].sort((a, b) => b.at - a.at).filter((e) => reads || e.write);
+  const rows = keyed.filter(({ flag }) => !((flag === "read" && !reads) || (errs && flag !== "err")));
+  const writes = keyed.filter(({ e }) => e.write).length;
+  const flip = (k: string) =>
+    setOpened((s) => {
+      const n = new Set(s);
+      if (!n.delete(k)) n.add(k);
+      return n;
+    });
   return (
     <section
       className="log"
@@ -223,43 +522,57 @@ export function LogDrawer() {
         <h2 id="log-h">
           <Icon name="square-terminal" />
           Command log
+          <span className="log-n num">{writes}</span>
         </h2>
-        <span className="muted">Every git command nyct ran, newest first.</span>
-        <label className="log-reads">
-          <input type="checkbox" checked={reads} onChange={(e) => setReads(e.target.checked)} /> Show reads
-        </label>
+        <span className="log-in">
+          {repo ? (
+            <>
+              in <strong>{basename(repo)}</strong>
+            </>
+          ) : (
+            "in every repository"
+          )}
+        </span>
+        <button
+          type="button"
+          className="log-chip"
+          aria-pressed={reads}
+          title="Reads: status, log, diff and the rest nyct runs to draw the screen"
+          onClick={() => setReads((v) => !v)}
+        >
+          <Icon name="eye" />
+          Reads
+        </button>
+        <button type="button" className="log-chip log-chip--err" aria-pressed={errs} onClick={() => setErrs((v) => !v)}>
+          <Icon name="circle-alert" />
+          Failed
+        </button>
+        <button type="button" className="icon-btn log-fold-all" aria-label="Collapse all" title="Collapse all" onClick={() => setOpened(new Set())}>
+          <Icon name="chevrons-down-up" />
+        </button>
         <button type="button" className="icon-btn" aria-label="Close the command log" title={`Close  ${keyLabel("⌘J")}`} onClick={() => useStore.getState().toggleLog(false)}>
           <Icon name="x" />
         </button>
       </header>
-      <div className="log-scroll">
-        <table className="log-table">
-          <thead>
-            <tr>
-              <th scope="col">Time</th>
-              <th scope="col">Command</th>
-              <th scope="col" className="r">
-                Took
-              </th>
-              <th scope="col" className="r">
-                Exit
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((e, i) => (
-              <tr key={`${e.at}:${i}`} className={e.write ? undefined : "is-read"} title={e.error ?? undefined}>
-                <td className="num">{clock(e.at)}</td>
-                <td>
-                  <code>{e.args}</code>
-                </td>
-                <td className="num r">{e.ms} ms</td>
-                <td className={`num r ${e.code ? "fail" : "ok"}`}>{e.code}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ol className="log-list">
+        {rows.map(({ e, k, flag }, i) => {
+          const isOpen = opened.has(k);
+          const id = `log-x-${i}`;
+          return (
+            <li key={k} className="log-row" data-flag={flag || undefined} data-open={isOpen || undefined}>
+              <button type="button" className="log-line" title={e.error ?? undefined} aria-expanded={isOpen} aria-controls={isOpen ? id : undefined} onClick={() => flip(k)}>
+                <span className="log-time">{clock(e.at)}</span>
+                <code className="log-cmd">{e.args}</code>
+                <span className="log-res">{resultWord(e)}</span>
+                <span className="log-ms">{took(e.ms)}</span>
+              </button>
+              <Fold open={isOpen} id={id}>
+                <LogCard e={e} k={k} copied={copied} copy={copy} />
+              </Fold>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

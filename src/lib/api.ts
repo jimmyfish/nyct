@@ -20,6 +20,8 @@ export const api = {
   commandLog: () => invoke<LogEntry[]>("command_log"),
   /** reveal a path (relative to repo, "" for the repo itself) in Finder */
   reveal: (repo: string, path: string) => invoke<void>("reveal", { repo, path }),
+  /** open an http(s) link in the default browser (a pull request a push offers, a link in git's output) */
+  openUrl: (url: string) => invoke<void>("open_url", { url }),
   /** open in the editor from Settings > Tools; line is 1-based */
   openFile: (repo: string, path: string, line?: number) => invoke<void>("open_file", { repo, path, line: line ?? null }),
   openTerminal: (repo: string) => invoke<void>("open_terminal", { repo }),
