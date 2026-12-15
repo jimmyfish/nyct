@@ -1,9 +1,12 @@
 //! What Home shows for each recently opened repository: the branch, a detached HEAD, a merge or rebase under way,
-//! and whether it has submodules. Read from files in the git dir, so no git process runs and nothing is logged.
+//! whether it has submodules, and when commits were made lately (the repo's and its submodules' HEAD reflogs). Read
+//! from files in the git dir, so no git process runs and nothing is logged.
 //! Also what a dropped or picked folder holds before it is added (`repo_probe`), read the same way.
 
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 
@@ -11,7 +14,9 @@ use serde::Serialize;
 // root: echoed back as given; exists: root is a folder and its git dir resolves; branch: the branch HEAD names, also
 // when it is unborn; detached: the first 7 characters of the hash HEAD holds; op: "merge" or "rebase" (rebase wins);
 // submodules: <root>/.gitmodules exists; remote: the url of [remote "origin"] in the repo's own config, else the
-// first remote's; parent: the superproject's working tree when root is a submodule
+// first remote's; parent: the superproject's working tree when root is a submodule; activity: unix seconds of every
+// `commit` line in the HEAD reflog of the repo and of each checked-out submodule under it (nested too), newer than
+// 78 days, in no order
 #[derive(Serialize, Clone, Debug)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub struct HomeHead {
@@ -23,6 +28,7 @@ pub struct HomeHead {
     pub submodules: bool,
     pub remote: Option<String>,
     pub parent: Option<String>,
+    pub activity: Vec<i64>,
 }
 
 /// What a dropped or picked folder holds, read from files: no git process runs.
@@ -58,6 +64,7 @@ fn home_head(root: &str) -> HomeHead {
         submodules: false,
         remote: None,
         parent: None,
+        activity: Vec::new(),
     };
     let path = Path::new(root);
     if !path.is_dir() {
@@ -81,7 +88,63 @@ fn home_head(root: &str) -> HomeHead {
         submodules: path.join(".gitmodules").exists(),
         remote: remote_url(&git_dir),
         parent: superproject(&git_dir),
+        activity: activity(path, &git_dir),
     }
+}
+
+/// How far back `activity` looks: 11 weeks and one day, so the oldest local day of the grid is whole.
+const ACTIVITY_SECS: i64 = 78 * 86400;
+
+/// Unix seconds of the recent commits in the repo's HEAD reflog and in those of every checked-out submodule under it.
+fn activity(root: &Path, git_dir: &Path) -> Vec<i64> {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+    let since = now - ACTIVITY_SECS;
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    collect_activity(root, git_dir, since, &mut seen, &mut out);
+    out
+}
+
+/// Adds one repository's recent commit times, then walks into the submodules its `.gitmodules` lists. A git dir
+/// already seen is skipped, so nothing counts twice and a loop cannot recurse forever.
+fn collect_activity(root: &Path, dir: &Path, since: i64, seen: &mut HashSet<PathBuf>, out: &mut Vec<i64>) {
+    let key = fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    if !seen.insert(key) {
+        return;
+    }
+    let text = fs::read_to_string(dir.join("logs").join("HEAD")).unwrap_or_default();
+    out.extend(text.lines().filter_map(commit_time).filter(|t| *t > since));
+    for sub in submodule_paths(root) {
+        let sub_root = root.join(sub);
+        // a submodule that is not checked out has no git dir
+        if let Some(sub_git) = git_dir(&sub_root) {
+            collect_activity(&sub_root, &sub_git, since, seen, out);
+        }
+    }
+}
+
+/// The unix seconds of a reflog line whose message starts with `commit` (`commit:`, `commit (initial):`,
+/// `commit (amend):`, `commit (merge):`). None for any other line or one that does not parse.
+fn commit_time(line: &str) -> Option<i64> {
+    let (head, message) = line.split_once('\t')?;
+    if !message.starts_with("commit") {
+        return None;
+    }
+    // `<old> <new> <name> <<email>> <seconds> <+hhmm>`: the seconds are second to last
+    let mut fields = head.split_whitespace().rev();
+    fields.next()?;
+    fields.next()?.parse().ok()
+}
+
+/// The `path = <p>` values in `<root>/.gitmodules`, relative to root. Empty when there is no such file.
+fn submodule_paths(root: &Path) -> Vec<String> {
+    let text = fs::read_to_string(root.join(".gitmodules")).unwrap_or_default();
+    text.lines()
+        .filter_map(|line| line.trim().split_once('='))
+        .filter(|(key, _)| key.trim().eq_ignore_ascii_case("path"))
+        .map(|(_, value)| unquote(value.trim()))
+        .filter(|p| !p.is_empty())
+        .collect()
 }
 
 /// One entry per path, in the order given. A path with no repository at or above it comes back with `root: None`.

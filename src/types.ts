@@ -42,6 +42,8 @@ export type Settings = {
   tools: { editor: string; terminal: string; mergeTool: string };
   data: { logDays: number };
   updates: { check: boolean };
+  /** Home: the repositories as cards or as a list */
+  home: { view: "cards" | "list" };
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -56,6 +58,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tools: { editor: "Visual Studio Code", terminal: "Terminal", mergeTool: "nyct" },
   data: { logDays: 30 },
   updates: { check: true },
+  home: { view: "cards" },
 };
 
 /** The repositories on Home and the open tabs, kept in repositories.toml (no passwords). */

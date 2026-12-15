@@ -1,10 +1,13 @@
 import "./Home.css";
 import { type CSSProperties, type KeyboardEvent, useEffect, useState } from "react";
+import { activityDays, activityLevel, WEEKS } from "../lib/activity";
 import { api, errText } from "../lib/api";
 import { copyText, ctxAt, ctxBelow } from "../lib/ctx";
 import { markMatch } from "../lib/homeFind";
 import { basename, COPY, keyLabel, tilde } from "../lib/platform";
 import { colourOf, nameOf, repoIcon, tint } from "../lib/repoLook";
+import { shelvesOf } from "../lib/shelves";
+import { when } from "../lib/time";
 import { useStore } from "../store";
 import type { MenuItem } from "../store/types";
 import type { HomeHead } from "../types";
@@ -15,11 +18,10 @@ import { showInSuperproject } from "./Strip";
 /** the badge for an operation left under way; other operations show none */
 const OP: Record<string, string> = { merge: "Merging", rebase: "Rebasing" };
 
-/** what a tile says about a repository, without its root */
+/** what a card says about a repository, without its root */
 type Facts = Omit<HomeHead, "root">;
 
-/** the folder a repository sits in */
-const parentOf = (root: string) => root.replace(/[\\/]+[^\\/]+[\\/]*$/, "") || "/";
+const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 /** the name with what was typed marked */
 function Name({ name, q }: { name: string; q: string }) {
@@ -34,18 +36,23 @@ function Name({ name, q }: { name: string; q: string }) {
   );
 }
 
-/** Home B, the launcher: one search field and the repositories opened before as tiles, newest first. A tile shows only
- *  what files in .git say (home_heads, no git process): the branch, the folder, and a badge while a merge or rebase is
- *  under way. A repository open in a tab shows its live state instead. Type to find one by name, ↑ ↓ move the ring (← → move the caret),
- *  Enter opens the ringed tile (or the first), Esc clears. */
+/** Home, Shelves (home-ideas-pages.mjs shelves, wash): the repositories opened before on shelves by the folder they sit in,
+ *  newest first, as cards with their last 11 weeks of commits behind them, or as a list (settings.home.view). A card shows
+ *  only what files in .git say (home_heads, no git process): the branch, a badge while a merge or rebase is under way, and
+ *  the reflog's commits per day. A repository open in a tab shows its live state instead. Type to find one by name, ↑ ↓
+ *  move the ring (← → move the caret), Enter opens the ringed card (or the first), Esc clears. A shelf folds. */
 export function Home() {
   const recent = useStore((s) => s.workspace.recent);
   const repos = useStore((s) => s.repos);
+  const view = useStore((s) => s.settings.home.view);
+  const setSettings = useStore((s) => s.setSettings);
   const st = useStore.getState();
   const [heads, setHeads] = useState<Record<string, HomeHead>>({});
   const [q, setQ] = useState("");
   const [cur, setCur] = useState(0);
-  // the tile whose menu is up (lit while store.ctx is), and the tile Remove from Home… asks about
+  // folded shelves, by folder: this window only, not saved
+  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
+  // the card whose menu is up (lit while store.ctx is), and the card Remove from Home… asks about
   const ctxOpen = useStore((s) => s.ctx !== null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
@@ -58,7 +65,7 @@ export function Home() {
     let live = true;
     api.homeHeads(roots).then(
       (list) => live && setHeads(Object.fromEntries(list.map((h) => [h.root, h]))),
-      // the read failed: the tiles keep the name and the folder only
+      // the read failed: the cards keep the name only
       () => {},
     );
     return () => {
@@ -78,25 +85,49 @@ export function Home() {
       op: open.snap.op,
       // submodules still loading: the file read's answer until they arrive
       submodules: open.submodules ? open.submodules.length > 0 : (read?.submodules ?? false),
-      // the remote and the superproject come from the file read either way
+      // the remote, the superproject and the activity come from the file read either way
       remote: read?.remote ?? null,
       parent: read?.parent ?? null,
+      activity: read?.activity ?? [],
     };
   };
+
+  /** opens a repository from Home. A submodule never opens alone: its superproject's tab opens too, the submodule under it */
+  const open = async (root: string) => {
+    const parent = facts(root)?.parent;
+    if (parent) {
+      await st.openRepo(parent);
+      await st.openRepo(root, parent);
+    } else await st.openRepo(root);
+  };
+
+  const list = view === "list";
+  const setView = (v: "cards" | "list") => setSettings((s) => ({ ...s, home: { ...s.home, view: v } }));
+  const fold = (folder: string) =>
+    setFolded((f) => {
+      const n = new Set(f);
+      if (!n.delete(folder)) n.add(folder);
+      return n;
+    });
 
   const typed = q.trim() !== "";
   // each with the name it shows: the one the owner gave it, else its folder's. Typing finds either
   const named = recent.map((r) => ({ ...r, shown: nameOf(recent, r.root, r.name) }));
-  const shown = typed ? named.filter((r) => markMatch(r.shown, q) || markMatch(r.name, q)) : named;
-  const current = typed && shown.length ? shown[((cur % shown.length) + shown.length) % shown.length] : null;
+  const hit = (r: (typeof named)[number]) => !typed || !!markMatch(r.shown, q) || !!markMatch(r.name, q);
+  const shown = named.filter(hit);
+  const shelves = shelvesOf(named);
+  // the ring follows the cards as they stand on screen: shelf by shelf, folded shelves left out
+  const ring = shelves.filter((s) => !folded.has(s.folder)).flatMap((s) => s.items.filter(hit));
+  const current = typed && ring.length ? ring[((cur % ring.length) + ring.length) % ring.length] : null;
+  const nowSec = Math.floor(Date.now() / 1000);
 
-  /** a tile's menu, the right-click one and the ⋯ one (home-menu-pages.mjs). gone: its folder is not on disk */
+  /** a card's menu, the right-click one and the ⋯ one (home-menu-pages.mjs). gone: its folder is not on disk */
   const tileMenu = (root: string, f: Facts | null): MenuItem[] => {
     const fail = (what: string) => (e: unknown) => st.notify({ tone: "error", text: `Couldn't ${what}`, detail: errText(e) });
     const gone = f?.exists === false;
     const parent = f?.parent ?? null;
     return [
-      ...(gone ? [] : [{ icon: "folder-open", label: "Open", kbd: "↩", onSelect: () => void st.openRepo(root) }]),
+      ...(gone ? [] : [{ icon: "folder-open", label: "Open", kbd: "↩", onSelect: () => void open(root) }]),
       ...(parent ? [{ icon: "layers", label: `Open ${nameOf(recent, parent, basename(parent) || parent)}`, onSelect: () => void showInSuperproject(root, parent) }] : []),
       ...(gone ? [{ icon: "wrench", label: "Find the folder…", onSelect: () => void st.relocateRepo(root) }] : []),
       "-",
@@ -122,8 +153,8 @@ export function Home() {
       e.preventDefault();
       if (typed) setCur((c) => c - 1);
     } else if (e.key === "Enter") {
-      const r = current ?? shown[0];
-      if (r) void st.openRepo(r.root);
+      const r = current ?? ring[0] ?? shown[0];
+      if (r) void open(r.root);
     } else if (e.key === "Escape") {
       setQ("");
       setCur(0);
@@ -151,113 +182,159 @@ export function Home() {
       </main>
     );
 
+  const card = (r: (typeof named)[number]) => {
+    const f = facts(r.root);
+    const op = f?.op ? OP[f.op] : undefined;
+    const branch = f?.branch ?? (f?.detached ? `detached at ${f.detached}` : null);
+    const menuUp = ctxOpen && menuFor === r.root;
+    const days = activityDays(f?.activity ?? [], nowSec);
+    const commits = days.reduce((a, b) => a + b, 0);
+    const title = `${r.shown}${commits ? `, ${plural(commits, "commit")} in the last ${WEEKS} weeks${f?.submodules ? ", submodules included" : ""}` : ""}`;
+    return (
+      <li
+        key={r.root}
+        className="hs-item"
+        data-ctx="home"
+        hidden={!hit(r) || undefined}
+        onContextMenu={(e) => {
+          setMenuFor(r.root);
+          ctxAt(e, tileMenu(r.root, f));
+        }}
+      >
+        <button
+          type="button"
+          className="hs-card"
+          title={title}
+          style={tint(colourOf(recent, r.root))}
+          data-current={r === current ? "" : undefined}
+          onClick={() => void open(r.root)}
+          onKeyDown={(e) => {
+            // the menu key, or Shift+F10: the menu opens under the card's ⋯
+            if (e.key !== "ContextMenu" && !(e.shiftKey && e.key === "F10")) return;
+            e.preventDefault();
+            const more = e.currentTarget.parentElement?.querySelector<HTMLElement>(".hs-more");
+            if (!more) return;
+            setMenuFor(r.root);
+            ctxBelow(more, tileMenu(r.root, f));
+          }}
+        >
+          <span className={list ? "proj-tile proj-tile--sm" : "proj-tile"}>
+            <Icon name={repoIcon({ sub: !!f?.parent, remote: f?.remote, holder: f?.submodules })} />
+          </span>
+          <span className="hs-name">
+            <Name name={r.shown} q={q} />
+          </span>
+          {f && !f.exists ? (
+            <span className="hs-branch">
+              <span>Folder not found</span>
+            </span>
+          ) : (
+            <span className="hs-branch">
+              {branch && (
+                <>
+                  <Icon name="git-branch" />
+                  <span>{branch}</span>
+                </>
+              )}
+            </span>
+          )}
+          {op && (
+            <span className="hs-op">
+              <Icon name="git-merge" />
+              {op}
+            </span>
+          )}
+          {commits > 0 ? (
+            // decoration: the count is in the card's title. Newest first, so today is the top right cell
+            <span className="hs-cells hs-wash" aria-hidden="true">
+              {[...days].reverse().map((n, i) => (
+                <i key={i} data-l={activityLevel(n)} />
+              ))}
+            </span>
+          ) : (
+            // the list keeps the strip's room, so the rows line up
+            list && <span className="hs-cells" aria-hidden="true" />
+          )}
+          <span className="hs-when">{r.at ? `Opened ${when(r.at)}` : ""}</span>
+        </button>
+        {/* beside the card, not in it: a button cannot sit inside the card's own button */}
+        <button
+          type="button"
+          className="icon-btn hs-more"
+          aria-label={`More for ${r.shown}`}
+          title="More"
+          aria-haspopup="menu"
+          aria-expanded={menuUp || undefined}
+          onClick={(e) => {
+            setMenuFor(r.root);
+            ctxBelow(e.currentTarget, tileMenu(r.root, f));
+          }}
+        >
+          <Icon name="ellipsis" />
+        </button>
+      </li>
+    );
+  };
+
   return (
-    <main className="home hl">
-      <div className="hl-col">
-        <header className="hl-head">
-          <h1 id="hl-h">Where to?</h1>
-          <div className="hl-bar">
-            <label className="hl-search">
-              <Icon name="search" />
-              <input
-                type="search"
-                placeholder="Find a repository"
-                aria-label="Find a repository"
-                autoComplete="off"
-                spellCheck={false}
-                // biome-ignore lint/a11y/noAutofocus: Home opens to type a repository's name
-                autoFocus
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  setCur(0);
-                }}
-                onKeyDown={onKey}
-              />
-            </label>
-            {openFolder}
-          </div>
+    <main className={`home hs hs--wash${list ? " hs--compact" : ""}`}>
+      <div className="hs-col">
+        <header className="hs-head">
+          <h1 className="visually-hidden">Home</h1>
+          <label className="hx-search">
+            <Icon name="search" />
+            <input
+              type="search"
+              placeholder="Find a repository"
+              aria-label="Find a repository"
+              autoComplete="off"
+              spellCheck={false}
+              // biome-ignore lint/a11y/noAutofocus: Home opens to type a repository's name
+              autoFocus
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setCur(0);
+              }}
+              onKeyDown={onKey}
+            />
+          </label>
+          <span className="seg" role="group" aria-label="Show as">
+            <button type="button" aria-pressed={!list} onClick={() => setView("cards")}>
+              <Icon name="columns-2" />
+              Cards
+            </button>
+            <button type="button" aria-pressed={list} onClick={() => setView("list")}>
+              <Icon name="rows-3" />
+              List
+            </button>
+          </span>
+          {openFolder}
         </header>
-        <ul className="hl-grid" aria-labelledby="hl-h">
-          {shown.map((r) => {
-            const f = facts(r.root);
-            const op = f?.op ? OP[f.op] : undefined;
-            const branch = f?.branch ?? (f?.detached ? `detached at ${f.detached}` : null);
-            const open = ctxOpen && menuFor === r.root;
-            return (
-              <li
-                key={r.root}
-                className="hl-item"
-                data-ctx="home"
-                onContextMenu={(e) => {
-                  setMenuFor(r.root);
-                  ctxAt(e, tileMenu(r.root, f));
-                }}
-              >
-                <button
-                  type="button"
-                  className="hl-tile"
-                  style={tint(colourOf(recent, r.root))}
-                  data-current={r === current ? "" : undefined}
-                  onClick={() => void st.openRepo(r.root)}
-                  onKeyDown={(e) => {
-                    // the menu key, or Shift+F10: the menu opens under the tile's ⋯
-                    if (e.key !== "ContextMenu" && !(e.shiftKey && e.key === "F10")) return;
-                    e.preventDefault();
-                    const more = e.currentTarget.parentElement?.querySelector<HTMLElement>(".hl-more");
-                    if (!more) return;
-                    setMenuFor(r.root);
-                    ctxBelow(more, tileMenu(r.root, f));
-                  }}
-                >
-                  <span className="hl-top">
-                    <span className="proj-tile">
-                      <Icon name={repoIcon({ sub: !!f?.parent, remote: f?.remote, holder: f?.submodules })} />
-                    </span>
-                    {op && (
-                      <span className="hl-op">
-                        <Icon name="git-merge" />
-                        {op}
-                      </span>
-                    )}
+        {shelves.map((s, i) => {
+          // a shelf with no match goes while searching
+          if (typed && !s.items.some(hit)) return null;
+          const shut = folded.has(s.folder);
+          return (
+            <section key={s.folder} className="hs-shelf" aria-labelledby={`hs-s${i}`}>
+              <h2 className="hs-shelf-h" id={`hs-s${i}`}>
+                <button type="button" className="hs-fold" aria-expanded={!shut} aria-controls={`hs-i${i}`} onClick={() => fold(s.folder)}>
+                  <Icon name="chevron-down" className="hs-caret" />
+                  <span className="hs-shelf-mark">
+                    <Icon name="folder" />
                   </span>
-                  <span className="hl-name">
-                    <Name name={r.shown} q={q} />
-                  </span>
-                  {f && !f.exists && (
-                    <span className="hl-branch">
-                      <span>Folder not found</span>
-                    </span>
-                  )}
-                  {f?.exists && branch && (
-                    <span className="hl-branch">
-                      <Icon name="git-branch" />
-                      <span>{branch}</span>
-                    </span>
-                  )}
-                  <span className="hl-where">in {tilde(parentOf(r.root))}</span>
+                  <span className="hs-shelf-name">{tilde(s.folder)}</span>
+                  <span className="hs-shelf-n">{s.items.length}</span>
                 </button>
-                {/* beside the tile, not in it: a button cannot sit inside the tile's own button */}
-                <button
-                  type="button"
-                  className="icon-btn hl-more"
-                  aria-label={`More for ${r.shown}`}
-                  title="More"
-                  aria-haspopup="menu"
-                  aria-expanded={open || undefined}
-                  onClick={(e) => {
-                    setMenuFor(r.root);
-                    ctxBelow(e.currentTarget, tileMenu(r.root, f));
-                  }}
-                >
-                  <Icon name="ellipsis" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+              </h2>
+              <ul className="hs-items" id={`hs-i${i}`} hidden={shut || undefined}>
+                {s.items.map(card)}
+              </ul>
+            </section>
+          );
+        })}
         {typed && !shown.length && (
-          <p className="hl-none">
+          <p className="hx-none">
             No repository called “<span>{q.trim()}</span>”. Open folder looks on disk.
           </p>
         )}

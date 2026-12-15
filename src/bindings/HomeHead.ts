@@ -3,4 +3,4 @@
 /**
  * What Home shows for one repository, read from files in its git dir: no git process runs.
  */
-export type HomeHead = { root: string, exists: boolean, branch: string | null, detached: string | null, op: string | null, submodules: boolean, remote: string | null, parent: string | null, };
+export type HomeHead = { root: string, exists: boolean, branch: string | null, detached: string | null, op: string | null, submodules: boolean, remote: string | null, parent: string | null, activity: Array<number>, };

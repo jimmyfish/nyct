@@ -793,6 +793,108 @@ fn home_heads_keeps_the_order_and_count_of_the_roots() {
     assert!(git::home_heads(&[]).is_empty());
 }
 
+/// Unix seconds now, for the activity checks.
+fn now_secs() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64
+}
+
+/// Appends one crafted line to a repository's HEAD reflog.
+fn append_reflog(repo: &Path, when: i64, message: &str) {
+    use std::io::Write;
+    let line = format!("{} {} nyct test <test@nyct.invalid> {when} +0000\t{message}\n", "0".repeat(40), "a".repeat(40));
+    let mut f = std::fs::OpenOptions::new().append(true).open(repo.join(".git/logs/HEAD")).unwrap();
+    f.write_all(line.as_bytes()).unwrap();
+}
+
+#[test]
+fn home_heads_activity_has_one_entry_per_commit_each_recent() {
+    let t = Tmp::new("home-act-two");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    commit_file(&r, "b.txt", "two\n", "second");
+
+    let h = head_of(&r);
+    let now = now_secs();
+    assert_eq!(h.activity.len(), 2, "{:?}", h.activity);
+    for at in &h.activity {
+        assert!((now - at).abs() <= 60, "{at} is not within a minute of {now}");
+    }
+}
+
+#[test]
+fn home_heads_activity_skips_checkout_lines() {
+    let t = Tmp::new("home-act-checkout");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    sh(&r, &["checkout", "-q", "-b", "feat"]);
+    sh(&r, &["checkout", "-q", "main"]);
+    assert!(read(&r, ".git/logs/HEAD").contains("\tcheckout: "), "the reflog has checkout lines to skip");
+
+    assert_eq!(head_of(&r).activity.len(), 1, "only the commit counts");
+}
+
+#[test]
+fn home_heads_activity_drops_a_commit_older_than_78_days() {
+    let t = Tmp::new("home-act-old");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first");
+    let old = now_secs() - 80 * 86_400;
+    append_reflog(&r, old, "commit: old");
+    commit_file(&r, "b.txt", "two\n", "fresh");
+
+    let h = head_of(&r);
+    assert!(!h.activity.contains(&old), "the old commit is outside the window: {:?}", h.activity);
+    assert_eq!(h.activity.len(), 2, "both fresh commits count: {:?}", h.activity);
+}
+
+#[test]
+fn home_heads_activity_counts_every_kind_of_commit_line() {
+    let t = Tmp::new("home-act-kinds");
+    let r = t.path("repo");
+    init(&r);
+    commit_file(&r, "a.txt", "one\n", "first"); // commit (initial):
+    sh(&r, &["commit", "-q", "--amend", "-m", "first again"]); // commit (amend):
+    let at = now_secs() - 86_400;
+    append_reflog(&r, at, "commit (merge): Merge branch 'feat'");
+    append_reflog(&r, at, "commit: plain");
+    append_reflog(&r, at, "reset: moving to HEAD~1");
+
+    let h = head_of(&r);
+    assert_eq!(h.activity.len(), 4, "{:?}", h.activity);
+    assert_eq!(h.activity.iter().filter(|x| **x == at).count(), 2);
+}
+
+#[test]
+fn home_heads_activity_adds_a_submodules_commits() {
+    let t = Tmp::new("home-act-sub");
+    let (sup, _, _, _) = with_submodule(&t);
+    // "super one" and "add lib" in the superproject; the submodule's own reflog so far has only its clone line
+    assert_eq!(head_of(&sup).activity.len(), 2, "{:?}", head_of(&sup).activity);
+
+    let lib = sup.join("lib");
+    assert!(lib.join(".git").is_file(), "the submodule's git dir sits behind a gitdir: file");
+    commit_file(&lib, "lib.txt", "v2\n", "lib two");
+    commit_file(&lib, "lib.txt", "v3\n", "lib three");
+
+    let h = head_of(&sup);
+    let now = now_secs();
+    assert_eq!(h.activity.len(), 4, "the submodule's two commits join the superproject's: {:?}", h.activity);
+    assert!(h.activity.iter().all(|at| (now - at).abs() <= 60));
+}
+
+#[test]
+fn home_heads_activity_is_empty_for_a_missing_folder_or_no_commits() {
+    let t = Tmp::new("home-act-missing");
+    assert!(head_of(&t.path("not-there")).activity.is_empty());
+
+    let r = t.path("repo");
+    init(&r);
+    assert!(head_of(&r).activity.is_empty(), "an unborn branch has no commit lines");
+}
+
 // ---------- worktrees ----------
 
 /// git prints worktree paths with symlinks resolved (/private/var/... on macOS for a /var/... temp folder), so the
