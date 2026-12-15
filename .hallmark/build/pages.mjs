@@ -59,7 +59,7 @@ function fileTree(fl, cur) {
       <button type="button" class="icon-btn row-more" aria-label="More for ${esc(e.name)}" aria-haspopup="menu" title="More, or right-click the row">${ic("ellipsis")}</button>
     </div>`).join("\n    ");
 }
-function changes({ empty = false, as, extra = "" } = {}) {
+function changes({ empty = false, as, extra = "", tab = "diff" } = {}) {
   const fl = empty ? [] : files();
   const sel = fl[0];
   const inc = fl.filter((f) => f.staged).length;
@@ -71,7 +71,8 @@ function changes({ empty = false, as, extra = "" } = {}) {
   </div>` : `<div class="tree"><div class="empty"><span class="es-icon">${ic("circle-check", "ico-lg")}</span><strong>No changes</strong><span>Your files match ${short(H.hash)}.</span></div></div>`}
   <div class="side-foot">${ic("git-commit-horizontal")}<span><span class="num">${short(H.hash)}</span> is your last commit, not pushed yet.</span><button type="button" class="link">Undo it</button></div>`;
   const pane = sel ? `<div class="subtabs">
-  <button type="button" class="subtab" aria-pressed="true">Diff<span class="n">2</span></button>
+  <button type="button" class="subtab" data-href="./changes.html" aria-pressed="${tab === "diff"}">Diff<span class="n">2</span></button>
+  <button type="button" class="subtab" data-href="./changes-with-file.html" aria-pressed="${tab === "with"}">File with changes</button>
   <button type="button" class="subtab" aria-pressed="false">Whole file</button>
   <span class="push sub-tools">
     <span class="seg" role="group" aria-label="Diff layout"><button type="button" aria-pressed="true">Unified</button><button type="button" aria-pressed="false">Side by side</button></span><button type="button" class="icon-btn wrap-btn" data-wrap aria-pressed="false" title="Wrap long lines" aria-label="Wrap long lines">${ic("wrap-text")}</button>
@@ -81,7 +82,7 @@ function changes({ empty = false, as, extra = "" } = {}) {
 </div>
 <div class="section">
   <div class="file-head">${st(sel.letter)}<span class="fh-path"><span class="muted">${esc(dir(sel.path))}/</span><strong>${esc(base(sel.path))}</strong></span>${diffStat(D.worktreeDiffs[`${sel.path}|false|false`])}<span class="fh-state">Not in the commit yet</span><span class="fh-tip">Click a line to pick it. Shift-click picks a range.</span></div>
-  ${diffEditor(D.worktreeDiffs[`${sel.path}|false|false`], sel.path, { pick: true })}
+  ${tab === "with" ? diffEditor(D.fullFileDiffs[`${sel.path}|false`], sel.path, { pick: true, whole: true }) : diffEditor(D.worktreeDiffs[`${sel.path}|false|false`], sel.path, { pick: true, full: D.fullFileDiffs[`${sel.path}|false`] })}
 </div>` : `<div class="section"><div class="empty es-big">
   <span class="es-icon">${ic("arrow-up", "ico-lg")}</span>
   <strong>Nothing to commit</strong>
@@ -95,7 +96,7 @@ ${pane}
 ${empty
     ? commitLine({ disabled: true, placeholder: "Nothing to commit", btn: "Commit", primary: false, title: "Change a file first" })
     : commitLine({ count: inc, disabled: !inc, title: "Tick a file first" })}`;
-  return shell({ screen: as ?? (empty ? "changes-empty" : "changes"), title: `Changes, ${H.branch}, nyct`, active: "changes", sidebar, work, env, extra });
+  return shell({ screen: as ?? (empty ? "changes-empty" : tab === "with" ? "changes-with-file" : "changes"), title: `Changes, ${H.branch}, nyct`, active: "changes", sidebar, work, env, extra });
 }
 
 // ---------- Blocked by your edits: git stops a pull or merge before it starts ----------
@@ -495,6 +496,7 @@ ${commit}`;
 export const pages = () => [
   { file: "index.html", html: changes() },
   { file: "changes.html", html: changes() },
+  { file: "changes-with-file.html", html: changes({ tab: "with" }) },
   { file: "changes-empty.html", html: changes({ empty: true }) },
   { file: "history.html", html: history() },
   { file: "branches.html", html: branches() },

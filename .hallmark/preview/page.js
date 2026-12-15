@@ -688,6 +688,32 @@ document.addEventListener("click", (e) => {
   if (a && a.closest(".diff-box")) { const box = a.closest(".diff-box"); $$(".diff-uni tr.is-picked", box).forEach((r) => r.classList.remove("is-picked")); drawPick(box); }
 });
 
+// ---------- expand arrows on a hunk bar: show the unchanged lines hidden between two hunks, both layouts at once ----------
+const EXPAND = 10;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-exp]");
+  if (!b) return;
+  const box = b.closest(".diff-box"), g = b.closest("tr").dataset.gapBar;
+  $$(".diff-uni, .diff-split", box).forEach((t) => {
+    const hid = $$(`tr[data-gap="${g}"][hidden]`, t);
+    const show = b.dataset.exp === "all" ? hid : b.dataset.exp === "down" ? hid.slice(0, EXPAND) : hid.slice(-EXPAND);
+    show.forEach((r) => { r.hidden = false; });
+    // the bar sits where the gap is still hidden (after its last hidden line): lines opened upwards go under it,
+    // joined to the hunk below; once nothing is hidden, after every line
+    const bar = $(`tr[data-gap-bar="${g}"]:not(.hunk--end)`, t), rest = $$(`tr[data-gap="${g}"]`, t);
+    const at = rest.findLast((r) => r.hidden) ?? rest[rest.length - 1];
+    if (bar && at) at.after(bar);
+  });
+  const left = $$(`.diff-uni tr[data-gap="${g}"][hidden]`, box).length;
+  $$(`tr[data-gap-bar="${g}"]`, box).forEach((bar) => {
+    const cell = $(".hunk-exp", bar);
+    // opened to its last line: the arrows go, the bar stays for its header and Include hunk (the tail row goes)
+    if (!left) { cell.replaceChildren(); if (bar.matches(".hunk--end")) bar.hidden = true; return; }
+    if (left <= EXPAND && cell.children.length > 1) { const one = cell.children[0]; one.dataset.exp = "all"; one.title = one.ariaLabel = `Show the ${left} hidden lines`; cell.children[1].remove(); }
+    $$("[data-exp=up], [data-exp=down]", cell).forEach((x) => { const n = Math.min(left, EXPAND); x.title = x.ariaLabel = x.dataset.exp === "up" ? `Show ${n} more lines above` : `Show ${n} more lines below`; });
+  });
+});
+
 // ---------- diff layout: Unified or Side by side, from any Diff layout switch (the screens' and Settings') ----------
 function setLayout(split) {
   $$(".diff-box").forEach((b) => { b.dataset.layout = split ? "split" : "unified"; });

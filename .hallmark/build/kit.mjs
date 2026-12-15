@@ -97,7 +97,7 @@ const SCREENS = [
   ["Add a repository (proposal)", [["home-add-proposal", "Proposal"], ["home-add-drop", "One folder: dragging"], ["home-add", "One folder: Add ledger-api"], ["home-add-own", "One folder: its own identity"], ["home-add-known", "One folder: already on Home"], ["home-add-sub-drop", "One submodule: dragging"], ["home-add-sub-ask", "One submodule: which one?"], ["home-add-sub", "One submodule: Add ui-kit"], ["home-add-inside", "Subfolder: dragging"], ["home-add-inside-form", "Subfolder: Add ledger-api"], ["home-add-many", "Several folders: the list"], ["home-add-review", "Several folders: reviewing 1 of 2"], ["home-add-not-repo", "Not a repository"]]],
   ["Home A (later)", [["home-a-proposal", "Proposal"], ["home-a", "Home"], ["home-a-clean", "Clean and behind"], ["home-a-conflict", "Merge conflict"], ["home-a-many", "12 repositories"], ["home-a-fresh-main", "New branch from main"], ["home-a-fresh-feature", "New branch from a feature branch"], ["home-a-empty", "First run"]]],
   ["Actions (proposal)", [["actions-proposal", "Proposal"], ["actions", "In a repository"], ["actions-filter", "Typed \"pu\""], ["actions-home", "On Home"]]],
-  ["Changes", [["changes", "Files changed"], ["changes-empty", "Nothing to commit"]]],
+  ["Changes", [["changes", "Files changed"], ["changes-with-file", "File with changes tab"], ["changes-empty", "Nothing to commit"]]],
   ["History", [["history", "History"]]],
   ["Branches", [["branches", "Branches"]]],
   ["Stashes", [["stash", "Stashes"]]],
@@ -240,13 +240,48 @@ export function commitLine({ count = 0, disabled = false, value = "", desc = "",
 }
 
 // ---------- diffs, in the kit's editor box ----------
-export function diffEditor(raw, file, { pick = false } = {}) {
+// whole: the diff was read with the whole file as context (one hunk), so no hunk bar: the file reads top to bottom
+// full: the same diff read with the whole file as context. With it, each hunk bar gets Bitbucket's expand arrows: the
+// unchanged lines between two hunks are in the table already, hidden; down shows the next EXPAND lines under the hunk
+// above, up the EXPAND lines over this one, and a gap of EXPAND lines or fewer opens with one button.
+export const EXPAND = 10;
+export function diffEditor(raw, file, { pick = false, whole = false, full = null } = {}) {
   const d = parseDiff(raw);
   if (!d.hunks.length) return `<div class="editor"><div class="empty"><strong>No text changes</strong></div></div>`;
   const ext = extOf(file);
+  // the hidden lines over each hunk (gap hi) and under the last one (gap "end"), from the whole-file diff
+  const ctx = new Map();
+  if (full) for (const h of parseDiff(full).hunks) for (const l of h.lines) if (l.t === " ") ctx.set(l.n, l);
+  const gaps = new Map();
+  if (full) {
+    let end = 0;
+    d.hunks.forEach((h, hi) => {
+      const start = Number(/\+(\d+)/.exec(h.header)[1]);
+      const ls = [];
+      for (let n = end + 1; n < start; n++) if (ctx.has(n)) ls.push(ctx.get(n));
+      gaps.set(hi, ls);
+      end = Math.max(end, ...h.lines.map((l) => l.n ?? 0));
+    });
+    const last = Math.max(0, ...ctx.keys());
+    const ls = [];
+    for (let n = end + 1; n <= last; n++) if (ctx.has(n)) ls.push(ctx.get(n));
+    gaps.set("end", ls);
+  }
+  const btn = (dir, icon, title) => `<button type="button" class="hunk-exp-btn" data-exp="${dir}" title="${title}" aria-label="${title}">${ic(icon)}</button>`;
+  const expand = (g) => {
+    const n = gaps.get(g)?.length ?? 0;
+    if (!n) return "";
+    if (g === 0) return btn("up", "arrow-up", `Show ${Math.min(n, EXPAND)} more lines above`);
+    if (g === "end") return btn("down", "arrow-down", `Show ${Math.min(n, EXPAND)} more lines below`);
+    if (n <= EXPAND) return btn("all", "chevrons-up-down", `Show the ${n} hidden lines`);
+    return btn("down", "arrow-down", `Show ${EXPAND} more lines under the hunk above`) + btn("up", "arrow-up", `Show ${EXPAND} more lines above`);
+  };
+  const gapUni = (g) => (gaps.get(g) ?? []).map((l) => `<tr class="ln ln-ctx" data-ctx="readline" data-gap="${g}" hidden><td class="no">${l.o}</td><td class="no">${l.n}</td><td class="dc"><span class="sign" aria-hidden="true"> </span>${highlight(l.text, ext) || " "}</td></tr>`).join("");
+  const gapSplit = (g) => (gaps.get(g) ?? []).map((l) => `<tr class="sb" data-ctx="readline" data-gap="${g}" hidden><td class="no s-ctx">${l.o}</td><td class="dc s-ctx">${highlight(l.text, ext) || " "}</td><td class="no s-ctx">${l.n}</td><td class="dc s-ctx">${highlight(l.text, ext) || " "}</td></tr>`).join("");
   let rows = "";
   d.hunks.forEach((h, hi) => {
-    rows += `<tr class="hunk"><td colspan="3"><div class="hunk-bar"><span class="hunk-at">${esc(h.header.replace(/@@(.*)@@.*/, "@@$1@@"))}</span>${h.context ? `<span class="hunk-ctx">${esc(h.context)}</span>` : ""}${pick ? `<button type="button" class="btn hunk-btn" data-hunk="${hi}">Include hunk</button>` : ""}</div></td></tr>`;
+    if (full) rows += `${gapUni(hi)}<tr class="hunk" data-gap-bar="${hi}"><td class="hunk-exp" colspan="2">${expand(hi)}</td><td><div class="hunk-bar"><span class="hunk-at">${esc(h.header.replace(/@@(.*)@@.*/, "@@$1@@"))}</span>${h.context ? `<span class="hunk-ctx">${esc(h.context)}</span>` : ""}${pick ? `<button type="button" class="btn hunk-btn" data-hunk="${hi}">Include hunk</button>` : ""}</div></td></tr>`;
+    else if (!whole) rows += `<tr class="hunk"><td colspan="3"><div class="hunk-bar"><span class="hunk-at">${esc(h.header.replace(/@@(.*)@@.*/, "@@$1@@"))}</span>${h.context ? `<span class="hunk-ctx">${esc(h.context)}</span>` : ""}${pick ? `<button type="button" class="btn hunk-btn" data-hunk="${hi}">Include hunk</button>` : ""}</div></td></tr>`;
     h.lines.forEach((l, li) => {
       if (l.t === "\\") return;
       const cls = l.t === "+" ? "add" : l.t === "-" ? "del" : "ctx";
@@ -254,6 +289,7 @@ export function diffEditor(raw, file, { pick = false } = {}) {
       rows += `<tr class="ln ln-${cls}${can ? " is-pickable" : ""}"${can ? ' data-ctx="line"' : ' data-ctx="readline"'} data-k="${hi}:${li}" data-h="${hi}"><td class="no">${l.o ?? ""}</td><td class="no">${l.n ?? ""}</td><td class="dc"><span class="sign" aria-hidden="true">${l.t === "+" ? "+" : l.t === "-" ? MINUS : " "}</span>${l.t !== " " ? `<span class="visually-hidden">${l.t === "+" ? "added" : "removed"} </span>` : ""}${highlight(l.text, ext) || " "}</td></tr>`;
     });
   });
+  if (full && gaps.get("end").length) rows += `${gapUni("end")}<tr class="hunk hunk--end" data-gap-bar="end"><td class="hunk-exp" colspan="2">${expand("end")}</td><td></td></tr>`;
   // side by side: the old file on the left, the new on the right. A run of removed lines sits beside the run of added
   // lines that follows it; the shorter side is padded with blank cells. Each side's cells carry its line's data-k, so
   // picking here picks the same line in the unified table.
@@ -267,7 +303,8 @@ export function diffEditor(raw, file, { pick = false } = {}) {
     return `<td class="no ${cls}${can ? " is-pickable" : ""}"${at}>${who === "o" ? l.o ?? "" : l.n ?? ""}</td><td class="dc ${cls}${can ? " is-pickable" : ""}"${at}>${mark}${highlight(l.text, ext) || " "}</td>`;
   };
   d.hunks.forEach((h, hi) => {
-    split += `<tr class="hunk"><td colspan="4"><div class="hunk-bar"><span class="hunk-at">${esc(h.header.replace(/@@(.*)@@.*/, "@@$1@@"))}</span>${h.context ? `<span class="hunk-ctx">${esc(h.context)}</span>` : ""}${pick ? `<button type="button" class="btn hunk-btn" data-hunk="${hi}">Include hunk</button>` : ""}</div></td></tr>`;
+    if (full) split += `${gapSplit(hi)}<tr class="hunk" data-gap-bar="${hi}"><td class="hunk-exp">${expand(hi)}</td><td colspan="3"><div class="hunk-bar"><span class="hunk-at">${esc(h.header.replace(/@@(.*)@@.*/, "@@$1@@"))}</span>${h.context ? `<span class="hunk-ctx">${esc(h.context)}</span>` : ""}${pick ? `<button type="button" class="btn hunk-btn" data-hunk="${hi}">Include hunk</button>` : ""}</div></td></tr>`;
+    else if (!whole) split += `<tr class="hunk"><td colspan="4"><div class="hunk-bar"><span class="hunk-at">${esc(h.header.replace(/@@(.*)@@.*/, "@@$1@@"))}</span>${h.context ? `<span class="hunk-ctx">${esc(h.context)}</span>` : ""}${pick ? `<button type="button" class="btn hunk-btn" data-hunk="${hi}">Include hunk</button>` : ""}</div></td></tr>`;
     const ls = h.lines.map((l, li) => ({ ...l, li })).filter((l) => l.t !== "\\");
     for (let i = 0; i < ls.length;) {
       if (ls[i].t === " ") { split += `<tr class="sb">${side(ls[i], ls[i].li, hi, "o")}${side(ls[i], ls[i].li, hi, "n")}</tr>`; i++; continue; }
@@ -277,8 +314,9 @@ export function diffEditor(raw, file, { pick = false } = {}) {
       for (let j = 0; j < Math.max(dels.length, adds.length); j++) split += `<tr class="sb">${side(dels[j], dels[j]?.li, hi, "o")}${side(adds[j], adds[j]?.li, hi, "n")}</tr>`;
     }
   });
+  if (full && gaps.get("end").length) split += `${gapSplit("end")}<tr class="hunk hunk--end" data-gap-bar="end"><td class="hunk-exp">${expand("end")}</td><td colspan="3"></td></tr>`;
   return `<div class="editor diff-box" data-layout="unified" data-wrap="off">
-  <div class="diff-scroll" tabindex="0" aria-label="Changes to ${esc(file)}"><table class="diff diff-uni${pick ? " diff--pick" : ""}"><colgroup><col class="col-no"><col class="col-no"><col></colgroup><tbody>${rows}</tbody></table><table class="diff diff-split${pick ? " diff--pick" : ""}"><colgroup><col class="col-no"><col><col class="col-no"><col></colgroup><tbody>${split}</tbody></table></div>
+  <div class="diff-scroll" tabindex="0" aria-label="${whole ? `${esc(file)}, the whole file with its changes` : `Changes to ${esc(file)}`}"><table class="diff diff-uni${pick ? " diff--pick" : ""}"><colgroup><col class="col-no"><col class="col-no"><col></colgroup><tbody>${rows}</tbody></table><table class="diff diff-split${pick ? " diff--pick" : ""}"><colgroup><col class="col-no"><col><col class="col-no"><col></colgroup><tbody>${split}</tbody></table></div>
   ${pick ? `<div class="pickbar" hidden><span class="pick-n" aria-live="polite"></span><button type="button" class="btn btn--quiet" data-act="clear-pick">Clear</button><button type="button" class="btn" data-act="apply-pick"></button></div>` : ""}
 </div>`;
 }

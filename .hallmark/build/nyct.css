@@ -351,6 +351,14 @@ a.btn { text-decoration: none; }
 .hunk-at { font: var(--text-xs) var(--font-mono); }
 .hunk-ctx { font: var(--text-xs) var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hunk-btn { margin-left: auto; min-height: 26px; padding: 0 var(--space-sm); font-size: var(--text-sm); }
+.diff tr[hidden] { display: none; }
+.hunk-exp { padding: 0; vertical-align: middle; border-right: 1px solid var(--color-rule); }
+.hunk-exp:empty { border-right: 0; }
+.hunk-exp-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 18px; padding: 0; border: 0; background: none; color: var(--color-muted); cursor: pointer; }
+.hunk-exp-btn:only-child { min-height: 36px; }
+.hunk-exp-btn + .hunk-exp-btn { border-top: 1px solid var(--color-rule); }
+.hunk-exp-btn:hover { color: var(--color-ink); background: var(--color-paper-2); }
+.hunk-exp-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .diff--pick tr.is-pickable { cursor: pointer; }
 .diff--pick tr.is-pickable:hover .no { background: var(--color-accent-soft); color: var(--color-link); }
 .diff--pick tr.is-picked .no, .diff--pick tr.is-picked:hover .no { background: var(--color-accent); color: var(--color-accent-ink); }
