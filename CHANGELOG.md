@@ -71,6 +71,19 @@ All notable changes to nyct are recorded here. The format follows
   those files and offers Stash and pull (or merge), which stashes only those files and keeps the stash in Stashes,
   or Discard and pull (or merge). Either one then runs the pull or merge again. `lib/blocked.ts` reads git's file
   list.
+- Changes: a File with changes tab shows the selected file top to bottom with its changes coloured, and the Diff
+  tab's hunk bars get expand arrows that show the lines around a hunk. `diff_worktree` takes an optional context
+  line count (`-U<n>`); `None` keeps git's 3.
+- Command log: click a row to open what git printed. The card shows the outcome (exit code, how long it took, when
+  and where it ran) beside the output, numbered, with error lines in red. Links in the output open in the browser.
+- After a push that offers a pull request, a "GitHub says" note (GitLab and Bitbucket too) carries the link and an
+  Open pull request button. A push rejected with `(fetch first)` or `(non-fast-forward)` gets a "git says" note
+  with Pull and Fetch.
+- Command log filters: Reads (off by default) and Failed chips, Collapse all, and copy buttons for the output and the
+  command.
+- `LogEntry` keeps `repo` (where the command ran) and `out` (stdout then stderr, write commands only, up to 16,384
+  characters), also in `commands.log`. `open_url` opens an `http(s)` address in the browser and refuses anything
+  else.
 
 ### Changed
 
@@ -93,6 +106,9 @@ All notable changes to nyct are recorded here. The format follows
   Nothing snaps when the slide ends, and a new pick during a slide stays smooth.
 - The sidebar slides with a CSS transition on the panel's grid columns instead of a scripted animation.
 - `tilde()` moved to `lib/platform` so Settings and Home share it.
+- Command log: one compact line per command instead of a table, after ypacapy's console history. A failed command's
+  line is tinted red. The Show reads checkbox is now the Reads chip. A repository's tab lists only the commands
+  run there; Home lists every repository's.
 
 ### Fixed
 
