@@ -85,17 +85,27 @@ pub fn diff_commit(repo: &str, hash: &str, path: &str) -> GitResult<String> {
     run(repo, &["show", "--format=", "-M", "--diff-merges=first-parent", hash, "--", path])
 }
 
-pub fn diff_worktree(repo: &str, path: &str, staged: bool, untracked: bool) -> GitResult<String> {
+/// `context`: lines of context around each hunk (`-U<n>`); `None` keeps git's default of 3.
+pub fn diff_worktree(repo: &str, path: &str, staged: bool, untracked: bool, context: Option<u32>) -> GitResult<String> {
+    // a huge n gives the whole file as context, for the full-file view
+    let unified = context.map(|n| format!("-U{n}"));
+    let mut args: Vec<&str> = vec!["diff"];
     if untracked {
+        args.push("--no-index");
+    } else if staged {
+        args.push("--cached");
+    }
+    if let Some(u) = &unified {
+        args.push(u);
+    }
+    if untracked {
+        args.extend(["--", "/dev/null", path]);
         // --no-index exits 1 when the files differ, which is the expected case
-        let (_, out) = run_code(repo, &["diff", "--no-index", "--", "/dev/null", path])?;
+        let (_, out) = run_code(repo, &args)?;
         return Ok(out);
     }
-    if staged {
-        run(repo, &["diff", "--cached", "--", path])
-    } else {
-        run(repo, &["diff", "--", path])
-    }
+    args.extend(["--", path]);
+    run(repo, &args)
 }
 
 #[derive(Serialize, Clone)]

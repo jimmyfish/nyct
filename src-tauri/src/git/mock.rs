@@ -39,7 +39,7 @@ pub fn dump_mock(repo: &str) -> Result<String, String> {
     for ch in &snap.changes {
         let untracked = ch.kind == "untracked";
         for staged in [false, true] {
-            if let Ok(d) = diff_worktree(r, &ch.path, staged, untracked && !staged) {
+            if let Ok(d) = diff_worktree(r, &ch.path, staged, untracked && !staged, None) {
                 wdiffs.insert(format!("{}|{}|{}", ch.path, staged, untracked && !staged), Value::String(d));
             }
         }

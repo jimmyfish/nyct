@@ -1315,3 +1315,108 @@ fn home_heads_gives_a_submodule_its_parent_and_remote() {
     assert_eq!(top.remote.as_deref(), Some(s(&sup_origin)));
     assert!(top.submodules);
 }
+
+// ---------- diff_worktree's context ----------
+
+/// "line 1".."line 30", one per line
+fn thirty() -> String {
+    (1..=30).map(|i| format!("line {i}\n")).collect()
+}
+
+/// thirty() with line 15 changed
+fn thirty_changed() -> String {
+    (1..=30).map(|i| if i == 15 { "line fifteen\n".to_string() } else { format!("line {i}\n") }).collect()
+}
+
+/// The diff's hunk headers and its body lines (everything after the first "@@").
+fn hunks_and_body(diff: &str) -> (Vec<String>, Vec<String>) {
+    let mut heads = Vec::new();
+    let mut body = Vec::new();
+    for l in diff.lines() {
+        if l.starts_with("@@") {
+            heads.push(l.to_string());
+        } else if !heads.is_empty() {
+            body.push(l.to_string());
+        }
+    }
+    (heads, body)
+}
+
+/// A repo with thirty() committed as f.txt and line 15 changed in the working tree.
+fn with_change(t: &Tmp) -> PathBuf {
+    let repo = t.path("repo");
+    init(&repo);
+    commit_file(&repo, "f.txt", &thirty(), "first");
+    write(&repo, "f.txt", &thirty_changed());
+    repo
+}
+
+/// Every line of the old file is there: as context, except line 15, which is removed (and its new text added).
+fn assert_whole_file(body: &[String]) {
+    for i in 1..=30 {
+        let want = if i == 15 { "-line 15".to_string() } else { format!(" line {i}") };
+        assert!(body.contains(&want), "missing {want:?} in {body:?}");
+    }
+    assert!(body.contains(&"+line fifteen".to_string()));
+}
+
+#[test]
+fn diff_worktree_default_context_is_three_lines() {
+    let t = Tmp::new("diff-ctx-default");
+    let repo = with_change(&t);
+    let d = git::diff_worktree(s(&repo), "f.txt", false, false, None).unwrap();
+    let (heads, body) = hunks_and_body(&d);
+    assert_eq!(heads.len(), 1, "{d}");
+    assert!(heads[0].starts_with("@@ -12,7 +12,7 @@"), "{}", heads[0]);
+    let want: Vec<String> = ["line 12", "line 13", "line 14"]
+        .iter()
+        .map(|l| format!(" {l}"))
+        .chain(["-line 15".to_string(), "+line fifteen".to_string()])
+        .chain(["line 16", "line 17", "line 18"].iter().map(|l| format!(" {l}")))
+        .collect();
+    assert_eq!(body, want);
+}
+
+#[test]
+fn diff_worktree_with_large_context_returns_the_whole_file_in_one_hunk() {
+    let t = Tmp::new("diff-ctx-full");
+    let repo = with_change(&t);
+    let d = git::diff_worktree(s(&repo), "f.txt", false, false, Some(100000)).unwrap();
+    let (heads, body) = hunks_and_body(&d);
+    assert_eq!(heads.len(), 1, "{d}");
+    assert!(heads[0].starts_with("@@ -1,30 +1,30 @@"), "{}", heads[0]);
+    assert_eq!(body.len(), 31);
+    assert_whole_file(&body);
+}
+
+#[test]
+fn diff_worktree_staged_with_context() {
+    let t = Tmp::new("diff-ctx-staged");
+    let repo = with_change(&t);
+    sh(&repo, &["add", "--", "f.txt"]);
+    // nothing left unstaged
+    assert_eq!(git::diff_worktree(s(&repo), "f.txt", false, false, Some(100000)).unwrap().trim(), "");
+    let d = git::diff_worktree(s(&repo), "f.txt", true, false, Some(100000)).unwrap();
+    let (heads, body) = hunks_and_body(&d);
+    assert_eq!(heads.len(), 1, "{d}");
+    assert!(heads[0].starts_with("@@ -1,30 +1,30 @@"), "{}", heads[0]);
+    assert_whole_file(&body);
+    // and the default context still gives the short hunk
+    let short = git::diff_worktree(s(&repo), "f.txt", true, false, None).unwrap();
+    assert!(hunks_and_body(&short).0[0].starts_with("@@ -12,7 +12,7 @@"), "{short}");
+}
+
+#[test]
+fn diff_worktree_untracked_with_context_is_the_whole_file() {
+    let t = Tmp::new("diff-ctx-untracked");
+    let repo = t.path("repo");
+    init(&repo);
+    commit_file(&repo, "a.txt", "one\n", "first");
+    write(&repo, "new.txt", &thirty());
+    let d = git::diff_worktree(s(&repo), "new.txt", false, true, Some(100000)).unwrap();
+    let (heads, body) = hunks_and_body(&d);
+    assert_eq!(heads.len(), 1, "{d}");
+    assert!(heads[0].starts_with("@@ -0,0 +1,30 @@"), "{}", heads[0]);
+    let want: Vec<String> = (1..=30).map(|i| format!("+line {i}")).collect();
+    assert_eq!(body, want);
+}

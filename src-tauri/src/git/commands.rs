@@ -81,8 +81,8 @@ pub async fn diff_commit(repo: String, hash: String, path: String) -> Result<Str
 }
 
 #[tauri::command]
-pub async fn diff_worktree(repo: String, path: String, staged: bool, untracked: bool) -> Result<String, String> {
-    blocking(move || git::diff_worktree(&repo, &path, staged, untracked)).await
+pub async fn diff_worktree(repo: String, path: String, staged: bool, untracked: bool, context: Option<u32>) -> Result<String, String> {
+    blocking(move || git::diff_worktree(&repo, &path, staged, untracked, context)).await
 }
 
 #[tauri::command]
