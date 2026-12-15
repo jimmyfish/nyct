@@ -8,9 +8,10 @@ Windows and Linux paths for config folders, terminals and file reveal.
 
 ## Features
 
-- **Home**: a launcher. Search the repositories you opened before by name, open one with Enter, or open a new
-  folder (⌘O). Each tile shows the branch or detached hash, the parent folder, and a Merging or Rebasing badge.
-  Heads are read straight from each git dir, with no git process per repository.
+- **Home**: the repositories you opened before, on shelves by the folder they sit in, as cards or a list (⌘O
+  opens a new folder). Each shows its branch or detached hash, a Merging or Rebasing badge, when it was last opened,
+  and 11 weeks of commits behind it, its submodules' included. Search by name and open one with Enter. Everything is
+  read straight from each git dir and its reflog, with no git process per repository.
 - **Changes**: stage and unstage files or single hunks, commit (⌘↵), amend the message, undo the last commit, and
   discard changes. Diffs come unified or side by side, with an optional word wrap.
 - **History**: the commit log with commit details and diffs. Revert, cherry-pick and reset from a commit.

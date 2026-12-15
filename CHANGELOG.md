@@ -8,13 +8,19 @@ All notable changes to nyct are recorded here. The format follows
 
 ### Added
 
-- Home is a launcher: "Where to?", a search field that has focus on open, and an Open folder button. Below them are
-  the repositories you opened before, as colour tiles with the newest first. Type to filter by name, use the arrow
-  keys to move the selection, Enter to open, Esc to clear.
-- Home tiles show the branch or detached hash, the parent folder from `~`, a Merging or Rebasing badge, and
-  "Folder not found" when the folder has moved. An open tab's live state takes priority over the state read from disk.
+- Home puts the repositories you opened before on shelves, one per folder they sit in, newest first. A shelf
+  folds. A search field that has focus on open, a Cards / List switch (`settings.home.view`) and an Open folder button
+  sit above them. Type to filter by name, use the arrow keys to move the selection, Enter to open, Esc to clear.
+- Home cards show the branch or detached hash, a Merging or Rebasing badge, "Folder not found" when the folder has
+  moved, and when the repository was last opened. Behind each card, 11 weeks of commits fade from its top right
+  corner, today first; a superproject's include its submodules'. The list shows the same days as one strip per row.
+  An open tab's live state takes priority over the state read from disk.
+- Opening a submodule from Home opens its superproject's tab too, with the submodule grouped under it, so it is
+  always clear which project's checkout it is.
 - `home_heads` reads `HEAD`, `MERGE_HEAD`, `rebase-*` and `.gitmodules` straight from each git dir. It follows a
   `.git` file for submodules and worktrees. Home used to run 9 git processes for each repository and now runs none.
+- `home_heads` returns `activity`: the times of the reflog's commit lines from the last 78 days, read from
+  `logs/HEAD` of the repository and of every submodule under it.
 - Diff word wrap: a toggle beside the layout switch on Changes, History and Stashes, and a setting in Settings >
   Diffs > Wrap long lines (`settings.diff.wrap`, off by default). It applies to unified diffs only, because side by
   side always wraps.
@@ -58,9 +64,10 @@ All notable changes to nyct are recorded here. The format follows
   repository's `.git/config`. Name and colour are kept in `repositories.toml`.
 - Several folders at once open a list with every repository ticked. Add takes them all, or the pencil reviews one,
   with Review next and Back to the list.
-- Home tile menu: right-click a tile, or its ⋯ (shown on hover and focus; Shift+F10 from the keyboard). Open, Edit…,
-  Show in Finder, Open in terminal, Copy path and Remove from Home…. A submodule's tile can open its superproject; a
-  tile whose folder is gone offers Find the folder…, which moves its name, colour and tab to where it went.
+- Home card menu: right-click a card or list row, or its ⋯ (shown on hover and focus; Shift+F10 from the keyboard).
+  Open, Edit…, Show in Finder, Open in terminal, Copy path and Remove from Home…. A submodule's card can open its
+  superproject; a card whose folder is gone offers Find the folder…, which moves its name, colour and tab to where it
+  went.
 - Edit… opens the add form as an edit: name, colour and who commits there, with Save.
 - Remove from Home… asks first, then takes the repository off Home and closes its tab. The folder stays on disk.
 - `repo_probe` finds the repository a folder sits in (its root, superproject, branch, main remote and the folder's
