@@ -73,6 +73,8 @@ function Changes({ root }: { root: string }) {
   const snap = useStore((s) => s.repos[root]?.snap);
   const log = useStore((s) => s.repos[root]?.log);
   const cv = useStore((s) => s.repos[root]?.changes);
+  // a git write is running (a push, a pull): Push waits for it
+  const busy = useStore((s) => !!s.busy);
   const st = useStore.getState();
   const [filter, setFilter] = useState("");
   // a file both in and out of the commit shows one part at a time; true shows the part in the commit
@@ -365,7 +367,7 @@ function Changes({ root }: { root: string }) {
           {(head.ahead > 0 || hint) && (
             <span className="es-actions">
               {head.ahead > 0 && (
-                <button type="button" className="btn btn--primary" onClick={() => void st.push(root)}>
+                <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void st.push(root)}>
                   <Icon name="arrow-up" />
                   Push {plural(head.ahead, "commit")}
                 </button>

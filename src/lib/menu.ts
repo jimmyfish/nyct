@@ -73,10 +73,11 @@ export function runMenu(id: string) {
       void st.fetch(root);
       break;
     case "pull":
-      void st.pull(root);
+      // a git write is running (a push, a pull): wait for it, as the disabled buttons do
+      if (!st.busy) void st.pull(root);
       break;
     case "push":
-      void st.push(root);
+      if (!st.busy) void st.push(root);
       break;
     case "tags":
       void st.act(root, "Push tags", () => api.pushTags(root));

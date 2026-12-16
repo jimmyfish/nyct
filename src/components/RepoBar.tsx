@@ -30,11 +30,13 @@ export function remoteOf(upstream: string | null | undefined, remotes: string[] 
  * The repository's own controls, first in each pane's sidebar: the branch picker (opens Switch branch) and Push with
  * Pull and Fetch under its chevron. Push is its arrow and the count of commits waiting, which hides when nothing is
  * ahead; its name is in the tooltip and for screen readers. A merge or rebase in progress shows on the picker and
- * holds Push until it's finished or cancelled.
+ * holds Push until it's finished or cancelled; a git write running (a push, a pull) holds Push and Pull until it's done.
  */
 export function RepoBar({ root }: { root: string }) {
   const snap = useStore((s) => s.repos[root]?.snap ?? null);
   const askBeforeForce = useStore((s) => s.settings.sync.askBeforeForce);
+  // the git write running now, if any (Push, Pull…): Push and Pull wait until it's done
+  const busy = useStore((s) => s.busy);
   const st = useStore.getState();
   const head = snap?.head;
   const op = snap?.op ?? null;
@@ -43,13 +45,13 @@ export function RepoBar({ root }: { root: string }) {
   const ahead = head?.ahead ?? 0;
 
   const sync: MenuItem[] = [
-    { icon: "arrow-down", label: "Pull", kbd: keyLabel("⌘⌥↓"), disabled: !!op, onSelect: () => void st.pull(root) },
+    { icon: "arrow-down", label: "Pull", kbd: keyLabel("⌘⌥↓"), disabled: !!op || !!busy, onSelect: () => void st.pull(root) },
     { icon: "cloud-download", label: `Fetch from ${remote}`, kbd: keyLabel("⌘⇧F"), onSelect: () => void st.fetch(root) },
     "-",
     {
       icon: "arrow-up",
       label: `Push, replacing what ${remote} has`,
-      disabled: !!op,
+      disabled: !!op || !!busy,
       onSelect: () => (askBeforeForce ? st.openDialog("force-push") : void st.push(root, true)),
     },
   ];
@@ -65,9 +67,9 @@ export function RepoBar({ root }: { root: string }) {
       <SplitButton
         label="More ways to sync"
         items={sync}
-        disabled={!!op || !snap}
+        disabled={!!op || !snap || !!busy}
         tailDisabled={!snap}
-        title={op ? `Finish or cancel the ${OP_NOUN[op] ?? op} first` : `Push to ${remote}  ${keyLabel("⌘⌥↑")}`}
+        title={op ? `Finish or cancel the ${OP_NOUN[op] ?? op} first` : busy ? `${busy}…` : `Push to ${remote}  ${keyLabel("⌘⌥↑")}`}
         onClick={() => void st.push(root)}
       >
         <Icon name="arrow-up" />
