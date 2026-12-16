@@ -134,3 +134,25 @@ export const commandLog = [
   { at: "18:35:01", args: "git fetch --all --prune", ms: 33, code: 0, write: true, by: "nyct", res: "fetched" },
   { at: "18:35:01", args: "git status --porcelain=v2 -z", ms: 12, code: 0, write: false, by: "nyct" },
 ];
+
+// the commit graph proposal's busy state: make-graph-demo.mjs builds a repository whose branches keep splitting and
+// merging (A to G, as the owner described it) and records it. Same shape as the demo above, so a screen takes either.
+const gd = JSON.parse(fs.readFileSync(path.join(here, "graph-data.json"), "utf8"));
+const gByHash = new Map(gd.log.map((c) => [c.hash, c]));
+const gReach = (from) => {
+  const seen = new Set(), stack = [...from];
+  while (stack.length) { const h = stack.pop(); if (!h || seen.has(h) || !gByHash.has(h)) continue; seen.add(h); stack.push(...gByHash.get(h).parents); }
+  return seen;
+};
+const gHead = gReach([gd.head.hash]);
+export const busy = {
+  repo: { name: gd.name, root: `~/work/${gd.name}` },
+  snap: { head: gd.head, refs: gd.refs },
+  log: gd.log,
+  byHash: gByHash,
+  headSet: gHead,
+  pushedSet: gReach(gd.refs.filter((r) => r.kind === "remote").map((r) => r.hash)),
+  history: gd.log.filter((c) => gHead.has(c.hash)),
+  details: gd.details,
+  commitDiffs: gd.commitDiffs,
+};

@@ -8,6 +8,7 @@ import { iconPages } from "./icon-pages.mjs";
 import { worktreePages } from "./worktree-pages.mjs";
 import { tabPages } from "./tab-pages.mjs";
 import { actionsDialog, proposal as actionsProposal } from "./actions-pages.mjs";
+import * as G from "./graph-pages.mjs";
 import { doc, strip, rail, repoBar, commitLine, diffEditor, diffStat, overlays, logbar, ask, ic, st, esc, short, plural, when, dayGroup, full, iso, base, dir, pathTree, folderRow, highlight, extOf, MINUS } from "./kit.mjs";
 
 const H = D.snap.head;
@@ -121,9 +122,6 @@ function blocked({ id, verb, what, src }) {
 function history() {
   const tags = new Map(D.snap.refs.filter((r) => r.kind === "tag").map((r) => [r.hash, r.name]));
   const sel = D.history[0];
-  const det = D.details[sel.hash];
-  const fd = D.commitDiffs[sel.hash];
-  const raw = typeof fd === "string" ? fd : fd?.[det.files[0].path];
   let last = "";
   const rows = D.history.map((c, i) => {
     const g = dayGroup(c.time);
@@ -141,8 +139,17 @@ function history() {
   <div class="tree" role="list">
     ${rows}
   </div>`;
-  const unpushed = !D.pushedSet.has(sel.hash);
   const env = repoBar();
+  const { work, extra } = commitWork(sel);
+  return shell({ screen: "history", title: `History, ${H.branch}, nyct`, active: "history", sidebar, work, env, extra });
+}
+
+// the picked commit in the work area: its line, its author, its files and the diff (History, and the Graph screen's lower half)
+export function commitWork(sel, S = D) {
+  const det = S.details[sel.hash];
+  const fd = S.commitDiffs[sel.hash];
+  const raw = typeof fd === "string" ? fd : fd?.[det.files[0].path];
+  const unpushed = !S.pushedSet.has(sel.hash);
   const work = `<div class="request-line">
   <div class="url-field commit-field"><span class="cf-hash num">${short(sel.hash)}</span><span class="cf-subj">${esc(sel.subject)}</span><button type="button" class="icon-btn" title="Copy the full hash" aria-label="Copy the full hash">${ic("copy")}</button></div>
   <div class="joined" data-menu-host>
@@ -177,7 +184,7 @@ function history() {
     sub: "Only the message changes. The files stay as they are. It is not pushed yet, so nobody else has it.",
     body: `<label>Summary<input class="field" value="${esc(sel.subject)}" maxlength="200"></label><label>Description<textarea class="field ask-desc" placeholder="Optional. Why you changed it, what it fixes.">${esc(det.body || "")}</textarea></label>`,
     go: "Save message", goIcon: "check" });
-  return shell({ screen: "history", title: `History, ${H.branch}, nyct`, active: "history", sidebar, work, env, extra });
+  return { work, extra };
 }
 
 // ---------- Branches ----------
@@ -502,6 +509,7 @@ export const pages = () => [
   { file: "log-who-nyct.html", html: changes({ as: "log-who-nyct" }).replace("<body", '<body data-log-on-load="3" data-log-who="nyct"') },
   { file: "log-output-fail.html", html: changes({ as: "log-output-fail" }).replace("<body", '<body data-log-on-load="2"') },
   { file: "history.html", html: history() },
+  ...G.graphPages(commitWork),
   { file: "branches.html", html: branches() },
   { file: "stash.html", html: stashPage() },
   { file: "submodules.html", html: submodules() },

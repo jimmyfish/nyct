@@ -98,6 +98,7 @@ const SCREENS = [
   ["Home A (later)", [["home-a-proposal", "Proposal"], ["home-a", "Home"], ["home-a-clean", "Clean and behind"], ["home-a-conflict", "Merge conflict"], ["home-a-many", "12 repositories"], ["home-a-fresh-main", "New branch from main"], ["home-a-fresh-feature", "New branch from a feature branch"], ["home-a-empty", "First run"]]],
   ["Actions (proposal)", [["actions-proposal", "Proposal"], ["actions", "In a repository"], ["actions-filter", "Typed \"pu\""], ["actions-home", "On Home"]]],
   ["Changes", [["changes", "Files changed"], ["changes-with-file", "File with changes tab"], ["changes-empty", "Nothing to commit"], ["log-output", "Command log: push output"], ["log-output-fail", "Command log: failed push"], ["log-who-nyct", "Command log: only nyct"]]],
+  ["Commit graph (proposal)", [["graph-proposal", "Proposal"], ["graph", "All branches"], ["graph-head", "This branch"], ["graph-filter", "Finding \"export\""], ["graph-busy", "Busy branches, A to G"]]],
   ["History", [["history", "History"]]],
   ["Branches", [["branches", "Branches"]]],
   ["Stashes", [["stash", "Stashes"]]],
@@ -153,15 +154,15 @@ ${body}
 }
 
 // ---------- title strip: Home and the open repositories ----------
-export function strip(active = "repo") {
+export function strip(active = "repo", name = D.repo.name) {
   return `<div class="app-strip" data-tauri-drag-region>
   <nav class="ptabs" aria-label="Repositories">
     <a class="ptab" href="./home.html"${active === "home" || active === "first" ? ' aria-current="page"' : ""}>${ic("house")}<span class="ptab-name">Home</span></a>
 ${active === "first" ? "" : `
     <span class="ptab-sep" aria-hidden="true"></span>
     <div class="ptab ptab--project" data-ctx="repo"${active === "repo" ? ' aria-current="page"' : ""}>
-      <a class="ptab-main" href="./changes.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)">${ic("logo-github")}</span><span class="ptab-name">${esc(D.repo.name)}</span></a>
-      <button type="button" class="icon-btn ptab-close" aria-label="Close ${esc(D.repo.name)}" title="Close">${ic("x")}</button>
+      <a class="ptab-main" href="./changes.html"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-2-fg); --bg: var(--proj-2-bg)">${ic("logo-github")}</span><span class="ptab-name">${esc(name)}</span></a>
+      <button type="button" class="icon-btn ptab-close" aria-label="Close ${esc(name)}" title="Close">${ic("x")}</button>
     </div>
     ${active === "sub" ? `<div class="ptab-group" role="group" aria-label="${esc(D.platform.name)} and 1 of its submodules" style="--fg: var(--proj-4-fg)">
     <div class="ptab ptab--project" data-ctx="repo" data-head data-ingroup${active === "platform" ? ' aria-current="page"' : ""}>
@@ -187,6 +188,7 @@ export function rail(active, { subs = 0, worktrees = D.worktrees.trees.length - 
   return `<nav class="rail" aria-label="Sections">
   ${item("changes", "file-diff", `Changes (${D.snap.changes.length})`, "./changes.html")}
   ${item("history", "history", "History", "./history.html")}
+  ${item("graph", "git-commit-horizontal", "Graph  ⌘4", "./graph.html")}
   ${item("branches", "git-branch", "Branches and tags", "./branches.html")}
   ${item("stash", "archive", `Stashes (${D.snap.stashes.length})`, "./stash.html")}
   ${item("worktrees", "workflow", `Worktrees (${worktrees})`, "./worktrees.html")}

@@ -1,0 +1,330 @@
+{
+ "name": "graph-demo",
+ "head": {
+  "branch": "A",
+  "hash": "69d630de652442ef89183fabcaddcf6ce11d2be9",
+  "upstream": "origin/A",
+  "ahead": 16,
+  "behind": 0,
+  "unborn": false
+ },
+ "refs": [
+  {
+   "kind": "local",
+   "name": "A",
+   "hash": "69d630de652442ef89183fabcaddcf6ce11d2be9"
+  },
+  {
+   "kind": "local",
+   "name": "B",
+   "hash": "b6a4b2842ac8b4c9789ec6b35da09c7b01b76e16"
+  },
+  {
+   "kind": "local",
+   "name": "C",
+   "hash": "81771afe91a53ddd7b98046c34b0974b88bfb12c"
+  },
+  {
+   "kind": "local",
+   "name": "D",
+   "hash": "560024c2a0d9c01aa6364c436cc73ae1fb349424"
+  },
+  {
+   "kind": "local",
+   "name": "E",
+   "hash": "d97853330ea762b8c2b482bbf75c6aeb12632edc"
+  },
+  {
+   "kind": "local",
+   "name": "F",
+   "hash": "4dedda5910be74cb17e046f4b7c9a6b09f8033f8"
+  },
+  {
+   "kind": "local",
+   "name": "G",
+   "hash": "c51e24f4ba0ef8d41ef5ad3ef77e9a2615ef25b7"
+  },
+  {
+   "kind": "remote",
+   "name": "origin/A",
+   "hash": "d11962181b61dafdd441772d85544c8a0bd72e90"
+  },
+  {
+   "kind": "remote",
+   "name": "origin/B",
+   "hash": "b6a4b2842ac8b4c9789ec6b35da09c7b01b76e16"
+  },
+  {
+   "kind": "remote",
+   "name": "origin/C",
+   "hash": "81771afe91a53ddd7b98046c34b0974b88bfb12c"
+  },
+  {
+   "kind": "remote",
+   "name": "origin/D",
+   "hash": "560024c2a0d9c01aa6364c436cc73ae1fb349424"
+  },
+  {
+   "kind": "remote",
+   "name": "origin/E",
+   "hash": "d97853330ea762b8c2b482bbf75c6aeb12632edc"
+  },
+  {
+   "kind": "remote",
+   "name": "origin/F",
+   "hash": "4dedda5910be74cb17e046f4b7c9a6b09f8033f8"
+  },
+  {
+   "kind": "remote",
+   "name": "origin/G",
+   "hash": "c51e24f4ba0ef8d41ef5ad3ef77e9a2615ef25b7"
+  },
+  {
+   "kind": "tag",
+   "name": "v2.0.0",
+   "hash": "d11962181b61dafdd441772d85544c8a0bd72e90"
+  }
+ ],
+ "log": [
+  {
+   "hash": "69d630de652442ef89183fabcaddcf6ce11d2be9",
+   "parents": [
+    "d11962181b61dafdd441772d85544c8a0bd72e90",
+    "c51e24f4ba0ef8d41ef5ad3ef77e9a2615ef25b7"
+   ],
+   "author": "Adaeze",
+   "email": "adaeze@example.com",
+   "time": 1796990400,
+   "subject": "Merge branch 'G' into A"
+  },
+  {
+   "hash": "c51e24f4ba0ef8d41ef5ad3ef77e9a2615ef25b7",
+   "parents": [
+    "cb4846ba8cc81b220dfed0bf759587c32d44c2c6"
+   ],
+   "author": "Adaeze",
+   "email": "adaeze@example.com",
+   "time": 1796904000,
+   "subject": "G2: G is done"
+  },
+  {
+   "hash": "cb4846ba8cc81b220dfed0bf759587c32d44c2c6",
+   "parents": [
+    "b6a4b2842ac8b4c9789ec6b35da09c7b01b76e16"
+   ],
+   "author": "Adaeze",
+   "email": "adaeze@example.com",
+   "time": 1796817600,
+   "subject": "G1: first step on G"
+  },
+  {
+   "hash": "b6a4b2842ac8b4c9789ec6b35da09c7b01b76e16",
+   "parents": [
+    "87b91113ee7608ad4f4ec171cda5e59b94aa980e",
+    "81771afe91a53ddd7b98046c34b0974b88bfb12c"
+   ],
+   "author": "Rin",
+   "email": "rin@example.com",
+   "time": 1796763600,
+   "subject": "Merge branch 'C' into B"
+  },
+  {
+   "hash": "81771afe91a53ddd7b98046c34b0974b88bfb12c",
+   "parents": [
+    "8318da6e283fdadea6df8d227894d3d5d80f34ef"
+   ],
+   "author": "Tomás",
+   "email": "tomás@example.com",
+   "time": 1796450400,
+   "subject": "C2: more on C"
+  },
+  {
+   "hash": "87b91113ee7608ad4f4ec171cda5e59b94aa980e",
+   "parents": [
+    "846984262625235fd430632e95a23fee42f4e272",
+    "4dedda5910be74cb17e046f4b7c9a6b09f8033f8"
+   ],
+   "author": "Rin",
+   "email": "rin@example.com",
+   "time": 1796742000,
+   "subject": "Merge branch 'F' into B"
+  },
+  {
+   "hash": "4dedda5910be74cb17e046f4b7c9a6b09f8033f8",
+   "parents": [
+    "728e6f4aac19598d664078fce651007ff73f16c6"
+   ],
+   "author": "Wilmer",
+   "email": "wilmer@example.com",
+   "time": 1796709600,
+   "subject": "F2: F is done"
+  },
+  {
+   "hash": "728e6f4aac19598d664078fce651007ff73f16c6",
+   "parents": [
+    "560024c2a0d9c01aa6364c436cc73ae1fb349424"
+   ],
+   "author": "Wilmer",
+   "email": "wilmer@example.com",
+   "time": 1796677200,
+   "subject": "F1: D splits again, to F"
+  },
+  {
+   "hash": "560024c2a0d9c01aa6364c436cc73ae1fb349424",
+   "parents": [
+    "2c88327e7dcaa3119d441c622fe78f1930b1cd30"
+   ],
+   "author": "Wilmer",
+   "email": "wilmer@example.com",
+   "time": 1796547600,
+   "subject": "D2: more on D"
+  },
+  {
+   "hash": "846984262625235fd430632e95a23fee42f4e272",
+   "parents": [
+    "edac8c6610e09237bf125f1111651d239e55f9ee",
+    "d97853330ea762b8c2b482bbf75c6aeb12632edc"
+   ],
+   "author": "Rin",
+   "email": "rin@example.com",
+   "time": 1796623200,
+   "subject": "Merge branch 'E' into B"
+  },
+  {
+   "hash": "d97853330ea762b8c2b482bbf75c6aeb12632edc",
+   "parents": [
+    "803c8cfa05844e5db76f0cc0513149e5c6b9c844"
+   ],
+   "author": "Rin",
+   "email": "rin@example.com",
+   "time": 1796590800,
+   "subject": "E2: E is done"
+  },
+  {
+   "hash": "803c8cfa05844e5db76f0cc0513149e5c6b9c844",
+   "parents": [
+    "2c88327e7dcaa3119d441c622fe78f1930b1cd30"
+   ],
+   "author": "Rin",
+   "email": "rin@example.com",
+   "time": 1796504400,
+   "subject": "E1: first step on E"
+  },
+  {
+   "hash": "2c88327e7dcaa3119d441c622fe78f1930b1cd30",
+   "parents": [
+    "8318da6e283fdadea6df8d227894d3d5d80f34ef"
+   ],
+   "author": "Wilmer",
+   "email": "wilmer@example.com",
+   "time": 1796407200,
+   "subject": "D1: first step on D"
+  },
+  {
+   "hash": "8318da6e283fdadea6df8d227894d3d5d80f34ef",
+   "parents": [
+    "3df764a0668f3f93813488c546c5d6e8fe28c6c9"
+   ],
+   "author": "Tomás",
+   "email": "tomás@example.com",
+   "time": 1796310000,
+   "subject": "C1: first step on C"
+  },
+  {
+   "hash": "edac8c6610e09237bf125f1111651d239e55f9ee",
+   "parents": [
+    "3df764a0668f3f93813488c546c5d6e8fe28c6c9"
+   ],
+   "author": "Rin",
+   "email": "rin@example.com",
+   "time": 1796353200,
+   "subject": "B2: more on B"
+  },
+  {
+   "hash": "3df764a0668f3f93813488c546c5d6e8fe28c6c9",
+   "parents": [
+    "4e0a2d5bf6396ed8a57d123bf55211925bf91aac"
+   ],
+   "author": "Rin",
+   "email": "rin@example.com",
+   "time": 1796212800,
+   "subject": "B1: first step on B"
+  },
+  {
+   "hash": "d11962181b61dafdd441772d85544c8a0bd72e90",
+   "parents": [
+    "03bf76d73f88505afc7fb2feb13dc0c2c861a385"
+   ],
+   "author": "Adaeze",
+   "email": "adaeze@example.com",
+   "time": 1796860800,
+   "subject": "A3: a fix on A"
+  },
+  {
+   "hash": "03bf76d73f88505afc7fb2feb13dc0c2c861a385",
+   "parents": [
+    "4e0a2d5bf6396ed8a57d123bf55211925bf91aac"
+   ],
+   "author": "Adaeze",
+   "email": "adaeze@example.com",
+   "time": 1796256000,
+   "subject": "A2: keep A moving"
+  },
+  {
+   "hash": "4e0a2d5bf6396ed8a57d123bf55211925bf91aac",
+   "parents": [],
+   "author": "Adaeze",
+   "email": "adaeze@example.com",
+   "time": 1796158800,
+   "subject": "A1: start"
+  }
+ ],
+ "details": {
+  "69d630de652442ef89183fabcaddcf6ce11d2be9": {
+   "body": "",
+   "committer": "Adaeze",
+   "files": [
+    {
+     "path": "notes/B.md",
+     "add": 2,
+     "del": 0
+    },
+    {
+     "path": "notes/C.md",
+     "add": 2,
+     "del": 0
+    },
+    {
+     "path": "notes/D.md",
+     "add": 2,
+     "del": 0
+    },
+    {
+     "path": "notes/E.md",
+     "add": 2,
+     "del": 0
+    },
+    {
+     "path": "notes/F.md",
+     "add": 2,
+     "del": 0
+    },
+    {
+     "path": "notes/G.md",
+     "add": 2,
+     "del": 0
+    }
+   ]
+  }
+ },
+ "commitDiffs": {
+  "69d630de652442ef89183fabcaddcf6ce11d2be9": {
+   "notes/B.md": "diff --git a/notes/B.md b/notes/B.md\nnew file mode 100644\nindex 0000000..4ca25f0\n--- /dev/null\n+++ b/notes/B.md\n@@ -0,0 +1,2 @@\n+- B1: first step on B\n+- B2: more on B",
+   "notes/C.md": "diff --git a/notes/C.md b/notes/C.md\nnew file mode 100644\nindex 0000000..55e99f2\n--- /dev/null\n+++ b/notes/C.md\n@@ -0,0 +1,2 @@\n+- C1: first step on C\n+- C2: more on C",
+   "notes/D.md": "diff --git a/notes/D.md b/notes/D.md\nnew file mode 100644\nindex 0000000..d38dfab\n--- /dev/null\n+++ b/notes/D.md\n@@ -0,0 +1,2 @@\n+- D1: first step on D\n+- D2: more on D",
+   "notes/E.md": "diff --git a/notes/E.md b/notes/E.md\nnew file mode 100644\nindex 0000000..fba9d25\n--- /dev/null\n+++ b/notes/E.md\n@@ -0,0 +1,2 @@\n+- E1: first step on E\n+- E2: E is done",
+   "notes/F.md": "diff --git a/notes/F.md b/notes/F.md\nnew file mode 100644\nindex 0000000..6377fa1\n--- /dev/null\n+++ b/notes/F.md\n@@ -0,0 +1,2 @@\n+- F1: D splits again, to F\n+- F2: F is done",
+   "notes/G.md": "diff --git a/notes/G.md b/notes/G.md\nnew file mode 100644\nindex 0000000..1e9002b\n--- /dev/null\n+++ b/notes/G.md\n@@ -0,0 +1,2 @@\n+- G1: first step on G\n+- G2: G is done"
+  }
+ }
+}
