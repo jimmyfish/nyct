@@ -1,12 +1,43 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["src/**", "tests/**"]
+    "includes": [
+      "src/**",
+      "tests/**",
+      ".hallmark/build/**/*.css"
+    ]
   },
-  "formatter": { "enabled": false },
-  "assist": { "enabled": false },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "enabled": false
+    }
+  },
+  "json": {
+    "formatter": {
+      "enabled": false
+    }
+  },
+  "css": {
+    "formatter": {
+      "enabled": true,
+      "quoteStyle": "double"
+    }
+  },
+  "assist": {
+    "enabled": false
+  },
   "linter": {
     "enabled": true,
+    "includes": [
+      "src/**",
+      "tests/**"
+    ],
     "rules": {
       "preset": "recommended",
       "a11y": "warn",

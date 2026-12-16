@@ -8,6 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "biome lint",
+    "format": "biome format --write",
+    "format:check": "biome format",
     "test": "bun test tests/",
     "tauri": "tauri"
   },

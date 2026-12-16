@@ -40,6 +40,7 @@ This file names Hallmark, which counts as the owner naming it, so the skill's ve
 - All CSS is still global. A per-component file is a place to put rules, not a scope. Prefix new classes with the component's area (`jv-`, `erd-`, `auth-`, `upd-`) so they don't collide.
 - When two rules have equal specificity, the later one in the bundle wins. Never depend on one file's rule overriding another file's rule at equal specificity. Raise the specificity (`.foo .btn`, not `.btn`) or keep both rules in the same file.
 - A few component rules stay in `styles.css` on purpose: they have to load before a later shared rule they interact with. Don't move one out without checking which shared rule it overrides or yields to.
+- Biome formats all CSS in `src/` and `.hallmark/build/`: one selector and one declaration per line, never a whole rule on one line. Run `bun run format` after editing CSS (then `node .hallmark/build/build.mjs` if a `.hallmark/build/` file changed); `bun run format:check` reports unformatted files. Biome formats only CSS here, not TS or JSON.
 - New rules ported from the Hallmark preview (`.hallmark/build/ypacapy.css`) go into the matching component's CSS file, not at the end of `styles.css`.
 
 
