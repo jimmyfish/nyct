@@ -32,6 +32,11 @@ pub fn command_log() -> Vec<git::LogEntry> {
 }
 
 #[tauri::command]
+pub fn clear_log(repo: Option<String>) {
+    git::clear_log(repo.as_deref())
+}
+
+#[tauri::command]
 pub async fn reveal(repo: String, path: String) -> Result<(), String> {
     blocking(move || git::reveal(&repo, &path)).await
 }

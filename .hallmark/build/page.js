@@ -608,6 +608,14 @@ document.addEventListener("click", (e) => {
   if (whoBtn) { $$("#log [data-who]").forEach((b) => b.setAttribute("aria-pressed", String(b === whoBtn))); filterLog(); return; }
   const chip = e.target.closest("#log [data-reads], #log [data-errs]");
   if (chip) { chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true")); filterLog(); return; }
+  if (e.target.closest("[data-clear-log]")) {
+    // drops every row, shown or filtered out; the count goes to 0 and the empty line takes the list's place
+    $$("#log [data-log-row]").forEach((r) => r.remove());
+    const n = $("#log .log-n");
+    if (n) n.textContent = "0";
+    $("#log .log-cleared").hidden = false;
+    return;
+  }
   if (e.target.closest("[data-fold-log]")) { $$("#log [data-log-row][data-open]").forEach((r) => toggleOut(r, false)); return; }
   const copy = e.target.closest("[data-copy-out], [data-copy-cmd]");
   if (copy) {

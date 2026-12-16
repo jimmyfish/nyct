@@ -458,6 +458,8 @@ export function LogDrawer() {
   // who started it: All each time the log opens (it unmounts when closed), never remembered
   const [who, setWho] = useState<Who>("all");
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
+  // set by Clear the log, so its empty line says why the list is empty; reset when the log closes (it unmounts)
+  const [cleared, setCleared] = useState(false);
   const { copied, copy } = useCopied();
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(open);
@@ -575,6 +577,19 @@ export function LogDrawer() {
         <button type="button" className="icon-btn log-fold-all" aria-label="Collapse all" title="Collapse all" onClick={() => setOpened(new Set())}>
           <Icon name="chevrons-down-up" />
         </button>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Clear the log"
+          title="Clear the log"
+          onClick={() => {
+            setOpened(new Set());
+            setCleared(true);
+            void useStore.getState().clearLog(repo);
+          }}
+        >
+          <Icon name="broom" />
+        </button>
         <button type="button" className="icon-btn" aria-label="Close the command log" title={`Close  ${keyLabel("⌘J")}`} onClick={() => useStore.getState().toggleLog(false)}>
           <Icon name="x" />
         </button>
@@ -601,6 +616,7 @@ export function LogDrawer() {
           );
         })}
       </ol>
+      {cleared && keyed.length === 0 && <p className="log-empty">Cleared. Commands nyct runs from now on show here.</p>}
     </section>
   );
 }

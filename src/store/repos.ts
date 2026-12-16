@@ -52,6 +52,8 @@ export type RepoActions = {
   /** the command log drawer; without an argument it toggles */
   toggleLog: (open?: boolean) => void;
   refreshLog: () => Promise<void>;
+  /** empties the command log: repo's entries, or all of them when null */
+  clearLog: (repo: string | null) => Promise<void>;
   /** push the branch (tags too per Settings); a push origin rejects asks via ForcePush when Settings says to */
   push: (root: string, force?: boolean) => Promise<void>;
   /** pull, merging or rebasing per Settings */
@@ -396,6 +398,15 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
       } catch {
         // the log is a convenience; a failed read keeps the last one
       }
+    },
+
+    clearLog: async (repo) => {
+      try {
+        await api.clearLog(repo);
+      } catch {
+        // as refreshLog: a failed clear leaves the log as it was
+      }
+      await get().refreshLog();
     },
 
     push: async (root, force = false) => {

@@ -124,6 +124,17 @@ pub fn command_log() -> Vec<LogEntry> {
     LOG.lock().map(|l| l.iter().cloned().collect()).unwrap_or_default()
 }
 
+/// Empties the log shown in the app: the entries that ran in `repo`, or every entry when None. commands.log on disk
+/// keeps them.
+pub fn clear_log(repo: Option<&str>) {
+    if let Ok(mut l) = LOG.lock() {
+        match repo {
+            Some(r) => l.retain(|e| e.repo != r),
+            None => l.clear(),
+        }
+    }
+}
+
 /// Opens `path` for the command log, first dropping lines older than `keep_days` (None keeps all). One JSON object
 /// per line: the LogEntry, which carries the repository it ran in.
 pub fn open_log_file(path: &Path, keep_days: Option<u64>) {

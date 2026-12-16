@@ -18,6 +18,8 @@ export const api = {
   /** the git nyct runs and its version */
   gitTool: () => invoke<GitTool>("git_tool"),
   commandLog: () => invoke<LogEntry[]>("command_log"),
+  /** repo: only what ran there; null, everything */
+  clearLog: (repo: string | null) => invoke<void>("clear_log", { repo }),
   /** reveal a path (relative to repo, "" for the repo itself) in Finder */
   reveal: (repo: string, path: string) => invoke<void>("reveal", { repo, path }),
   /** open an http(s) link in the default browser (a pull request a push offers, a link in git's output) */

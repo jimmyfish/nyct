@@ -559,3 +559,23 @@ fn by_serializes_lowercase() {
     assert_eq!(serde_json::to_string(&git::By::You).unwrap(), "\"you\"");
     assert_eq!(serde_json::to_string(&git::By::Nyct).unwrap(), "\"nyct\"");
 }
+
+#[test]
+fn clear_log_drops_only_that_repos_entries() {
+    let t = Tmp::new("clearlog");
+    let a = t.path("a");
+    let b = t.path("b");
+    init(&a);
+    init(&b);
+    commit_file(&a, "a.txt", "one\n", "first");
+    commit_file(&b, "b.txt", "one\n", "first");
+    // sh does not go through nyct's runner; these do, so they are logged
+    git::create_branch(s(&a), "x", None).unwrap();
+    git::create_branch(s(&b), "x", None).unwrap();
+    let ran = |repo: &str| git::command_log().iter().any(|e| e.repo == repo);
+    assert!(ran(s(&a)));
+    assert!(ran(s(&b)));
+    git::clear_log(Some(s(&a)));
+    assert!(!ran(s(&a)));
+    assert!(ran(s(&b)));
+}

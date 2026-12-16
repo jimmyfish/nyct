@@ -105,6 +105,7 @@ pub fn run() {
             git::commands::initial_repo,
             git::commands::git_tool,
             git::commands::command_log,
+            git::commands::clear_log,
             git::commands::reveal,
             git::commands::open_url,
             git::commands::open_file,

@@ -18,7 +18,7 @@ const ICONS = ["house", "x", "plus", "search", "settings", "chevron-down", "chev
   "file-diff", "history", "git-branch", "git-commit-horizontal", "git-merge", "git-compare", "archive", "archive-restore", "square-terminal",
   "arrow-up", "arrow-down", "cloud-download", "cloud", "undo-2", "rotate-ccw", "folder-git-2", "folder-open", "folder", "tag", "copy", "trash-2",
   "triangle-alert", "circle-check", "circle-x", "circle-alert", "panel-left-close", "panel-left-open", "chevrons-down-up", "chevrons-up-down", "columns-2", "rows-3", "external-link", "text", "file-pen-line",
-  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text", "folder-plus", "lock", "workflow",
+  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text", "folder-plus", "lock", "workflow", "broom",
   "logo-github", "logo-bitbucket", "logo-gitlab", "logo-gitea", "logo-mercurial", "logo-sapling", "logo-subversion",
   "logo-codeberg", "logo-azure-repos", "logo-aws-codecommit", "logo-sourceforge", "logo-rhodecode"];
 export const SPRITE = `<!-- icons: Phosphor Icons 2.1.1 duotone (MIT, phosphoricons.com), customised as in ypacapy -->
@@ -551,8 +551,10 @@ ${(() => {
     <button type="button" class="log-chip" data-reads aria-pressed="false" title="Reads: status, log, diff and the rest nyct runs to draw the screen">${ic("eye")}Reads</button>
     <button type="button" class="log-chip log-chip--err" data-errs aria-pressed="false">${ic("circle-alert")}Failed</button>
     <button type="button" class="icon-btn log-fold-all" data-fold-log aria-label="Collapse all" title="Collapse all">${ic("chevrons-down-up")}</button>
+    <button type="button" class="icon-btn" data-clear-log aria-label="Clear the log" title="Clear the log">${ic("broom")}</button>
     <button type="button" class="icon-btn" data-close-log aria-label="Close the command log" title="Close  ⌘J">${ic("x")}</button></header>
   <ol class="log-list">${D.commandLog.map(logRow).join("")}</ol>
+  <p class="log-empty log-cleared" hidden>Cleared. Commands nyct runs from now on show here.</p>
 </section>`;
 }
 
