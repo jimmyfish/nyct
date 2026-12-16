@@ -51,7 +51,7 @@ export const DEFAULT_SETTINGS: Settings = {
   compact: false,
   fonts: { ui: "", uiSize: 14, code: "", codeSize: 13 },
   diff: { layout: "unified", tabWidth: 4, showWhitespace: true, wrap: false },
-  commit: { summaryLength: 72, wrapDescription: true, button: "commit", stashBeforeDiscard: true },
+  commit: { summaryLength: 72, wrapDescription: true, button: "commit", stashBeforeDiscard: false },
   sync: { pull: "merge", fetchMinutes: 10, prune: true, pushTags: true, askBeforeForce: true },
   submodules: { updateOnSwitch: true, fetch: "changed", warnUnpushed: true, openIn: "tab" },
   accounts: { keychain: true },

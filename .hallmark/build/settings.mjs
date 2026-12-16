@@ -115,7 +115,7 @@ ${pane("commits", "Commits", list(
     item("Summary length", "The counter turns red past this", unit("set-sum", "72", "chars"), "set-sum"),
     item("Wrap the description", "At the same width, when you commit", sw("set-wrap", true), "set-wrap"),
     item("Commit button", "What a click does. The other one stays in its menu.", choice("set-commit-btn", ["Commit", "Commit and push"], "Commit"), "set-commit-btn"),
-    item("Save a stash before discarding", "So Discard can always be taken back from Stashes", sw("set-discard-stash", true), "set-discard-stash"),
+    item("Save a stash before discarding", "So Discard can always be taken back from Stashes", sw("set-discard-stash", false), "set-discard-stash"),
   ))}
 ${pane("sync", "Pull and push", list(
     item("Pull with", "Merge never rewrites your commits. Rebase keeps history in one line.", seg("Pull with", [["merge", "Merge"], ["rebase", "Rebase"]], "merge")),
