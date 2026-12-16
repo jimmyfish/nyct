@@ -147,6 +147,7 @@ function useTabMove(units: TabUnit[]) {
   };
 
   // the document's pointer and Esc listeners, once: they read refs only
+  // biome-ignore lint/correctness/useExhaustiveDependencies: peersOf, put and flipNext read refs only, so the listeners bound on mount stay current
   useEffect(() => {
     const start = (p: Press, x: number) => {
       const peers = peersOf(p.scope);
@@ -326,6 +327,7 @@ const logos = new Map<string, string | null>();
 function useHostLogos(roots: string[]): Map<string, string | null> {
   const [, bump] = useState(0);
   const key = roots.join("\n");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: roots is a new array each render; key is its content, so the read runs only when the roots change
   useEffect(() => {
     let live = true;
     for (const root of roots) {
@@ -370,6 +372,7 @@ export function Strip() {
   // drawn before the render that folds it, so they slide to their new places. The store's listeners run before React
   // renders the change
   const { flipUnits } = move;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one store subscription for the strip's life; flipUnits reads refs only
   useEffect(
     () =>
       useStore.subscribe((s, prev) => {
@@ -444,6 +447,8 @@ export function Strip() {
   const tab = (t: TabEntry, kind: Kind, scope: string | null = null, group?: { head: string; subs: number }) => {
     const folded = !!group && collapsed.has(group.head);
     return (
+      // biome-ignore lint/a11y/noStaticElementInteractions: the tab is a wrapper; its buttons carry focus and clicks, the press, arrow keys, middle-click and context menu reach it from them
+      // biome-ignore lint/a11y/noNoninteractiveElementInteractions: as above, the handlers catch events from the tab's own buttons
       <div
         key={t.root}
         ref={kind === "head" ? undefined : move.bind(t.root)}
@@ -508,6 +513,7 @@ export function Strip() {
 
   return (
     <div className="app-strip" ref={move.barRef} data-tauri-drag-region>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the nav only cancels native drags and swallows the click that ends a tab move */}
       <nav
         className="ptabs"
         ref={move.navRef}
@@ -527,6 +533,7 @@ export function Strip() {
           u.kind === "tab" ? (
             tab(u.tab, "tab")
           ) : (
+            // biome-ignore lint/a11y/useSemanticElements: a fieldset brings its own border, padding and min-width and breaks the tab row's flex layout
             <div
               key={u.head.root}
               ref={move.bind(u.head.root)}

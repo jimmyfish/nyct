@@ -90,6 +90,7 @@ function ActionsBox() {
         />
         <kbd>esc</kbd>
       </label>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a combobox popup driven from the search field; ul keeps the .qo-list list styling */}
       <ul className="qo-list" id="actions-list" role="listbox" aria-label="Actions" ref={list}>
         {shown.map((a, i) => (
           <Fragment key={a.id}>
@@ -100,6 +101,8 @@ function ActionsBox() {
               </li>
             )}
             {/* biome-ignore lint/a11y/useKeyWithClickEvents: the search field carries the keys (arrows and Enter) */}
+            {/* biome-ignore lint/a11y/useFocusableInteractive: the search field owns focus and keys via aria-activedescendant; options are pointer targets */}
+            {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: an option of the combobox listbox; li keeps the .qo-list row styling */}
             <li id={`actions-o${i}`} role="option" aria-selected={i === at} onMouseMove={() => i !== at && setSel(i)} onClick={() => run(a)}>
               <Icon name={a.icon} />
               <span className="qo-name">{marked(a.name, query)}</span>

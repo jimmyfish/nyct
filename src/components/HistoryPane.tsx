@@ -140,6 +140,8 @@ export function HistoryPane({ root }: { root: string }) {
         <span>{head.branch ?? short(head.hash)}</span>
         <span className="count">{hv.filter.trim() ? `${list.length} of ${H.list.length}` : H.list.length}</span>
       </div>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: arrow keys bubble up from the focused row buttons; the list itself never takes focus */}
+      {/* biome-ignore lint/a11y/useSemanticElements: the tree is a styled div; a ul would bring list margins, padding and bullets the .tree CSS does not reset */}
       <div className="tree" role="list" onKeyDown={(e) => listArrows(e, shown.map((c) => c.hash), sel?.hash ?? null, pick)}>
         {shown.map((c) => {
           const g = dayGroup(c.time);
@@ -151,6 +153,8 @@ export function HistoryPane({ root }: { root: string }) {
           return (
             <Fragment key={c.hash}>
               {day}
+              {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row is a listitem; its button child carries focus and keys, the context menu is a mouse shortcut */}
+              {/* biome-ignore lint/a11y/useSemanticElements: rows are styled divs (.row, glide); an li would bring list defaults the CSS does not reset */}
               <div className="row commit" role="listitem" data-key={c.hash} aria-current={c.hash === sel?.hash ? "page" : undefined} onContextMenu={open}>
                 <button type="button" className="row-main" onClick={() => pick(c.hash)} onKeyDown={(e) => rowMenuKeys(e, () => items(c))}>
                   <span className="c-text">

@@ -61,6 +61,7 @@ export function FileHead({ path, raw, stat = false }: { path: string; raw: strin
 /** a commit's or stash's files as chips; right-click or the menu key opens items(f) */
 export function FileChips({ files, selected, onSelect, items, label }: { files: FileStat[]; selected: string | null; onSelect: (path: string) => void; items?: (f: FileStat) => MenuItem[]; label: string }) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a row of file chip buttons; a <fieldset> would bring its border, padding and min-width
     <div className="modes" role="group" aria-label={label}>
       {files.map((f) => (
         <button

@@ -144,7 +144,7 @@ function Pane({ title, children }: { title: ReactNode; children: ReactNode }) {
 }
 
 function Switch({ id, on, disabled, onChange }: { id: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
-  return <input id={id} className="switch" type="checkbox" role="switch" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />;
+  return <input id={id} className="switch" type="checkbox" role="switch" checked={on} aria-checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />;
 }
 
 /** a whole number with its unit inside the field; it saves on Enter or leaving the field, a bad value goes back */
@@ -191,6 +191,7 @@ function Choice<T extends string>({ id, value, options, onChange }: { id: string
 
 function Seg<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset brings its own border, padding and min-width; the segmented control is a styled div
     <div className="seg seg--lg" role="group" aria-label={label}>
       {options.map(([v, t]) => (
         <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>
@@ -211,6 +212,7 @@ function RemotesPane({ root, name }: { root: string; name: string }) {
   // read again when a remote dialog closes, and after any write (refresh brings a new snapshot): both are deps on purpose
   const dialogOpen = useStore((s) => s.dialog !== null);
   const snap = useStore((s) => s.repos[root]?.snap);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: dialogOpen and snap are not read; they re-run the read when a dialog closes or a write lands
   useEffect(() => {
     let live = true;
     api.remotes(root).then(
@@ -470,6 +472,7 @@ function IgnorePane({ root }: { root: string }) {
               aria-label=".gitignore"
               value={text}
               spellCheck={false}
+              // biome-ignore lint/a11y/noAutofocus: an empty .gitignore opens with its field focused, ready to type into
               autoFocus={none}
               placeholder={"node_modules/\n*.log"}
               onChange={(e) => setText(e.target.value)}
@@ -707,7 +710,8 @@ function AppearancePane() {
           onPeekFont={peekKey("code")}
           onPeekSize={peekKey("codeSize")}
         />
-        <div className="set-sample" aria-label="Sample">
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset brings its own border, padding and min-width; the sample is a styled div */}
+        <div className="set-sample" role="group" aria-label="Sample">
           <span className="set-sample-ui" style={peekStyle(peek.ui, UI_FALLBACK, peek.uiSize)}>
             Stream CSV rows to the response <span className="muted">src/export/csv.rs</span>
           </span>

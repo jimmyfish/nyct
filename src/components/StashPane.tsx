@@ -98,11 +98,15 @@ export function StashPane({ root }: { root: string }) {
           <Icon name="plus" />
         </button>
       </div>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: arrow keys bubble up from the focused row buttons; the list itself never takes focus */}
+      {/* biome-ignore lint/a11y/useSemanticElements: the tree is a styled div; a ul would bring list margins, padding and bullets the .tree CSS does not reset */}
       <div className="tree" role="list" onKeyDown={(e) => listArrows(e, shown.map((s) => s.hash), sel?.hash ?? null, pick)}>
         {shown.map((s) => {
           const n = files[s.hash]?.files?.length;
           const on = stashMadeOn(s);
           return (
+            // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row is a listitem; its button child carries focus and keys, the context menu is a mouse shortcut
+            // biome-ignore lint/a11y/useSemanticElements: rows are styled divs (.row, glide); an li would bring list defaults the CSS does not reset
             <div key={s.hash} className="row commit" role="listitem" data-key={s.hash} aria-current={s.hash === sel?.hash ? "page" : undefined} onContextMenu={(e) => ctxAt(e, items(s))}>
               <button type="button" className="row-main" onClick={() => pick(s.hash)} onKeyDown={(e) => rowMenuKeys(e, () => items(s))}>
                 <span className="c-text">

@@ -155,6 +155,8 @@ export function SubmodulesPane({ root }: { root: string }) {
     const menu = (e: MouseEvent) => ctxAt(e, subItems(x));
     const w = why(x);
     return (
+      // biome-ignore lint/a11y/useSemanticElements: the rows share the .row div styles with the other panes; an li would bring list styling
+      // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row is a listitem; its button child carries focus and keys, the context menu is a mouse shortcut
       <div
         key={x.path}
         className="row commit"
@@ -214,12 +216,15 @@ export function SubmodulesPane({ root }: { root: string }) {
           {nMoved} moved past their recorded commit, {nEdited} with edits inside, {nFix} to fix.
         </p>
       )}
+      {/* biome-ignore lint/a11y/useSemanticElements: the tree shares the .tree div styles with the other panes; a ul would bring list styling */}
       <div className="tree" role="list">
         {SUB_GROUPS.map((g) => {
           const xs = shown.filter((x) => subGroup(x) === g);
           if (!xs.length) return null;
           return (
             <Fragment key={g}>
+              {/* biome-ignore lint/a11y/noStaticElementInteractions: a group heading; its context menu is a mouse shortcut, the same actions sit on each row */}
+              {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: as above, the heading's context menu is a mouse shortcut */}
               <div className="row group" onContextMenu={(e) => ctxAt(e, groupItems(xs))}>
                 <span className="group-name">{GROUP_LABEL[g]}</span>
                 <span className="count">{xs.length}</span>
@@ -343,6 +348,7 @@ function SubDetail({ root, name, x, warnUnpushed, onRecord, onOpen }: { root: st
       live = false;
     };
   }, [sr, x.head, x.recorded, x.ahead, broken]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: x.dirty is not read; a change in it (a refresh) reads the edits again
   useEffect(() => {
     if (tab !== "edits" || broken) return;
     let live = true;

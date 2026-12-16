@@ -75,7 +75,7 @@ function measure(row: HTMLElement) {
   watch(row);
   for (const c of row.children) watch(c);
   const btn = row.querySelector<HTMLElement>(PRESSED);
-  if (!btn || !btn.offsetWidth) {
+  if (!btn?.offsetWidth) {
     row.removeAttribute("data-slide");
     targets.delete(row);
     return;

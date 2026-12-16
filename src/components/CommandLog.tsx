@@ -55,7 +55,9 @@ let grip: Grip = { h: kept(), drag: false, snap: false };
 const subs = new Set<() => void>();
 const setGrip = (p: Partial<Grip>) => {
   grip = { ...grip, ...p };
-  subs.forEach((f) => f());
+  subs.forEach((f) => {
+    f();
+  });
 };
 const subscribe = (f: () => void) => {
   subs.add(f);
@@ -132,13 +134,21 @@ function gripKey(e: ReactKeyboardEvent<HTMLDivElement>) {
 
 /** the grip: the log's top edge while open ("log-grip", with three dots), the bar's while closed ("lb-grip") */
 function LogGrip({ className }: { className: string }) {
+  const { h } = useGrip();
+  const open = useStore((s) => s.logOpen);
+  // the value is the log's height in px: 0 while closed (End), H_MIN..maxH() while open
+  const max = maxH();
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a focusable drag-and-key resize grip, not a rule; an <hr> cannot take the handlers or the grip styling
     <div
       className={className}
       role="separator"
       aria-orientation="horizontal"
       aria-controls="log"
       aria-label="Resize the command log"
+      aria-valuenow={open ? Math.min(h, max) : 0}
+      aria-valuemin={0}
+      aria-valuemax={max}
       tabIndex={0}
       onPointerDown={startResize}
       onKeyDown={gripKey}
@@ -536,6 +546,7 @@ export function LogDrawer() {
             "in every repository"
           )}
         </span>
+        {/* biome-ignore lint/a11y/useSemanticElements: a segmented control of pressed-state buttons; a <fieldset> would bring its border, padding and min-width */}
         <span className="seg log-who-seg" role="group" aria-label="Started by">
           <button type="button" aria-pressed={who === "all"} onClick={() => setWho("all")}>
             All

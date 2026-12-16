@@ -202,6 +202,8 @@ export function BranchesPane({ root }: { root: string }) {
   const foldAll = () => glideRows(treeRef.current, () => st.setFolds(root, "branches", anyOpen ? foldKeys : []));
   const group = (g: Group, label: string, n: number, icon: IconName, rows: ReactNode) => (
     <>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row is a listitem; its button child carries focus and keys, the context menu is a mouse shortcut */}
+      {/* biome-ignore lint/a11y/useSemanticElements: rows are styled divs (.row, glide); an li would bring list defaults the CSS does not reset */}
       <div className="row collection" role="listitem" data-glide={`group|${g}`} onContextMenu={(e) => ctxAt(e, groupItems(g))}>
         <button type="button" className="row-main" aria-expanded={!closed.has(g)} onClick={() => toggle(g)} onKeyDown={(e) => rowMenuKeys(e, () => groupItems(g))}>
           <Icon name="chevron-right" className="caret" />
@@ -238,6 +240,8 @@ export function BranchesPane({ root }: { root: string }) {
     const here = r.kind === "local" && r.name === head.branch;
     const on = selRef && r.kind === selRef.kind && r.name === selRef.name;
     return (
+      // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row is a listitem; its button child carries focus and keys, the context menu is a mouse shortcut
+      // biome-ignore lint/a11y/useSemanticElements: rows are styled divs (.row, glide); an li would bring list defaults the CSS does not reset
       <div key={refKey(r)} className="row" role="listitem" data-glide={`ref|${refKey(r)}`} style={indent(px)} data-here={here || undefined} aria-current={on ? "page" : undefined} onContextMenu={(e) => ctxAt(e, itemsOf(r))}>
         <button
           type="button"
@@ -309,6 +313,7 @@ export function BranchesPane({ root }: { root: string }) {
           <Icon name="plus" />
         </button>
       </div>
+      {/* biome-ignore lint/a11y/useSemanticElements: the tree is a styled div; a ul would bring list margins, padding and bullets the .tree CSS does not reset */}
       <div className="tree" role="list" ref={treeRef}>
         {group("local", "Local", shownLocals.length, "git-branch", nest("local", shownLocals, (r) => r.name, (r, label, px) => refRow(r, "git-branch", label, abOf(r), px)))}
         {snap.remotes.map((name) => {

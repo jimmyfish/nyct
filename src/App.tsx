@@ -217,6 +217,7 @@ export default function App() {
           <Rail root={repo.root} />
           <div className={sideHidden ? "panel no-side" : "panel"} data-moving={sideMoving ? "" : undefined}>
             <Pane repo={repo} />
+            {/* biome-ignore lint/a11y/useSemanticElements: a drag handle, not a rule; an <hr> cannot take the pointer handlers or the grip styling */}
             {!sideHidden && <div className="side-resize" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" onMouseDown={startSideResize} />}
             <LogBar />
           </div>

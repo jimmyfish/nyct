@@ -117,7 +117,9 @@ export function ConflictPane({ root }: { root: string }) {
             )}
           </button>
         </header>
-        <div className="diff-scroll" tabIndex={0} aria-label={who === "mine" ? "Your lines" : "Their lines"}>
+        {/* biome-ignore lint/a11y/useSemanticElements: the scroller is a plain div; it keeps role=region only so its label is announced */}
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the diff scroller must take focus so keyboard users can scroll it (axe scrollable-region-focusable) */}
+        <div className="diff-scroll" role="region" tabIndex={0} aria-label={who === "mine" ? "Your lines" : "Their lines"}>
           <table className="diff diff--plain">
             <colgroup>
               <col className="col-no" />
@@ -152,12 +154,14 @@ export function ConflictPane({ root }: { root: string }) {
       <div className="side-head">
         <h2>Changes</h2>
       </div>
+      {/* biome-ignore lint/a11y/useSemanticElements: the tree is a styled stack of div rows (group header, files); a <ul> would bring list styling and invalid children */}
       <div className="tree" role="list">
         <div className="row group">
           <span className="group-name">To decide</span>
           <span className="count">{plural(n, "file")}</span>
         </div>
         {conflicts.map((c) => (
+          // biome-ignore lint/a11y/useSemanticElements: the row sits in a div-based role=list tree beside a group header row; an <li> would bring list styling
           <div key={c.path} className="row file" role="listitem" aria-current={c.path === path ? "page" : undefined}>
             <button type="button" className="row-main" onClick={() => setSel(c.path)}>
               <St l="U" />

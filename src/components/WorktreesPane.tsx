@@ -1,5 +1,5 @@
 import "./WorktreesPane.css";
-import { Fragment, useState, type CSSProperties, type MouseEvent } from "react";
+import { Fragment, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { open as pickFolder } from "@tauri-apps/plugin-dialog";
 import { useStore } from "../store";
 import type { MenuItem } from "../store/types";
@@ -197,6 +197,8 @@ export function WorktreesPane({ root }: { root: string }) {
     const menu = (e: MouseEvent) => ctxAt(e, rowItems(r));
     const w = what(r);
     return (
+      // biome-ignore lint/a11y/noNoninteractiveElementInteractions: right-click is a shortcut; the row-more button opens the same menu from the keyboard
+      // biome-ignore lint/a11y/useSemanticElements: the row is a flex .row like the other panes; an li would bring list styling
       <div
         key={r.path}
         className="row commit"
@@ -230,6 +232,8 @@ export function WorktreesPane({ root }: { root: string }) {
     if (!xs.length) return null;
     return (
       <Fragment key={label}>
+        {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: right-click on a group head is a shortcut; Clean up is also in the work area */}
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: right-click on a group head is a shortcut; Clean up is also in the work area */}
         <div className="row group" onContextMenu={items ? (e) => ctxAt(e, items) : undefined}>
           <span className="group-name">{label}</span>
           <span className="count">{xs.length}</span>
@@ -262,6 +266,7 @@ export function WorktreesPane({ root }: { root: string }) {
             : `${plural(others.length, "other worktree")}: ${dirty} with files not committed, ${locked} locked, ${gone.length} with ${gone.length === 1 ? "its folder" : "their folders"} gone.`}
         </p>
       )}
+      {/* biome-ignore lint/a11y/useSemanticElements: the .tree container shared with the other panes; a ul would bring list styling */}
       <div className="tree wt-tree" role="list">
         {group("This window", [here])}
         {empty ? (
@@ -288,7 +293,7 @@ export function WorktreesPane({ root }: { root: string }) {
   );
 
   // ---------- the work area ----------
-  let work;
+  let work: ReactNode;
   const failed = loading ? repo.worktreesView.error : null;
   if (failed)
     work = (
@@ -378,6 +383,7 @@ function Field({ r }: { r: Row }) {
 
 const skelRows = (cols: string[], n: number) =>
   Array.from({ length: n }, (_, i) => (
+    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: Biome reads the implicit row role as interactive; a skeleton tr has no tabIndex and is never focusable
     <tr key={i} aria-hidden="true">
       {cols.map((w, j) => (
         <td key={j}>

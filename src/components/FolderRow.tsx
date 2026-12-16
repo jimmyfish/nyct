@@ -30,6 +30,8 @@ export function FolderRow({
   glide?: string;
 }) {
   return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row is a listitem; its button child carries focus and keys, the context menu is a mouse shortcut
+    // biome-ignore lint/a11y/useSemanticElements: rows are styled divs (.row, glide); an li would bring list defaults the CSS does not reset
     <div
       className="row row-folder"
       role="listitem"

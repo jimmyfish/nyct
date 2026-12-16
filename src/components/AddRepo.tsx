@@ -71,7 +71,10 @@ function useDragDrop() {
             if (e.paths.length && !dialogOpen()) void st.startAdd(e.paths, "drop");
           }
         })
-        .then((u) => (gone ? u() : (unlisten = u)))
+        .then((u) => {
+          if (gone) u();
+          else unlisten = u;
+        })
         .catch(() => undefined);
     } catch {
       // not in Tauri (a plain browser): no drops
@@ -392,6 +395,7 @@ function AddForm({ item, index, review, edit, me }: {
       <div className="ar-form">
         <span className="ar-l">Commit as</span>
         <div className="ar-c">
+          {/* biome-ignore lint/a11y/useSemanticElements: a segmented control styled by .seg; a fieldset brings its own border, padding and min-width */}
           <span className="seg seg--lg" role="group" aria-label="Commit as">
             <button type="button" aria-pressed={!own} onClick={() => setOwn(false)}>
               Your global identity
@@ -587,6 +591,7 @@ function ListDialog({ items, ticked, leftOut, me }: { items: AddItem[]; ticked: 
                 {sub && (
                   <span className="ar-item-meta ar-item-ask">
                     <Icon name="layers" />A submodule of {parentName}. Add{" "}
+                    {/* biome-ignore lint/a11y/useSemanticElements: an inline segmented control inside a sentence; a fieldset would break the line and bring its own border */}
                     <span className="seg ar-seg" role="group" aria-label={`What to add for ${x.name}`}>
                       <button type="button" aria-pressed={x.pick === "self"} onClick={() => void st.pickSub("self", i)}>
                         just {x.name}

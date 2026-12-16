@@ -15,6 +15,7 @@ export const isIconName = (n: string): n is IconName => n in ICONS;
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true" className={className ? `ico ${className}` : "ico"}>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: ICONS holds fixed SVG markup from phosphor.ts and logos.ts, never user input */}
       <g fill="none" stroke="none" dangerouslySetInnerHTML={{ __html: ICONS[name] }} />
     </svg>
   );

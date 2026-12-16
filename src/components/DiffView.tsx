@@ -317,7 +317,9 @@ export function DiffView({ raw, file, pick, full, whole }: { raw: string; file: 
   const verb = pick?.verb ?? "Include";
   return (
     <div className="editor diff-box" data-layout={layout} data-wrap={wrap ? "on" : "off"}>
-      <div className="diff-scroll" tabIndex={0} aria-label={whole ? `${file}, the whole file with its changes` : `Changes to ${file}`}>
+      {/* biome-ignore lint/a11y/useSemanticElements: the scroller is a plain div; it keeps role=region only so its label is announced */}
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the diff scroller must take focus so keyboard users can scroll it (axe scrollable-region-focusable) */}
+      <div className="diff-scroll" role="region" tabIndex={0} aria-label={whole ? `${file}, the whole file with its changes` : `Changes to ${file}`}>
         <table className={`diff ${layout === "split" ? "diff-split" : "diff-uni"}${pick ? " diff--pick" : ""}`} style={{ tabSize: tabWidth }}>
           {layout === "split" ? (
             <colgroup>
@@ -361,6 +363,7 @@ export function DiffLayoutSwitch() {
   const setSettings = useStore((s) => s.setSettings);
   const choose = (l: "unified" | "split") => setSettings((s) => ({ ...s, diff: { ...s.diff, layout: l } }));
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a segmented control of pressed-state buttons; a <fieldset> would bring its border, padding and min-width
     <span className="seg" role="group" aria-label="Diff layout">
       <button type="button" aria-pressed={layout === "unified"} onClick={() => choose("unified")}>
         Unified

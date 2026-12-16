@@ -123,9 +123,12 @@ function SwitchBox({ root }: { root: string }) {
         />
         <kbd>esc</kbd>
       </label>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a combobox popup driven from the search field; ul keeps the .qo-list list styling */}
       <ul className="qo-list" id="switch-list" role="listbox" aria-label="Branches" ref={list}>
         {shown.map((r, i) => (
           // biome-ignore lint/a11y/useKeyWithClickEvents: the search field carries the keys (arrows and Enter)
+          // biome-ignore lint/a11y/useFocusableInteractive: the search field owns focus and keys via aria-activedescendant; options are pointer targets
+          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: an option of the combobox listbox; li keeps the .qo-list row styling
           <li key={r.name} id={`switch-o${i}`} role="option" aria-selected={i === at} onMouseMove={() => i !== at && setSel(i)} onClick={() => pick(i)}>
             <Icon name="git-branch" />
             <span className="qo-name">{r.name}</span>
@@ -135,6 +138,8 @@ function SwitchBox({ root }: { root: string }) {
         ))}
         {create && (
           // biome-ignore lint/a11y/useKeyWithClickEvents: the search field carries the keys (arrows and Enter)
+          // biome-ignore lint/a11y/useFocusableInteractive: the search field owns focus and keys via aria-activedescendant; options are pointer targets
+          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: an option of the combobox listbox; li keeps the .qo-list row styling
           <li id={`switch-o${shown.length}`} role="option" aria-selected={at === shown.length} className="qo-create" onClick={() => pick(shown.length)}>
             <Icon name="git-branch-plus" />
             <span className="qo-name">

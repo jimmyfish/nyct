@@ -191,6 +191,7 @@ export function Home() {
     const commits = days.reduce((a, b) => a + b, 0);
     const title = `${r.shown}${commits ? `, ${plural(commits, "commit")} in the last ${WEEKS} weeks${f?.submodules ? ", submodules included" : ""}` : ""}`;
     return (
+      // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the tile is a list item; its card button carries focus and the menu key, the context menu is a mouse shortcut
       <li
         key={r.root}
         className="hs-item"
@@ -299,6 +300,7 @@ export function Home() {
               onKeyDown={onKey}
             />
           </label>
+          {/* biome-ignore lint/a11y/useSemanticElements: a segmented control; a fieldset would bring a border, padding and min-width the .seg CSS does not reset */}
           <span className="seg" role="group" aria-label="Show as">
             <button type="button" aria-pressed={!list} onClick={() => setView("cards")}>
               <Icon name="columns-2" />

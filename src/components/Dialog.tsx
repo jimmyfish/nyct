@@ -100,7 +100,10 @@ export function Dialog({ title, icon, tone, sub, wide, className, onClose, child
 
   const titled = !head && title !== undefined;
   return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: a press on the backdrop closes, a mouse shortcut; Escape closes it from the keyboard
+    // biome-ignore lint/a11y/noStaticElementInteractions: a press on the backdrop closes, a mouse shortcut; Escape closes it from the keyboard
     <div className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the dialog box traps Tab inside itself; it is a container, not a control */}
       <div
         ref={setBox}
         className={`dialog${wide ? " wide" : ""}${className ? ` ${className}` : ""}`}

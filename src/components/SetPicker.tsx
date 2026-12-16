@@ -203,6 +203,7 @@ export function SetPicker(p: {
         <Icon name="chevron-down" />
       </button>
       {open && (
+        // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the popover handles keys bubbling from its search field and options; it is a container, not a control
         <div ref={menuRef} className={`menu ths-menu${p.menuClass ? ` ${p.menuClass}` : ""}`} role="dialog" aria-label={p.menuLabel ?? p.label} onKeyDown={keys}>
           {p.search && (
             <div className="search">

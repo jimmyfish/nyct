@@ -203,6 +203,7 @@ function AddWorktree({ root, branch }: { root: string; branch?: string }) {
         </footer>
       }
     >
+      {/* biome-ignore lint/a11y/useSemanticElements: a segmented control styled by .seg; a fieldset brings its own border, padding and min-width */}
       <span className="seg seg--lg wt-mode" role="group" aria-label="What to check out">
         {MODES.map(([m, label]) => (
           <button
@@ -219,12 +220,15 @@ function AddWorktree({ root, branch }: { root: string; branch?: string }) {
         ))}
       </span>
       {mode === "branch" && (
+        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a roving-tabindex listbox; ul keeps the .qo-list list styling
         <ul ref={list} className="qo-list wt-branches" role="listbox" aria-label="Branches" onKeyDown={onListKey}>
           {locals.map((b) => {
             const off = !free(b);
             return (
+              // biome-ignore lint/a11y/useKeyWithClickEvents: the listbox onKeyDown carries the keys (arrows, Home, End, Enter) for the focused option
               <li
                 key={b}
+                // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: an option of the roving-tabindex listbox; li keeps the .qo-list row styling
                 role="option"
                 data-name={b}
                 aria-selected={b === pick}
@@ -260,7 +264,6 @@ function AddWorktree({ root, branch }: { root: string; branch?: string }) {
               placeholder="feat/short-description"
               spellCheck={false}
               autoComplete="off"
-              // biome-ignore lint/a11y/noAutofocus: the mode was picked to type this name
               autoFocus
               onChange={(e) => {
                 setName(e.target.value);
@@ -295,7 +298,6 @@ function AddWorktree({ root, branch }: { root: string; branch?: string }) {
             spellCheck={false}
             autoComplete="off"
             list={tags.length ? `${id}tags` : undefined}
-            // biome-ignore lint/a11y/noAutofocus: the mode was picked to type this
             autoFocus
             onChange={(e) => {
               setRev(e.target.value);

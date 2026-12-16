@@ -249,7 +249,10 @@ function Changes({ root }: { root: string }) {
               <input className="field" placeholder="Filter files" aria-label="Filter changed files" value={filter} onChange={(e) => setFilter(e.target.value)} />
             </div>
           </div>
+          {/* biome-ignore lint/a11y/useSemanticElements: the tree is a styled stack of div rows (group header, folders, files); a <ul> would bring list styling and invalid children */}
           <div className="tree" role="list" ref={treeRef}>
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: the group header's checkbox carries focus and keys; the context menu is a mouse shortcut */}
+            {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the group header's checkbox carries focus and keys; the context menu is a mouse shortcut */}
             <div className="row group" onContextMenu={(e) => ctxAt(e, groupMenu)}>
               <label className="row-check" title="Include every file">
                 <input ref={allBox} type="checkbox" aria-label="Include every file" checked={full === files.length} onChange={(e) => keepMixed(e.currentTarget, inc > 0 && full < files.length, toggleAll)} />
@@ -429,6 +432,7 @@ function Changes({ root }: { root: string }) {
               </span>
             )}
             {sel.staged && sel.unstaged ? (
+              // biome-ignore lint/a11y/useSemanticElements: a segmented control of two pressed-state buttons; a <fieldset> would bring its border, padding and min-width
               <span className="seg" role="group" aria-label="Which part of the change">
                 <button type="button" aria-pressed={!staged} onClick={() => setInView((v) => ({ ...v, [sel.path]: false }))}>
                   Not in the commit yet
@@ -557,6 +561,8 @@ function FileRow({
   }, [partial]);
   const name = baseOf(f.path);
   return (
+    // biome-ignore lint/a11y/useSemanticElements: the row sits in a div-based role=list tree with folder rows; an <li> would bring list styling
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row is a listitem; its checkbox and button children carry focus and keys, the context menu is a mouse shortcut
     <div
       className="row file"
       role="listitem"
@@ -628,7 +634,9 @@ function WholeFile({ root, path, snapKey }: { root: string; path: string; snapKe
   }
   return (
     <div className="editor">
-      <div className="diff-scroll" tabIndex={0} aria-label={`${path}, the whole file`}>
+      {/* biome-ignore lint/a11y/useSemanticElements: the scroller is a plain div; it keeps role=region only so its label is announced */}
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the diff scroller must take focus so keyboard users can scroll it (axe scrollable-region-focusable) */}
+      <div className="diff-scroll" role="region" tabIndex={0} aria-label={`${path}, the whole file`}>
         <table className="diff diff--plain" style={{ tabSize: tabWidth }}>
           <colgroup>
             <col className="col-no" />
