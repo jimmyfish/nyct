@@ -1,75 +1,396 @@
 /* AddRepo.tsx: Add a repository (nyct.css .ar-*, add-pages.mjs): the drop over the window, ypacapy's connection form and its import list */
-.ar-drop { position: absolute; inset: 44px 0 0; z-index: var(--z-modal); display: grid; place-items: center; padding: var(--space-lg); background: color-mix(in srgb, var(--color-canvas) 82%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: backdrop-in var(--dur-short) var(--ease-out) backwards; }
-.ar-drop::before { content: ""; position: absolute; inset: var(--space-md); border: 3px dashed var(--color-accent); border-radius: 24px; pointer-events: none; }
-.ar-drop[data-tone="warn"]::before { border-color: var(--color-warn); }
-.ar-drop-in { position: relative; display: grid; justify-items: center; gap: var(--space-xs); text-align: center; max-width: 480px; }
-.ar-drop-in strong { color: var(--color-ink); font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: break-word; min-width: 0; }
-.ar-drop-in span:last-child { color: var(--color-muted); font-size: var(--text-md); }
-.ar-drop-tile { width: 72px; height: 72px; margin-bottom: var(--space-xs); border-radius: 20px; }
-.ar-drop-tile .ico { width: 36px; height: 36px; }
-.ar-drop[data-tone="warn"] .ar-drop-tile { background: color-mix(in srgb, var(--color-warn) 14%, var(--color-paper)); color: var(--color-warn); }
+.ar-drop {
+  position: absolute;
+  inset: 44px 0 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  background: color-mix(in srgb, var(--color-canvas) 82%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: backdrop-in var(--dur-short) var(--ease-out) backwards;
+}
+.ar-drop::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-md);
+  border: 3px dashed var(--color-accent);
+  border-radius: 24px;
+  pointer-events: none;
+}
+.ar-drop[data-tone="warn"]::before {
+  border-color: var(--color-warn);
+}
+.ar-drop-in {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+  max-width: 480px;
+}
+.ar-drop-in strong {
+  color: var(--color-ink);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.ar-drop-in span:last-child {
+  color: var(--color-muted);
+  font-size: var(--text-md);
+}
+.ar-drop-tile {
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--space-xs);
+  border-radius: 20px;
+}
+.ar-drop-tile .ico {
+  width: 36px;
+  height: 36px;
+}
+.ar-drop[data-tone="warn"] .ar-drop-tile {
+  background: color-mix(in srgb, var(--color-warn) 14%, var(--color-paper));
+  color: var(--color-warn);
+}
 
 /* the form: ypacapy's ConnectModal.css (.cxn-id, .cx-grid) and ConnImportNote.css (.cxn-imp) */
-.dialog.ar { width: 580px; max-height: calc(100% - 48px); overflow-y: auto; }
-.ar-badge { width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; }
-.ar-badge .ico { width: 20px; height: 20px; }
-.ar-note { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border: 1px solid color-mix(in srgb, var(--color-ok) 35%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--color-ok) 8%, var(--color-paper)); font-size: var(--text-sm); }
-.ar-note > .ico { flex-shrink: 0; width: 16px; height: 16px; color: var(--color-ok); }
-.dialog .ar-note p { flex: 1; min-width: 0; margin: 0; color: var(--color-ink-2); }
-.ar-note strong { color: var(--color-ink); font-weight: 600; }
-.ar-note code, .ar-help code { font: var(--text-code) var(--font-mono); }
-.ar-id-panel { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-2); }
-.ar-f { display: grid; align-content: start; gap: var(--space-2xs); min-width: 0; }
-.dialog .ar-f > label { display: block; margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
-.ar-id-panel .field { background: var(--color-paper); }
-.ar-pick { position: relative; display: grid; }
-.ar-pick-btn { position: relative; display: flex; align-items: center; gap: var(--space-xs); width: 100%; padding: 0 32px 0 var(--space-2xs); color: var(--color-ink); text-align: left; cursor: pointer; }
-.ar-pick-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ar-pick-btn .ar-chev { position: absolute; top: 50%; right: 10px; width: 14px; height: 14px; transform: translateY(-50%); color: var(--color-muted); pointer-events: none; }
-.ar-pick-menu { position: absolute; top: calc(100% + var(--space-3xs)); left: 0; right: 0; z-index: var(--z-dropdown); }
-.ar-pick-menu [aria-checked="true"] { background: var(--color-accent-soft); font-weight: 600; }
-.ar-form { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; gap: var(--space-sm); }
-.dialog .ar-l { margin: 0; padding-top: 6px; color: var(--color-muted); font-size: var(--text-sm); }
-.ar-c { display: grid; justify-items: start; gap: var(--space-2xs); min-width: 0; }
-.ar-c .field { width: 100%; }
-.ar-help { color: var(--color-muted); font-size: var(--text-sm); }
-.ar-form [hidden] { display: none; }
+.dialog.ar {
+  width: 580px;
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
+}
+.ar-badge {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+.ar-badge .ico {
+  width: 20px;
+  height: 20px;
+}
+.ar-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid color-mix(in srgb, var(--color-ok) 35%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-ok) 8%, var(--color-paper));
+  font-size: var(--text-sm);
+}
+.ar-note > .ico {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--color-ok);
+}
+.dialog .ar-note p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-ink-2);
+}
+.ar-note strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.ar-note code,
+.ar-help code {
+  font: var(--text-code) var(--font-mono);
+}
+.ar-id-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 176px;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+}
+.ar-f {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+.dialog .ar-f > label {
+  display: block;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.ar-id-panel .field {
+  background: var(--color-paper);
+}
+.ar-pick {
+  position: relative;
+  display: grid;
+}
+.ar-pick-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: 0 32px 0 var(--space-2xs);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.ar-pick-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-pick-btn .ar-chev {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+.ar-pick-menu {
+  position: absolute;
+  top: calc(100% + var(--space-3xs));
+  left: 0;
+  right: 0;
+  z-index: var(--z-dropdown);
+}
+.ar-pick-menu [aria-checked="true"] {
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+.ar-form {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-sm);
+}
+.dialog .ar-l {
+  margin: 0;
+  padding-top: 6px;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.ar-c {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+.ar-c .field {
+  width: 100%;
+}
+.ar-help {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.ar-form [hidden] {
+  display: none;
+}
 
 /* a submodule: asked first, two cards, itself or the repository it sits in */
-.ar-which { display: grid; gap: var(--space-xs); margin: 0; padding: 0; border: 0; }
-.dialog label.ar-opt { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: var(--space-sm); margin: 0; padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: 12px; color: var(--color-ink); font-size: var(--text-md); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
-.dialog label.ar-opt:has(input:checked) { border-color: color-mix(in srgb, var(--color-link) 40%, var(--color-rule)); background: color-mix(in srgb, var(--color-accent-soft) 45%, var(--color-paper)); }
-.ar-opt input { width: 16px; height: 16px; margin: 0; accent-color: var(--color-accent); }
-.ar-opt input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ar-opt .proj-tile { width: 36px; height: 36px; border-radius: 10px; }
-.ar-opt .proj-tile .ico { width: 18px; height: 18px; }
-.ar-opt-text { display: grid; gap: var(--space-3xs); min-width: 0; }
-.ar-opt-text strong { font-weight: 600; }
-.ar-opt-text span { color: var(--color-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
-.ar-item-ask { flex-wrap: wrap; }
-@media (prefers-reduced-motion: reduce) { .dialog label.ar-opt { transition: none; } }
+.ar-which {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.dialog label.ar-opt {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-rule);
+  border-radius: 12px;
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.dialog label.ar-opt:has(input:checked) {
+  border-color: color-mix(in srgb, var(--color-link) 40%, var(--color-rule));
+  background: color-mix(in srgb, var(--color-accent-soft) 45%, var(--color-paper));
+}
+.ar-opt input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+.ar-opt input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ar-opt .proj-tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.ar-opt .proj-tile .ico {
+  width: 18px;
+  height: 18px;
+}
+.ar-opt-text {
+  display: grid;
+  gap: var(--space-3xs);
+  min-width: 0;
+}
+.ar-opt-text strong {
+  font-weight: 600;
+}
+.ar-opt-text span {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.ar-item-ask {
+  flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog label.ar-opt {
+    transition: none;
+  }
+}
 
 /* several folders: ypacapy's ImportModal.css (.imp-*) */
-.dialog.ar--list { width: 620px; }
-.ar-items { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
-.ar-item { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-sm); padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: 12px; background: var(--color-paper); transition: border-color 0.15s, background-color 0.15s; }
-.ar-item:has(.ar-check:checked) { border-color: color-mix(in srgb, var(--color-link) 40%, var(--color-rule)); background: color-mix(in srgb, var(--color-accent-soft) 45%, var(--color-paper)); }
-.ar-check { width: 16px; height: 16px; margin: 10px 0 0; accent-color: var(--color-accent); cursor: pointer; }
-.ar-check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ar-item .ar-item-tile { width: 36px; height: 36px; border-radius: 10px; }
-.ar-item .ar-item-tile .ico { width: 18px; height: 18px; }
-.ar-item-main { display: grid; justify-items: start; gap: var(--space-3xs); min-width: 0; }
-.dialog .ar-item-name { display: flex; align-items: baseline; gap: var(--space-xs); margin: 0; color: var(--color-ink); font-size: var(--text-md); font-weight: 600; cursor: pointer; }
-.ar-item-kind { color: var(--color-muted); font-size: var(--text-sm); font-weight: 400; }
-.ar-item-where { max-width: 100%; overflow: hidden; color: var(--color-ink-2); font: var(--text-code) var(--font-mono); text-overflow: ellipsis; white-space: nowrap; }
-.ar-item-meta { display: inline-flex; align-items: center; gap: var(--space-3xs); color: var(--color-muted); font-size: var(--text-sm); }
-.ar-item-meta .ico { width: 13px; height: 13px; }
-.ar-item .ar-review { align-self: center; min-width: 32px; min-height: 32px; border-radius: 8px; }
-.ar-review .ico { width: 16px; height: 16px; }
-.dialog .ar-left { display: flex; align-items: center; gap: var(--space-2xs); margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
-.ar-left .ico { flex-shrink: 0; width: 14px; height: 14px; color: var(--color-warn); }
-@media (prefers-reduced-motion: reduce) { .ar-drop { animation: none; } .ar-item { transition: none; } }
+.dialog.ar--list {
+  width: 620px;
+}
+.ar-items {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ar-item {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-rule);
+  border-radius: 12px;
+  background: var(--color-paper);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.ar-item:has(.ar-check:checked) {
+  border-color: color-mix(in srgb, var(--color-link) 40%, var(--color-rule));
+  background: color-mix(in srgb, var(--color-accent-soft) 45%, var(--color-paper));
+}
+.ar-check {
+  width: 16px;
+  height: 16px;
+  margin: 10px 0 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+.ar-check:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ar-item .ar-item-tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.ar-item .ar-item-tile .ico {
+  width: 18px;
+  height: 18px;
+}
+.ar-item-main {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3xs);
+  min-width: 0;
+}
+.dialog .ar-item-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ar-item-kind {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.ar-item-where {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font: var(--text-code) var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.ar-item-meta .ico {
+  width: 13px;
+  height: 13px;
+}
+.ar-item .ar-review {
+  align-self: center;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 8px;
+}
+.ar-review .ico {
+  width: 16px;
+  height: 16px;
+}
+.dialog .ar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.ar-left .ico {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--color-warn);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-drop {
+    animation: none;
+  }
+  .ar-item {
+    transition: none;
+  }
+}
 
 /* several repositories dragged over: the tile takes the accent, no one repository's colour */
-.ar-drop[data-many] .ar-drop-tile { --bg: var(--color-accent-soft); --fg: var(--color-link); }
+.ar-drop[data-many] .ar-drop-tile {
+  --bg: var(--color-accent-soft);
+  --fg: var(--color-link);
+}
 /* "Back to the list": the kit has no left chevron, so the right one turns round */

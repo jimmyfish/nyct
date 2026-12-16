@@ -3,44 +3,163 @@
  * .cl-select by Changes' commit line: candidates for styles.css. */
 
 /* sidebar rows: the branch you are on, and the commits only there (down) and only on yours (up) */
-.row .name.is-here { font-weight: 600; }
-.here-mark { margin-left: auto; color: var(--color-link); }
-.here-mark .ico { width: 14px; height: 14px; }
-.ab { margin-left: auto; display: inline-flex; gap: var(--space-xs); color: var(--color-muted); font: var(--text-xs) var(--font-mono); }
-.ab span { display: inline-flex; align-items: center; gap: 1px; }
-.ab .ico { width: 11px; height: 11px; stroke-width: 2.25; }
-.row.collection.menu-open { background: var(--color-paper-2); }
+.row .name.is-here {
+  font-weight: 600;
+}
+.here-mark {
+  margin-left: auto;
+  color: var(--color-link);
+}
+.here-mark .ico {
+  width: 14px;
+  height: 14px;
+}
+.ab {
+  margin-left: auto;
+  display: inline-flex;
+  gap: var(--space-xs);
+  color: var(--color-muted);
+  font: var(--text-xs) var(--font-mono);
+}
+.ab span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.ab .ico {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.25;
+}
+.row.collection.menu-open {
+  background: var(--color-paper-2);
+}
 
 /* the merge field: Merge or Rebase, then which branch goes into which */
-.merge-field { gap: var(--space-2xs); }
-.mf-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-muted); }
-.merge-field > .mf-text:first-child { padding-left: var(--space-sm); }
-.mf-text strong { color: var(--color-ink); font-weight: 600; }
-.cl-select { flex: 0 0 auto; display: inline-grid; }
-.cl-select select { width: auto; padding-right: var(--space-lg); color: var(--color-link); }
-.cl-select .select-chev { right: 6px; color: var(--color-link); }
+.merge-field {
+  gap: var(--space-2xs);
+}
+.mf-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+.merge-field > .mf-text:first-child {
+  padding-left: var(--space-sm);
+}
+.mf-text strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.cl-select {
+  flex: 0 0 auto;
+  display: inline-grid;
+}
+.cl-select select {
+  width: auto;
+  padding-right: var(--space-lg);
+  color: var(--color-link);
+}
+.cl-select .select-chev {
+  right: 6px;
+  color: var(--color-link);
+}
 
 /* the commits only on one side */
-.grid-box { flex-shrink: 0; border: 1px solid var(--color-rule); border-radius: var(--radius-control); overflow: auto; }
-.grid { width: 100%; border-collapse: collapse; }
-.grid th { padding: var(--space-xs) var(--space-sm); border-bottom: 1px solid var(--color-rule); background: var(--color-paper-3); color: var(--color-muted); font-size: var(--text-sm); font-weight: 600; text-align: left; white-space: nowrap; }
-.grid td { padding: var(--space-xs) var(--space-sm); border-bottom: 1px solid var(--color-rule); white-space: nowrap; }
-.grid tr:last-child td { border-bottom: none; }
-.grid tr[aria-selected="true"] td { background: var(--color-accent-soft); }
-.grid tr.menu-open td { box-shadow: inset 0 0 0 9999px var(--color-accent-soft); }
-.grid tbody tr { cursor: default; }
-.grid tbody tr:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
-.grid .r { text-align: right; }
-.mono { font-family: var(--font-mono); font-size: var(--text-code); color: var(--color-muted); }
+.grid-box {
+  flex-shrink: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  overflow: auto;
+}
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+}
+.grid th {
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper-3);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.grid td {
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
+  white-space: nowrap;
+}
+.grid tr:last-child td {
+  border-bottom: none;
+}
+.grid tr[aria-selected="true"] td {
+  background: var(--color-accent-soft);
+}
+.grid tr.menu-open td {
+  box-shadow: inset 0 0 0 9999px var(--color-accent-soft);
+}
+.grid tbody tr {
+  cursor: default;
+}
+.grid tbody tr:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.grid .r {
+  text-align: right;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  color: var(--color-muted);
+}
 
 /* what a merge would do */
-.sec-h { margin-top: var(--space-sm); font-size: var(--text-lg); font-weight: 600; max-width: none; }
-.forecast { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-rule); border-radius: var(--radius-control); }
-.forecast li { display: flex; align-items: center; gap: var(--space-xs); min-height: 40px; padding: var(--space-2xs) var(--space-sm); color: var(--color-ink-2); }
-.forecast li + li { border-top: 1px solid var(--color-rule); }
-.forecast .ico { color: var(--color-muted); }
-.forecast li[data-tone="warn"] { background: var(--color-hit); color: var(--color-ink); }
-.forecast li[data-tone="warn"] .ico { color: var(--color-warn); }
-.forecast li[data-tone="ok"] .ico { color: var(--color-ok); }
-.forecast b { color: var(--color-ink); }
-.forecast code { font: 600 var(--text-code) var(--font-mono); }
+.sec-h {
+  margin-top: var(--space-sm);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  max-width: none;
+}
+.forecast {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+}
+.forecast li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: var(--space-2xs) var(--space-sm);
+  color: var(--color-ink-2);
+}
+.forecast li + li {
+  border-top: 1px solid var(--color-rule);
+}
+.forecast .ico {
+  color: var(--color-muted);
+}
+.forecast li[data-tone="warn"] {
+  background: var(--color-hit);
+  color: var(--color-ink);
+}
+.forecast li[data-tone="warn"] .ico {
+  color: var(--color-warn);
+}
+.forecast li[data-tone="ok"] .ico {
+  color: var(--color-ok);
+}
+.forecast b {
+  color: var(--color-ink);
+}
+.forecast code {
+  font: 600 var(--text-code) var(--font-mono);
+}

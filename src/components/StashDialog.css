@@ -1,3 +1,8 @@
 /* StashDialog: the ask-stash's own rules (the ask and .ask-check are Ask.css). From the preview's nyct.css. */
-.dialog label.ask-check input { margin: 0; }
-.dialog label.ask-check input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.dialog label.ask-check input {
+  margin: 0;
+}
+.dialog label.ask-check input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

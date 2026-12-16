@@ -1,17 +1,58 @@
 /* RepoBar.tsx: the repository's own controls, first in its sidebar: the branch picker and Push (nyct.css). .env-group,
  * .env-picker and .joined are the shared kit */
 /* branch picker: voidHTTP's environment picker, holding the branch */
-.branch-picker .ico { color: var(--color-muted); }
-.branch-picker .ico:first-child { color: var(--color-link); }
+.branch-picker .ico {
+  color: var(--color-muted);
+}
+.branch-picker .ico:first-child {
+  color: var(--color-link);
+}
 /* the branch takes the width, Push keeps its size */
-.repo-bar { padding: var(--space-sm) var(--space-md) var(--space-xs); }
-.repo-bar .branch-picker { flex: 1 1 auto; min-width: 0; gap: var(--space-2xs); padding: 0 var(--space-xs); } /* a long name is cut; the tooltip has it whole */
-.repo-bar .joined > .joined-tail { padding: 0 var(--space-2xs); } /* over the kit's .joined > .joined-tail */
-.repo-bar .branch-picker > .ico:last-child { margin-left: auto; }
+.repo-bar {
+  padding: var(--space-sm) var(--space-md) var(--space-xs);
+}
+.repo-bar .branch-picker {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--space-2xs);
+  padding: 0 var(--space-xs);
+} /* a long name is cut; the tooltip has it whole */
+.repo-bar .joined > .joined-tail {
+  padding: 0 var(--space-2xs);
+} /* over the kit's .joined > .joined-tail */
+.repo-bar .branch-picker > .ico:last-child {
+  margin-left: auto;
+}
 /* Push is the arrow and how many commits wait; its name is in the tooltip and for screen readers */
-.repo-bar .joined > .btn:first-child { gap: var(--space-2xs); padding: 0 var(--space-xs); }
-.bp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-.bp-state { padding: 0 var(--space-2xs); border-radius: 4px; background: var(--color-hit); color: var(--color-warn); font-size: var(--text-xs); font-weight: 600; }
-.env-group { display: flex; align-items: center; gap: var(--space-xs); }
-.env-group .joined .btn { min-height: 28px; }
-.btn-n { margin-left: var(--space-3xs); font: 600 var(--text-sm) var(--font-mono); color: var(--color-link); font-variant-numeric: tabular-nums; }
+.repo-bar .joined > .btn:first-child {
+  gap: var(--space-2xs);
+  padding: 0 var(--space-xs);
+}
+.bp-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.bp-state {
+  padding: 0 var(--space-2xs);
+  border-radius: 4px;
+  background: var(--color-hit);
+  color: var(--color-warn);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.env-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.env-group .joined .btn {
+  min-height: 28px;
+}
+.btn-n {
+  margin-left: var(--space-3xs);
+  font: 600 var(--text-sm) var(--font-mono);
+  color: var(--color-link);
+  font-variant-numeric: tabular-nums;
+}

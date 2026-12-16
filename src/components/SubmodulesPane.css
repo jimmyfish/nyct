@@ -2,13 +2,37 @@
  * grid, the forecast and the commit field are the History, Branches and CommitInfo rules (.row.commit, .ab, .grid,
  * .forecast, .commit-field, .rt-end), which the other screens share. */
 /* a submodule to fix: the red mark where the badges would be */
-.sub-flag .ico { color: var(--color-error); }
+.sub-flag .ico {
+  color: var(--color-error);
+}
 /* "local": its branch is not on its origin */
-.ab .ab-note { color: var(--color-muted); font-size: var(--text-xs); }
+.ab .ab-note {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
 /* the checked-out branch in the submodule's field */
-.cf-branch { display: inline-flex; align-items: center; gap: var(--space-3xs); color: var(--color-muted); white-space: nowrap; }
-.cf-branch .ico { width: 14px; height: 14px; }
+.cf-branch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.cf-branch .ico {
+  width: 14px;
+  height: 14px;
+}
 /* a commit not on the submodule's origin yet, before its hash in the grid */
-.grid td .c-out { display: inline-flex; vertical-align: -2px; margin-right: var(--space-3xs); color: var(--color-warn); }
+.grid td .c-out {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-right: var(--space-3xs);
+  color: var(--color-warn);
+}
 /* Edits inside: the status letter before the path */
-.grid td.sub-edit { display: flex; align-items: center; gap: var(--space-xs); font: var(--text-code) var(--font-mono); }
+.grid td.sub-edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--text-code) var(--font-mono);
+}

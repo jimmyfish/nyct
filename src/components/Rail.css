@@ -1,2 +1,5 @@
 /* Rail.tsx: the command log's button lit while the log is open (nyct.css). .rail and .rail-item are the shared kit */
-.rail-item[aria-expanded="true"] { color: var(--color-link); background: var(--color-accent-soft); }
+.rail-item[aria-expanded="true"] {
+  color: var(--color-link);
+  background: var(--color-accent-soft);
+}

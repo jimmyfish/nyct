@@ -1,4 +1,16 @@
 /* BlockedByEdits.tsx: the ask when a pull or merge would overwrite edited files, with three actions */
-.ask-act.bbe-act { grid-template-columns: auto 1fr 1fr; }
-.bbe-files { max-height: 180px; overflow: auto; }
-.bbe-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: var(--text-sm); }
+.ask-act.bbe-act {
+  grid-template-columns: auto 1fr 1fr;
+}
+.bbe-files {
+  max-height: 180px;
+  overflow: auto;
+}
+.bbe-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}

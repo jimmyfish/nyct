@@ -3,25 +3,67 @@
  * the file head are also drawn by Changes and Submodules: candidates for styles.css. */
 
 /* the read-only fields on History and Stashes: the same filled field, holding the commit or the stash */
-.commit-field { gap: var(--space-xs); padding: 0 var(--space-2xs) 0 var(--space-sm); }
-.cf-hash { color: var(--color-muted); font: var(--text-code) var(--font-mono); }
-.cf-subj { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.commit-field .icon-btn { min-width: 26px; min-height: 26px; }
-
+.commit-field {
+  gap: var(--space-xs);
+  padding: 0 var(--space-2xs) 0 var(--space-sm);
+}
+.cf-hash {
+  color: var(--color-muted);
+  font: var(--text-code) var(--font-mono);
+}
+.cf-subj {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.commit-field .icon-btn {
+  min-width: 26px;
+  min-height: 26px;
+}
 
 /* the subtabs' tools (the diff layout switch) */
 
 /* file chips and the file head */
-.mode-stat { margin-left: var(--space-xs); font: 600 var(--text-sm) var(--font-mono); }
-.mode[aria-pressed="true"] .add, .mode[aria-pressed="true"] .del { color: var(--color-accent-ink); }
-.mode.menu-open { background: var(--color-paper-2); }
+.mode-stat {
+  margin-left: var(--space-xs);
+  font: 600 var(--text-sm) var(--font-mono);
+}
+.mode[aria-pressed="true"] .add,
+.mode[aria-pressed="true"] .del {
+  color: var(--color-accent-ink);
+}
+.mode.menu-open {
+  background: var(--color-paper-2);
+}
 
 /* the Message tab: the message as git keeps it, lines as written */
-.ci-message { display: grid; gap: var(--space-sm); align-content: start; max-width: 72ch; }
-.ci-subject { margin: 0; font-size: var(--text-lg); font-weight: 600; }
-.ci-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-ink-2); line-height: 1.55; }
+.ci-message {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  max-width: 72ch;
+}
+.ci-subject {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.ci-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-2);
+  line-height: 1.55;
+}
 
 @media (max-width: 1200px) {
-  .rt-end > span { display: none; }
-  .sub-tools .btn { padding: 0 var(--space-xs); }
+  .rt-end > span {
+    display: none;
+  }
+  .sub-tools .btn {
+    padding: 0 var(--space-xs);
+  }
 }

@@ -1,12 +1,27 @@
 /* FolderRow.tsx: a folder in a sidebar tree (Changes' folders, Branches' prefixes). From the preview's nyct.css. */
-.row-folder .row-main { gap: var(--space-2xs); padding-left: var(--space-3xs); }
-.row-folder .name { color: var(--color-ink-2); }
-.row-folder .count { color: var(--color-muted); font-size: var(--text-sm); }
+.row-folder .row-main {
+  gap: var(--space-2xs);
+  padding-left: var(--space-3xs);
+}
+.row-folder .name {
+  color: var(--color-ink-2);
+}
+.row-folder .count {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
 
 /* every caret in a tree (folders here, Branches' Local / origin / Tags groups): one right-pointing chevron, turned
  * down while open */
-.tree .row-main > .caret { flex-shrink: 0; transition: transform var(--dur-micro) var(--ease-out); }
-.tree .row-main[aria-expanded="true"] > .caret { transform: rotate(90deg); }
+.tree .row-main > .caret {
+  flex-shrink: 0;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+.tree .row-main[aria-expanded="true"] > .caret {
+  transform: rotate(90deg);
+}
 @media (prefers-reduced-motion: reduce) {
-  .tree .row-main > .caret { transition: none; }
+  .tree .row-main > .caret {
+    transition: none;
+  }
 }

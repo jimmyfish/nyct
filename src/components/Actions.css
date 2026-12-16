@@ -1,13 +1,48 @@
 /* Actions.tsx: Actions (⌘⇧P), the quick-open box (BranchSwitch.css) with its rows grouped as the native menu groups
    them, each with its key (nyct.css). Every rule here is under .qo--actions, so it outranks BranchSwitch.css's
    .qo-list li rules by specificity, never by file order. */
-.qo--actions .qo-list .qo-grp { min-height: 0; padding: var(--space-xs) var(--space-sm) var(--space-3xs); color: var(--color-muted); font-size: var(--text-xs); font-weight: 600; cursor: default; }
-.qo--actions .qo-list .qo-grp:first-child { padding-top: var(--space-2xs); }
-.qo--actions .qo-list .qo-grp:hover { background: none; }
-.qo--actions .qo-list li kbd { flex-shrink: 0; color: var(--color-muted); }
-.qo--actions .qo-list li mark { background: none; color: var(--color-link); font-weight: 700; }
-.qo--actions .qo-list .qo-none { justify-content: center; min-height: 72px; color: var(--color-muted); cursor: default; }
-.qo--actions .qo-list .qo-none:hover { background: none; }
-.qo--actions .qo-keys { display: flex; align-items: center; gap: var(--space-md); }
-.qo--actions .qo-keys span { display: inline-flex; align-items: center; gap: var(--space-3xs); }
-.qo--actions .qo-keys .qo-scope { margin-left: auto; }
+.qo--actions .qo-list .qo-grp {
+  min-height: 0;
+  padding: var(--space-xs) var(--space-sm) var(--space-3xs);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: default;
+}
+.qo--actions .qo-list .qo-grp:first-child {
+  padding-top: var(--space-2xs);
+}
+.qo--actions .qo-list .qo-grp:hover {
+  background: none;
+}
+.qo--actions .qo-list li kbd {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+.qo--actions .qo-list li mark {
+  background: none;
+  color: var(--color-link);
+  font-weight: 700;
+}
+.qo--actions .qo-list .qo-none {
+  justify-content: center;
+  min-height: 72px;
+  color: var(--color-muted);
+  cursor: default;
+}
+.qo--actions .qo-list .qo-none:hover {
+  background: none;
+}
+.qo--actions .qo-keys {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.qo--actions .qo-keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+}
+.qo--actions .qo-keys .qo-scope {
+  margin-left: auto;
+}

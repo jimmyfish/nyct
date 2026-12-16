@@ -1,2 +1,9 @@
 /* CtxHost.tsx: the right-click and ⋯ menus. .menu, .menu.ctx-menu and .menu hr are the shared kit (styles.css). */
-.ctx-menu kbd { margin-left: auto; padding-left: var(--space-md); color: var(--color-muted); font: var(--text-xs) var(--font-ui); background: none; border: none; }
+.ctx-menu kbd {
+  margin-left: auto;
+  padding-left: var(--space-md);
+  color: var(--color-muted);
+  font: var(--text-xs) var(--font-ui);
+  background: none;
+  border: none;
+}
