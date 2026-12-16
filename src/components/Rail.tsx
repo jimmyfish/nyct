@@ -36,6 +36,7 @@ export function Rail({ root }: { root: string }) {
     <nav className="rail" aria-label="Sections">
       {item("changes", "file-diff", `Changes (${changes})`)}
       {item("history", "history", "History")}
+      {item("graph", "git-commit-horizontal", `Graph  ${keyLabel("⌘4")}`)}
       {item("branches", "git-branch", "Branches and tags")}
       {item("stashes", "archive", `Stashes (${stashes})`)}
       {item("worktrees", "workflow", `Worktrees (${worktrees})`)}

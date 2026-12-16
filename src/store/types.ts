@@ -14,7 +14,7 @@ import type { SettingsActions } from "./settings";
 import type { AddActions } from "./add";
 
 /** the rail's screens, per repository tab */
-export type View = "changes" | "history" | "branches" | "stashes" | "worktrees" | "submodules";
+export type View = "changes" | "history" | "graph" | "branches" | "stashes" | "worktrees" | "submodules";
 
 /** Settings dialog panes: the repository's three, then Everywhere's */
 export type SettingsSection =
@@ -78,6 +78,8 @@ export type RepoState = {
     tab: "diff" | "with" | "file";
   };
   history: { selected: string | null; file: string | null; filter: string; tab: "files" | "message" };
+  /** selected: the picked commit's hash; scope: every branch, remote and tag ("all"), or only what HEAD reaches */
+  graph: { selected: string | null; filter: string; scope: "all" | "head" };
   branches: { selected: string | null };
   stashes: { selected: string | null; file: string | null };
   submodulesView: { selected: string | null };

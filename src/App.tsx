@@ -12,6 +12,7 @@ import { CtxHost } from "./components/CtxHost";
 import { dialogOpen } from "./components/Dialog";
 import { BlockedByEdits } from "./components/BlockedByEdits";
 import { ForcePush } from "./components/ForcePush";
+import { GraphPane } from "./components/GraphPane";
 import { HistoryPane } from "./components/HistoryPane";
 import { Home } from "./components/Home";
 import { Icon } from "./components/Icon";
@@ -110,6 +111,8 @@ function Pane({ repo }: { repo: RepoState }) {
   switch (repo.view) {
     case "history":
       return <HistoryPane key={repo.root} root={repo.root} />;
+    case "graph":
+      return <GraphPane key={repo.root} root={repo.root} />;
     case "branches":
       return <BranchesPane key={repo.root} root={repo.root} />;
     case "stashes":

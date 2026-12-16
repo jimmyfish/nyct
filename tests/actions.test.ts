@@ -15,7 +15,7 @@ const ORDER = [
   "pull", "push", "fetch", "tags",
   "branch", "new-branch", "merge", "rebase", "delete-branch",
   "commit", "undo-commit", "stash",
-  "changes", "history", "branches", "log", "filter", "sidebar",
+  "changes", "history", "graph", "branches", "log", "filter", "sidebar",
   "open", "refresh", "settings",
 ];
 
@@ -47,7 +47,7 @@ describe("actionList", () => {
     expect(groupOf("Sync")).toEqual(["pull", "push", "fetch", "tags"]);
     expect(groupOf("Branch")).toEqual(["branch", "new-branch", "merge", "rebase", "delete-branch"]);
     expect(groupOf("Commit")).toEqual(["commit", "undo-commit", "stash"]);
-    expect(groupOf("View")).toEqual(["changes", "history", "branches", "log", "filter", "sidebar"]);
+    expect(groupOf("View")).toEqual(["changes", "history", "graph", "branches", "log", "filter", "sidebar"]);
     expect(groupOf("App")).toEqual(["open", "refresh", "settings"]);
   });
 
@@ -56,7 +56,7 @@ describe("actionList", () => {
       "Pull", "Push", "Fetch from origin", "Push tags",
       "Switch branch…", "New branch…", "Merge into current branch…", "Rebase current branch onto…", "Delete branch…",
       "Commit", "Undo last commit", "Stash all changes…",
-      "Changes", "History", "Branches", "Command log", "Find in history", "Hide sidebar",
+      "Changes", "History", "Graph", "Branches", "Command log", "Find in history", "Hide sidebar",
       "Open repository…", "Refresh", "Settings",
     ]);
   });
@@ -67,7 +67,7 @@ describe("actionList", () => {
       pull: "⌘⌥↓", push: "⌘⌥↑", fetch: "⌘⇧F", tags: undefined,
       branch: "⌘B", "new-branch": "⌘⇧N", merge: "⌘⇧M", rebase: undefined, "delete-branch": undefined,
       commit: "⌘↵", "undo-commit": undefined, stash: undefined,
-      changes: "⌘1", history: "⌘2", branches: "⌘3", log: "⌘J", filter: "⌘F", sidebar: "⌘\\",
+      changes: "⌘1", history: "⌘2", graph: "⌘4", branches: "⌘3", log: "⌘J", filter: "⌘F", sidebar: "⌘\\",
       open: "⌘O", refresh: "⌘R", settings: "⌘,",
     });
   });

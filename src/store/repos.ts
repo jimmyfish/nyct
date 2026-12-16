@@ -88,6 +88,7 @@ export function newRepo(root: string, name: string, parent?: string): RepoState 
     error: null,
     changes: { selected: null, picks: {}, summary: "", description: "", tab: "diff" },
     history: { selected: null, file: null, filter: "", tab: "files" },
+    graph: { selected: null, filter: "", scope: "all" },
     branches: { selected: null },
     stashes: { selected: null, file: null },
     submodulesView: { selected: null },

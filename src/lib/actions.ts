@@ -26,6 +26,7 @@ export function actionList(opts: { home: boolean; sidebarHidden: boolean }): Act
     { id: "stash", group: "Commit", icon: "archive", name: "Stash all changes…", repo: true },
     { id: "changes", group: "View", icon: "file-diff", name: "Changes", keys: "⌘1", repo: true },
     { id: "history", group: "View", icon: "history", name: "History", keys: "⌘2", repo: true },
+    { id: "graph", group: "View", icon: "git-commit-horizontal", name: "Graph", keys: "⌘4", repo: true },
     { id: "branches", group: "View", icon: "git-branch", name: "Branches", keys: "⌘3", repo: true },
     { id: "log", group: "View", icon: "square-terminal", name: "Command log", keys: "⌘J", repo: true },
     { id: "filter", group: "View", icon: "search", name: "Find in history", keys: "⌘F", repo: true },

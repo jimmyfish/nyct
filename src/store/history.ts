@@ -1,4 +1,5 @@
 // History: the commit picked in the sidebar, its file and tab, the filter, and the writes a commit's menus make.
+// Graph: its own picked commit, filter and scope; its detail pane shares History's file and tab.
 // A commit never changes under its hash, so its details and diffs are read once and kept here (not in the store
 // state, so reading them never re-renders a pane). Every write runs through the core act.
 import { api } from "../lib/api";
@@ -10,6 +11,10 @@ export type HistoryActions = {
   selectCommitFile: (root: string, path: string | null) => void;
   setHistoryFilter: (root: string, filter: string) => void;
   setHistoryTab: (root: string, tab: "files" | "message") => void;
+  /** picks a commit on the Graph screen; History's file is cleared, since the detail pane shares it */
+  selectGraphCommit: (root: string, hash: string | null) => void;
+  setGraphFilter: (root: string, filter: string) => void;
+  setGraphScope: (root: string, scope: "all" | "head") => void;
   /** opens History on a commit (a parent link, a stash's base) */
   showCommit: (root: string, hash: string) => void;
   /** body, committer and files, read once per hash */
@@ -79,6 +84,8 @@ export function readOnce<T>(cache: Map<string, Promise<T>>, key: string, read: (
 export const historyActions: Slice<HistoryActions> = (_set, get) => {
   const patch = (root: string, h: Partial<RepoState["history"]>) =>
     get().patchRepo(root, (r) => ({ ...r, history: { ...r.history, ...h } }));
+  const patchGraph = (root: string, g: Partial<RepoState["graph"]>) =>
+    get().patchRepo(root, (r) => ({ ...r, graph: { ...r.graph, ...g } }));
   /** git stopped part way (a conflict): Changes is where it gets finished */
   const toChangesIfStopped = (root: string) => {
     if (get().repos[root]?.snap?.op) get().setView(root, "changes");
@@ -88,6 +95,12 @@ export const historyActions: Slice<HistoryActions> = (_set, get) => {
     selectCommitFile: (root, path) => patch(root, { file: path }),
     setHistoryFilter: (root, filter) => patch(root, { filter }),
     setHistoryTab: (root, tab) => patch(root, { tab }),
+    selectGraphCommit: (root, hash) => {
+      patchGraph(root, { selected: hash });
+      patch(root, { file: null });
+    },
+    setGraphFilter: (root, filter) => patchGraph(root, { filter }),
+    setGraphScope: (root, scope) => patchGraph(root, { scope }),
     showCommit: (root, hash) => {
       patch(root, { selected: hash, file: null, filter: "" });
       get().setView(root, "history");

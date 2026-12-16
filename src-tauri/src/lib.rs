@@ -59,6 +59,7 @@ pub fn run() {
             let view = SubmenuBuilder::new(app, "View")
                 .item(&item("changes", "Changes", Some("CmdOrCtrl+1"))?)
                 .item(&item("history", "History", Some("CmdOrCtrl+2"))?)
+                .item(&item("graph", "Graph", Some("CmdOrCtrl+4"))?)
                 .item(&item("log", "Command Log", Some("CmdOrCtrl+J"))?)
                 .separator()
                 .item(&item("actions", "Actions…", Some("CmdOrCtrl+Shift+P"))?)

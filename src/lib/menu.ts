@@ -37,6 +37,7 @@ export function runMenu(id: string) {
   switch (id) {
     case "changes":
     case "history":
+    case "graph":
       view(id);
       break;
     case "log":
@@ -52,8 +53,8 @@ export function runMenu(id: string) {
       st.openDialog("switch-branch");
       break;
     case "filter":
-      // History's search field takes the focus when it hears this (HistoryPane)
-      view("history");
+      // History's search field takes the focus when it hears this (HistoryPane); on Graph, Graph's does (GraphPane)
+      if (repo.view !== "graph") view("history");
       requestAnimationFrame(() => window.dispatchEvent(new CustomEvent("nyct:filter")));
       break;
     case "refresh":
