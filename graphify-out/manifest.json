@@ -6,14 +6,14 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/page.js": {
-    "mtime": 1797414354.296536,
-    "seen": 1797414376.6748421,
-    "ast_hash": "446915fe2bdae0ec1929153f6b63acd6",
+    "mtime": 1797418284.1709526,
+    "seen": 1797418288.4652631,
+    "ast_hash": "fec4550a6dc64f0c8597b172c6b0eae6",
     "semantic_hash": ""
   },
   ".hallmark/preview/themes.js": {
-    "mtime": 1797414354.296752,
-    "seen": 1797414376.6748428,
+    "mtime": 1797418284.1715045,
+    "seen": 1797418288.4652648,
     "ast_hash": "0e5b39dce0cc0e824317dc570850e91a",
     "semantic_hash": ""
   },
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/git.rs": {
-    "mtime": 1797324567.4164917,
-    "seen": 1797324580.971903,
-    "ast_hash": "2b6b7bba902e4b766496dd21f4b4d0ba",
+    "mtime": 1797418352.160665,
+    "seen": 1797418406.3418791,
+    "ast_hash": "7aaf4839da3e688ff370c23833ccfbbe",
     "semantic_hash": ""
   },
   "src-tauri/src/git/branches.rs": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/git/commands.rs": {
-    "mtime": 1797324567.4170187,
-    "seen": 1797324580.971906,
-    "ast_hash": "16e9eb01aded4809060416a2d3b5ecff",
+    "mtime": 1797418352.1610487,
+    "seen": 1797418406.3418849,
+    "ast_hash": "8db39bae9b7f56abcd4d89817aff38ac",
     "semantic_hash": ""
   },
   "src-tauri/src/git/config.rs": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1797414378.6058252,
-    "seen": 1797414387.489593,
-    "ast_hash": "d389eec4f1f7e98bdac69a6723fffae5",
+    "mtime": 1797418352.1615388,
+    "seen": 1797418406.341908,
+    "ast_hash": "d17f22cc4fd3508653623652f1d5d7ca",
     "semantic_hash": ""
   },
   "src-tauri/src/main.rs": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/tests.rs": {
-    "mtime": 1797324566.2297997,
-    "seen": 1797324580.9719198,
-    "ast_hash": "5441a3805aeddf8b70b73537cff23190",
+    "mtime": 1797418413.9894285,
+    "seen": 1797418425.43581,
+    "ast_hash": "8fb92ca90ffe0225e67abc4e6eafd499",
     "semantic_hash": ""
   },
   "src-tauri/src/workspace.rs": {
@@ -180,128 +180,128 @@
     "semantic_hash": ""
   },
   "src-tauri/tauri.conf.json": {
-    "mtime": 1797232501.8931499,
-    "seen": 1797232756.105698,
-    "ast_hash": "23044676691da1ee4cf5745035b97ddc",
+    "mtime": 1797418259.0481348,
+    "seen": 1797418288.4653099,
+    "ast_hash": "3b8fa5adb3101dd2285fddaef51b2f93",
     "semantic_hash": ""
   },
   "src/bindings/Change.ts": {
-    "mtime": 1797414540.8140612,
-    "seen": 1797414550.4012659,
+    "mtime": 1797418417.050692,
+    "seen": 1797418425.435818,
     "ast_hash": "b564dcaa4f43ee98f18d3601f44f9953",
     "semantic_hash": ""
   },
   "src/bindings/Commit.ts": {
-    "mtime": 1797414540.7880945,
-    "seen": 1797414550.401267,
+    "mtime": 1797418417.0077753,
+    "seen": 1797418425.435819,
     "ast_hash": "3ad2847dba0e3827519e902d97f515b0",
     "semantic_hash": ""
   },
   "src/bindings/CommitDetail.ts": {
-    "mtime": 1797414540.7918723,
-    "seen": 1797414550.401267,
+    "mtime": 1797418417.0276282,
+    "seen": 1797418425.43582,
     "ast_hash": "f49a24fce17f0775324370d259d48591",
     "semantic_hash": ""
   },
   "src/bindings/DataPaths.ts": {
-    "mtime": 1797414542.7071412,
-    "seen": 1797414550.401268,
+    "mtime": 1797418420.4462814,
+    "seen": 1797418425.435821,
     "ast_hash": "04a5bc1ba27f34a61c354d9d24a455ed",
     "semantic_hash": ""
   },
   "src/bindings/FileStat.ts": {
-    "mtime": 1797414540.772534,
-    "seen": 1797414550.401268,
+    "mtime": 1797418417.004546,
+    "seen": 1797418425.435822,
     "ast_hash": "197aab961c5f22e3e45b587947bdbe47",
     "semantic_hash": ""
   },
   "src/bindings/FontList.ts": {
-    "mtime": 1797414540.7578008,
-    "seen": 1797414550.401269,
+    "mtime": 1797418416.9893875,
+    "seen": 1797418425.4358242,
     "ast_hash": "04d20738315408fc09f12e459de5cd59",
     "semantic_hash": ""
   },
   "src/bindings/Forecast.ts": {
-    "mtime": 1797414540.7784636,
-    "seen": 1797414550.401269,
+    "mtime": 1797418417.0235982,
+    "seen": 1797418425.4358249,
     "ast_hash": "7eadfb84c23f1f83844c33920b68871f",
     "semantic_hash": ""
   },
   "src/bindings/GitTool.ts": {
-    "mtime": 1797414540.7830942,
-    "seen": 1797414550.40127,
+    "mtime": 1797418417.0165565,
+    "seen": 1797418425.4358258,
     "ast_hash": "72c8f3286b25493ea7c9986e4dcb4798",
     "semantic_hash": ""
   },
   "src/bindings/Head.ts": {
-    "mtime": 1797414540.8178058,
-    "seen": 1797414550.40127,
+    "mtime": 1797418417.0545225,
+    "seen": 1797418425.435827,
     "ast_hash": "fc00d1a0364d542b3666fd858d30bbdf",
     "semantic_hash": ""
   },
   "src/bindings/Identity.ts": {
-    "mtime": 1797414540.7682087,
-    "seen": 1797414550.401272,
+    "mtime": 1797418417.0007083,
+    "seen": 1797418425.435829,
     "ast_hash": "fab25db2a4aa28785ba2b4ec9781469a",
     "semantic_hash": ""
   },
   "src/bindings/Lineage.ts": {
-    "mtime": 1797414540.763122,
-    "seen": 1797414550.401272,
+    "mtime": 1797418417.0125346,
+    "seen": 1797418425.43583,
     "ast_hash": "91699df534400c97d090fcf2cf0cfacc",
     "semantic_hash": ""
   },
   "src/bindings/LogEntry.ts": {
-    "mtime": 1797414540.7951422,
-    "seen": 1797414550.401273,
+    "mtime": 1797418417.0315015,
+    "seen": 1797418425.435832,
     "ast_hash": "8945e60d8fc2827f3efdcbc05f532808",
     "semantic_hash": ""
   },
   "src/bindings/Ref.ts": {
-    "mtime": 1797414540.8217952,
-    "seen": 1797414550.4012742,
+    "mtime": 1797418417.0585556,
+    "seen": 1797418425.4358342,
     "ast_hash": "17f6c15bb7ac56c5deb4e8812da94252",
     "semantic_hash": ""
   },
   "src/bindings/Remote.ts": {
-    "mtime": 1797414540.8059747,
-    "seen": 1797414550.4012742,
+    "mtime": 1797418417.0425909,
+    "seen": 1797418425.435835,
     "ast_hash": "bfb68a2d116310ab95fb45a5047ccfda",
     "semantic_hash": ""
   },
   "src/bindings/RemoteOpts.ts": {
-    "mtime": 1797414540.8099627,
-    "seen": 1797414550.401275,
+    "mtime": 1797418417.0465124,
+    "seen": 1797418425.4358358,
     "ast_hash": "3fd019a7d16a0a06eec7f3e17ffa9767",
     "semantic_hash": ""
   },
   "src/bindings/RepoInfo.ts": {
-    "mtime": 1797414540.8262756,
-    "seen": 1797414550.4012759,
+    "mtime": 1797418417.0625381,
+    "seen": 1797418425.435837,
     "ast_hash": "cb5fbc3a0957f4785b61b3cca5ed6b69",
     "semantic_hash": ""
   },
   "src/bindings/Snapshot.ts": {
-    "mtime": 1797414540.8299057,
-    "seen": 1797414550.4012759,
+    "mtime": 1797418417.0655298,
+    "seen": 1797418425.435839,
     "ast_hash": "80d33a40a7d3d5151109b0f720f5d15f",
     "semantic_hash": ""
   },
   "src/bindings/Stash.ts": {
-    "mtime": 1797414540.8339872,
-    "seen": 1797414550.4012768,
+    "mtime": 1797418417.068726,
+    "seen": 1797418425.43584,
     "ast_hash": "becd895ba5c79d45c1928e620df9e971",
     "semantic_hash": ""
   },
   "src/bindings/Submodule.ts": {
-    "mtime": 1797414540.8419125,
-    "seen": 1797414550.4012768,
+    "mtime": 1797418417.0715814,
+    "seen": 1797418425.435841,
     "ast_hash": "e2f79fcc0298d92d56fccae8976f791c",
     "semantic_hash": ""
   },
   "src/bindings/Worktree.ts": {
-    "mtime": 1797414540.8379061,
-    "seen": 1797414550.401278,
+    "mtime": 1797418417.0882692,
+    "seen": 1797418425.435842,
     "ast_hash": "7e8a1df7964fc9d202a1be65b893d07d",
     "semantic_hash": ""
   },
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/components/CommandLog.tsx": {
-    "mtime": 1797404393.2834222,
-    "seen": 1797404394.094313,
-    "ast_hash": "3d6fefb013854f5b2419d0132584ae5a",
+    "mtime": 1797418369.3486154,
+    "seen": 1797418406.34198,
+    "ast_hash": "2dc579e88f4f253093b778e02a0df39a",
     "semantic_hash": ""
   },
   "src/components/CommitInfo.tsx": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "src/components/RepoBar.tsx": {
-    "mtime": 1797238189.677044,
-    "seen": 1797238485.1800718,
-    "ast_hash": "b49663c31d12f11f4d4966068703fd78",
+    "mtime": 1797418018.3475153,
+    "seen": 1797418027.6134028,
+    "ast_hash": "f1cec264ed4167e64814f6453fd0dc2f",
     "semantic_hash": ""
   },
   "src/components/SchemePicker.tsx": {
@@ -450,15 +450,15 @@
     "semantic_hash": ""
   },
   "src/components/phosphor.ts": {
-    "mtime": 1797323304.468479,
-    "seen": 1797323314.491112,
-    "ast_hash": "5658de02e5a04592828785a7eb1e9803",
+    "mtime": 1797418352.1633787,
+    "seen": 1797418406.342032,
+    "ast_hash": "ba5dddc8db3bc2c3cbb017f58b7658ac",
     "semantic_hash": ""
   },
   "src/lib/api.ts": {
-    "mtime": 1797324571.365817,
-    "seen": 1797324580.971976,
-    "ast_hash": "d03b39630ec0b4b16cfe44a6d4a6a333",
+    "mtime": 1797418352.161754,
+    "seen": 1797418406.342039,
+    "ast_hash": "36db99bd28a4b4d16ef0b1ec72cef3e1",
     "semantic_hash": ""
   },
   "src/lib/ctx.ts": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "src/store/repos.ts": {
-    "mtime": 1797414378.6047895,
-    "seen": 1797414387.489654,
-    "ast_hash": "9bed75742ba55d7d01176f5d16e052d5",
+    "mtime": 1797418352.162324,
+    "seen": 1797418406.342091,
+    "ast_hash": "6d480826f9a3efa2bb381089c4147873",
     "semantic_hash": ""
   },
   "src/store/settings.ts": {
@@ -612,63 +612,63 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/branches.html": {
-    "mtime": 1797414354.3261824,
-    "seen": 1797414376.674946,
-    "ast_hash": "436e5ebe6d7ff6a4fdef7901ceca8971",
+    "mtime": 1797418284.25506,
+    "seen": 1797418288.4654899,
+    "ast_hash": "1b30d6c68b36c8c5c5430faf24650aa4",
     "semantic_hash": ""
   },
   ".hallmark/preview/changes-empty.html": {
-    "mtime": 1797414354.3237321,
-    "seen": 1797414376.674947,
-    "ast_hash": "6e7538b204b9c0053cfb476285664059",
+    "mtime": 1797418284.246178,
+    "seen": 1797418288.465492,
+    "ast_hash": "4475f83b4039253fa31d1900b2a1ef26",
     "semantic_hash": ""
   },
   ".hallmark/preview/changes.html": {
-    "mtime": 1797414354.3232067,
-    "seen": 1797414376.674948,
-    "ast_hash": "a2f411578d6f5b5ed1ee8e20fb5e4a09",
+    "mtime": 1797418284.2441294,
+    "seen": 1797418288.465494,
+    "ast_hash": "2a11d6054b2947cfbd63274530d43921",
     "semantic_hash": ""
   },
   ".hallmark/preview/conflict.html": {
-    "mtime": 1797414354.3271625,
-    "seen": 1797414376.674948,
-    "ast_hash": "74a534417d5822aa3851869c0ef9b084",
+    "mtime": 1797418284.258905,
+    "seen": 1797418288.465495,
+    "ast_hash": "a1aeaed6f62db8ab40dfcfec5745b6f0",
     "semantic_hash": ""
   },
   ".hallmark/preview/history.html": {
-    "mtime": 1797414354.3247187,
-    "seen": 1797414376.674952,
-    "ast_hash": "3c0deaaecf7cf30619e4a7b649ccefe5",
+    "mtime": 1797418284.2496548,
+    "seen": 1797418288.465503,
+    "ast_hash": "ee4b588096d338896694d2f072b96e0d",
     "semantic_hash": ""
   },
   ".hallmark/preview/home.html": {
-    "mtime": 1797414354.3322725,
-    "seen": 1797414376.6749709,
-    "ast_hash": "98a5f24892ee5b10a3986cb8c6b62fab",
+    "mtime": 1797418284.3078249,
+    "seen": 1797418288.465545,
+    "ast_hash": "7618b2e9706b812c8a321280e3f7a380",
     "semantic_hash": ""
   },
   ".hallmark/preview/index.html": {
-    "mtime": 1797414354.3228405,
-    "seen": 1797414376.6749718,
-    "ast_hash": "a2f411578d6f5b5ed1ee8e20fb5e4a09",
+    "mtime": 1797418284.2429645,
+    "seen": 1797418288.465547,
+    "ast_hash": "2a11d6054b2947cfbd63274530d43921",
     "semantic_hash": ""
   },
   ".hallmark/preview/settings.html": {
-    "mtime": 1797414354.337373,
-    "seen": 1797414376.674975,
-    "ast_hash": "e4fc9c6e3b131983a219c3b162f1e760",
+    "mtime": 1797418284.3274138,
+    "seen": 1797418288.465554,
+    "ast_hash": "b4b1389b684737b7d23a11e03098aedb",
     "semantic_hash": ""
   },
   ".hallmark/preview/stash.html": {
-    "mtime": 1797414354.3264189,
-    "seen": 1797414376.674976,
-    "ast_hash": "40ea3ac792d27f58d0c7e5b4709f77ee",
+    "mtime": 1797418284.2560499,
+    "seen": 1797418288.465556,
+    "ast_hash": "b77da94fa2805fd55f55f846905921d6",
     "semantic_hash": ""
   },
   ".hallmark/preview/submodules.html": {
-    "mtime": 1797414354.3266706,
-    "seen": 1797414376.674977,
-    "ast_hash": "fdcb37a26cf0a7181a67bbb362ac4a83",
+    "mtime": 1797418284.256967,
+    "seen": 1797418288.465558,
+    "ast_hash": "6d53ddf2fd10b22756c9fb2f2887b6ee",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "src/components/ChangesPane.tsx": {
-    "mtime": 1797404411.3403056,
-    "seen": 1797404423.244137,
-    "ast_hash": "aa1372d868ceac418747b450c404e04c",
+    "mtime": 1797418018.347295,
+    "seen": 1797418027.613386,
+    "ast_hash": "9f4f3a10e84c5c73b8faf0b4ac1c6690",
     "semantic_hash": ""
   },
   "src/components/ConflictPane.tsx": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "src/lib/menu.ts": {
-    "mtime": 1797414378.6060977,
-    "seen": 1797414387.489643,
-    "ast_hash": "459f7c865df469cc8bc9a6c310e899b1",
+    "mtime": 1797418018.347608,
+    "seen": 1797418027.613427,
+    "ast_hash": "ba5d2c289f724142172b14e13a52317a",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/submodule-repo.html": {
-    "mtime": 1797414354.3269129,
-    "seen": 1797414376.674976,
-    "ast_hash": "9da42107d441c2a03eef8634b0d6903a",
+    "mtime": 1797418284.258209,
+    "seen": 1797418288.465557,
+    "ast_hash": "a385dadaadbe22369878cb9cf7f5ecd8",
     "semantic_hash": ""
   },
   "src/components/FolderRow.tsx": {
@@ -894,8 +894,8 @@
     "semantic_hash": ""
   },
   "src/bindings/HomeHead.ts": {
-    "mtime": 1797414540.798993,
-    "seen": 1797414550.401271,
+    "mtime": 1797418417.0344682,
+    "seen": 1797418425.435828,
     "ast_hash": "2dc22ecaa80fc5420f02fb87fd257527",
     "semantic_hash": ""
   },
@@ -912,81 +912,81 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/home-a-clean.html": {
-    "mtime": 1797414354.3355396,
-    "seen": 1797414376.674953,
-    "ast_hash": "452404efa93870d81cd429448c844b10",
+    "mtime": 1797418284.320844,
+    "seen": 1797418288.465504,
+    "ast_hash": "84549cf19eaf31a5eb2320884af65e1e",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-a-conflict.html": {
-    "mtime": 1797414354.3356535,
-    "seen": 1797414376.674953,
-    "ast_hash": "0e505667b2dea0ea5b33885f0fbd4bce",
+    "mtime": 1797418284.3212879,
+    "seen": 1797418288.4655051,
+    "ast_hash": "ede54ee85bdb17f9d4ef017471df29a7",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-a-empty.html": {
-    "mtime": 1797414354.3361104,
-    "seen": 1797414376.674954,
-    "ast_hash": "0d4ca5f34e4d80cd1cb4c391ca65cb2a",
+    "mtime": 1797418284.3237815,
+    "seen": 1797418288.465507,
+    "ast_hash": "4237352cbf6e71dddb555a012cbd2cbf",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-a-fresh-feature.html": {
-    "mtime": 1797414354.3360138,
-    "seen": 1797414376.674954,
-    "ast_hash": "97ef182bdd64562486fc502a326ba5bc",
+    "mtime": 1797418284.3232725,
+    "seen": 1797418288.465508,
+    "ast_hash": "d4c8ef11ba4a15501a46001fa8646578",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-a-fresh-main.html": {
-    "mtime": 1797414354.3358922,
-    "seen": 1797414376.674955,
-    "ast_hash": "08d37bf6790b7e5e8be861bfaeae481e",
+    "mtime": 1797418284.3226464,
+    "seen": 1797418288.4655092,
+    "ast_hash": "3fad3e39b46b06a52a7e5d486395ae47",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-a-many.html": {
-    "mtime": 1797414354.3357773,
-    "seen": 1797414376.674955,
-    "ast_hash": "c09e127df0fb7c2ea5e300a1f6ae5966",
+    "mtime": 1797418284.3221848,
+    "seen": 1797418288.46551,
+    "ast_hash": "4ea0bac41083de266032a4eeb2d3bfe3",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-a-proposal.html": {
-    "mtime": 1797414354.3352978,
-    "seen": 1797414376.674956,
-    "ast_hash": "90271feae03ecae8e0ba2990590aabdf",
+    "mtime": 1797418284.3200781,
+    "seen": 1797418288.4655108,
+    "ast_hash": "37adb772809fbe5606dbf30ab0273b11",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-a.html": {
-    "mtime": 1797414354.3354235,
-    "seen": 1797414376.674957,
-    "ast_hash": "168316b7cbaed71692c762d155bb3080",
+    "mtime": 1797418284.3204834,
+    "seen": 1797418288.465513,
+    "ast_hash": "4c3462c82299cab52b90dd71660ade6e",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-empty.html": {
-    "mtime": 1797414354.332876,
-    "seen": 1797414376.674965,
-    "ast_hash": "5568a29923a2150c30de891cda8f8fb1",
+    "mtime": 1797418284.310522,
+    "seen": 1797418288.4655302,
+    "ast_hash": "a7477f90b6a0cb3763e1481f399d2afc",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-filter.html": {
-    "mtime": 1797414354.332508,
-    "seen": 1797414376.674965,
-    "ast_hash": "bd732486658ad7dbb4ddbfa7c4d7b096",
+    "mtime": 1797418284.3090148,
+    "seen": 1797418288.4655309,
+    "ast_hash": "1bdb6b77b8048816126a8ba8b1377c69",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-merging.html": {
-    "mtime": 1797414354.3327634,
-    "seen": 1797414376.6749692,
-    "ast_hash": "fec23001047c9ea348f6b320af5b6eb8",
+    "mtime": 1797418284.310106,
+    "seen": 1797418288.4655411,
+    "ast_hash": "003c85c3545409a7d760e1d631f85ff7",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-none.html": {
-    "mtime": 1797414354.3326418,
-    "seen": 1797414376.6749701,
-    "ast_hash": "92c56b82aecae23ce350be676e91421f",
+    "mtime": 1797418284.3096545,
+    "seen": 1797418288.4655418,
+    "ast_hash": "0d7ad04f2a517de693daf6e571147113",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-proposal.html": {
-    "mtime": 1797414354.332166,
-    "seen": 1797414376.6749709,
-    "ast_hash": "c62c8789a639b1f0ceb41f02c9b5bd6d",
+    "mtime": 1797418284.3073268,
+    "seen": 1797418288.4655428,
+    "ast_hash": "4976b921d58bfda800e936ee72a08ce6",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
@@ -1002,51 +1002,51 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/icons.html": {
-    "mtime": 1797414354.336236,
-    "seen": 1797414376.6749718,
-    "ast_hash": "db84e2a3e4777394eaec3939792ef19d",
+    "mtime": 1797418284.324224,
+    "seen": 1797418288.465546,
+    "ast_hash": "2610404e9123c1d88062cf5a5a866b80",
     "semantic_hash": ""
   },
   ".hallmark/preview/worktrees-add-taken.html": {
-    "mtime": 1797414354.329772,
-    "seen": 1797414376.6749818,
-    "ast_hash": "f5769377a2d3edcf1b566e819377e726",
+    "mtime": 1797418284.2684345,
+    "seen": 1797418288.465569,
+    "ast_hash": "1cdadcb485c3bafc26bebc60555a7352",
     "semantic_hash": ""
   },
   ".hallmark/preview/worktrees-add.html": {
-    "mtime": 1797414354.3294556,
-    "seen": 1797414376.6749818,
-    "ast_hash": "11f4284a707789811788eb85b3db8d0b",
+    "mtime": 1797418284.2675302,
+    "seen": 1797418288.46557,
+    "ast_hash": "1acd5704fbb57f2d5984e916a3b09bac",
     "semantic_hash": ""
   },
   ".hallmark/preview/worktrees-empty.html": {
-    "mtime": 1797414354.3284106,
-    "seen": 1797414376.674983,
-    "ast_hash": "0615bfa8fa69c77d4550d6974b30964b",
+    "mtime": 1797418284.2641027,
+    "seen": 1797418288.4655712,
+    "ast_hash": "dc1f0697b53750030fb598e8a47cb431",
     "semantic_hash": ""
   },
   ".hallmark/preview/worktrees-gone.html": {
-    "mtime": 1797414354.328632,
-    "seen": 1797414376.674983,
-    "ast_hash": "12500a54e0c93b2e6981bd8bf904e771",
+    "mtime": 1797418284.2650087,
+    "seen": 1797418288.465572,
+    "ast_hash": "f282b47c53217cef5f53e8975bac9ccb",
     "semantic_hash": ""
   },
   ".hallmark/preview/worktrees-loading.html": {
-    "mtime": 1797414354.328193,
-    "seen": 1797414376.674984,
-    "ast_hash": "d7955b5863e1b53be1a03f6c87f47d3f",
+    "mtime": 1797418284.263182,
+    "seen": 1797418288.465573,
+    "ast_hash": "0b3ae521471f0ed9fa6e7e831a4dfcee",
     "semantic_hash": ""
   },
   ".hallmark/preview/worktrees-remove.html": {
-    "mtime": 1797414354.3300312,
-    "seen": 1797414376.674984,
-    "ast_hash": "468084d76f3dcdaea6385958bb8d5afb",
+    "mtime": 1797418284.269692,
+    "seen": 1797418288.4655738,
+    "ast_hash": "c574083eee068e1431b381a74f7272ec",
     "semantic_hash": ""
   },
   ".hallmark/preview/worktrees.html": {
-    "mtime": 1797414354.3279521,
-    "seen": 1797414376.674985,
-    "ast_hash": "e4dcd6adba31c79f01b9f19e9356caf9",
+    "mtime": 1797418284.2620466,
+    "seen": 1797418288.465576,
+    "ast_hash": "0655655e32aa151075a7b14c6c9cb74c",
     "semantic_hash": ""
   },
   "src-tauri/src/git/worktrees.rs": {
@@ -1056,20 +1056,20 @@
     "semantic_hash": ""
   },
   "src/bindings/WorktreeCommit.ts": {
-    "mtime": 1797414540.8458688,
-    "seen": 1797414550.401278,
+    "mtime": 1797418417.0757985,
+    "seen": 1797418425.4358442,
     "ast_hash": "0e2d26c167bf3f9bc74bf53ca52f0bde",
     "semantic_hash": ""
   },
   "src/bindings/WorktreeFile.ts": {
-    "mtime": 1797414540.8512511,
-    "seen": 1797414550.401279,
+    "mtime": 1797418417.079842,
+    "seen": 1797418425.4358451,
     "ast_hash": "736bce2da06a32431c3057a68eba0ed9",
     "semantic_hash": ""
   },
   "src/bindings/WorktreeInfo.ts": {
-    "mtime": 1797414540.8548236,
-    "seen": 1797414550.40128,
+    "mtime": 1797418417.084,
+    "seen": 1797418425.4358459,
     "ast_hash": "562353186b9ef42a633bd076f03634da",
     "semantic_hash": ""
   },
@@ -1104,39 +1104,39 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/tabs-alone.html": {
-    "mtime": 1797414354.3313541,
-    "seen": 1797414376.674977,
-    "ast_hash": "ec8aef478f0eb0accb9cf5b79332cc17",
+    "mtime": 1797418284.2742379,
+    "seen": 1797418288.465559,
+    "ast_hash": "cbcbd6036c4c12512daaa46462bfe140",
     "semantic_hash": ""
   },
   ".hallmark/preview/tabs-drag-group.html": {
-    "mtime": 1797414354.3318117,
-    "seen": 1797414376.674978,
-    "ast_hash": "7c10e68d5c20b1a020f7d44e57a8f314",
+    "mtime": 1797418284.305799,
+    "seen": 1797418288.465562,
+    "ast_hash": "f4b6fd0d705de32d45eb7d7f03fa569e",
     "semantic_hash": ""
   },
   ".hallmark/preview/tabs-drag-sub.html": {
-    "mtime": 1797414354.332051,
-    "seen": 1797414376.674979,
-    "ast_hash": "dd4842e1e89ecb64fdeaac83ee178702",
+    "mtime": 1797418284.3065925,
+    "seen": 1797418288.4655628,
+    "ast_hash": "a821de263f11e898ddb6f50c9b5cdae4",
     "semantic_hash": ""
   },
   ".hallmark/preview/tabs-drag.html": {
-    "mtime": 1797414354.3315895,
-    "seen": 1797414376.6749802,
-    "ast_hash": "7a6dc92376bfddfde6b548997eb9cdee",
+    "mtime": 1797418284.2748718,
+    "seen": 1797418288.465564,
+    "ast_hash": "24ced76205bb2b03a2069b441f913d4f",
     "semantic_hash": ""
   },
   ".hallmark/preview/tabs-head.html": {
-    "mtime": 1797414354.3306227,
-    "seen": 1797414376.6749802,
-    "ast_hash": "2fc612f15a88fa73d228ef6cbf2d3491",
+    "mtime": 1797418284.271187,
+    "seen": 1797418288.465565,
+    "ast_hash": "122010aa0bf4423249691df87e7e592d",
     "semantic_hash": ""
   },
   ".hallmark/preview/tabs.html": {
-    "mtime": 1797414354.3303463,
-    "seen": 1797414376.674981,
-    "ast_hash": "c00e169b83b4f4371797df8090bebcea",
+    "mtime": 1797418284.2705588,
+    "seen": 1797418288.465568,
+    "ast_hash": "27d51eee99261fa1c1f23ed24134ee8b",
     "semantic_hash": ""
   },
   "src/components/logos.ts": {
@@ -1158,86 +1158,86 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/tabs-collapsed.html": {
-    "mtime": 1797414354.3308618,
-    "seen": 1797414376.674978,
-    "ast_hash": "3d52aab53da3f2148dd56330c126e17d",
+    "mtime": 1797418284.272462,
+    "seen": 1797418288.46556,
+    "ast_hash": "142a920588261228fc7013376fbb7fb6",
     "semantic_hash": ""
   },
   ".hallmark/preview/tabs-two.html": {
-    "mtime": 1797414354.3311214,
-    "seen": 1797414376.674981,
-    "ast_hash": "6b44e65879bf70ee58378e47f18fc97c",
+    "mtime": 1797418284.273488,
+    "seen": 1797418288.465566,
+    "ast_hash": "19e42a0ef7bc61dcb0b419cc44c62688",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-drop.html": {
-    "mtime": 1797414354.3332298,
-    "seen": 1797414376.674957,
-    "ast_hash": "b48fda130c153c621bc5cf3f8b58465b",
+    "mtime": 1797418284.3120065,
+    "seen": 1797418288.465514,
+    "ast_hash": "9557ceb1c83f8fb741faffd18bdaded6",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-known.html": {
-    "mtime": 1797414354.3340826,
-    "seen": 1797414376.6749592,
-    "ast_hash": "2b2c1c3bce144ba0594e41290421d84e",
+    "mtime": 1797418284.3150942,
+    "seen": 1797418288.465518,
+    "ast_hash": "99d388f7e502f8d1fbd3b1275bbb9ff5",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-not-repo.html": {
-    "mtime": 1797414354.334423,
-    "seen": 1797414376.67496,
-    "ast_hash": "784de6f10de2135318d4f310d9fdc267",
+    "mtime": 1797418284.3162,
+    "seen": 1797418288.4655201,
+    "ast_hash": "63b4ddfe3fefced839480a1dc2701ed0",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-own.html": {
-    "mtime": 1797414354.3339505,
-    "seen": 1797414376.6749609,
-    "ast_hash": "8b2d0342b24df37e43293f555b7e9000",
+    "mtime": 1797418284.3147204,
+    "seen": 1797418288.4655209,
+    "ast_hash": "a38ed121330f43d8ff7f47af14dd621d",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-proposal.html": {
-    "mtime": 1797414354.3329978,
-    "seen": 1797414376.6749609,
-    "ast_hash": "1307abd5b7ec3acfb86019d0335d6138",
+    "mtime": 1797418284.3109732,
+    "seen": 1797418288.465523,
+    "ast_hash": "f68f974b52a4bffd3135a29b72987d15",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add.html": {
-    "mtime": 1797414354.3331237,
-    "seen": 1797414376.674964,
-    "ast_hash": "866df6a677b55fedeb95ee4226a31771",
+    "mtime": 1797418284.3117015,
+    "seen": 1797418288.4655292,
+    "ast_hash": "80abce332468d99ceb0aad988700fc93",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-inside.html": {
-    "mtime": 1797414354.3333366,
-    "seen": 1797414376.6749592,
-    "ast_hash": "4b609af65e8060efb6896816401d1504",
+    "mtime": 1797418284.3122756,
+    "seen": 1797418288.465517,
+    "ast_hash": "389dcf42d4a627fc4a5e5c49c0aae314",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-many.html": {
-    "mtime": 1797414354.3342054,
-    "seen": 1797414376.67496,
-    "ast_hash": "ee5b14c80c73679ddcc315eec162a719",
+    "mtime": 1797418284.315375,
+    "seen": 1797418288.4655192,
+    "ast_hash": "4093da7932534b3a3656239bebfc59c0",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-review.html": {
-    "mtime": 1797414354.3343148,
-    "seen": 1797414376.6749618,
-    "ast_hash": "e458b0c22db1717d976c864e4b86530d",
+    "mtime": 1797418284.315719,
+    "seen": 1797418288.465524,
+    "ast_hash": "65ac7374273e401ebe05b775f2ee44f0",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-sub.html": {
-    "mtime": 1797414354.33382,
-    "seen": 1797414376.674964,
-    "ast_hash": "29db2bebb6d58ff46f2c1fdd950d0aff",
+    "mtime": 1797418284.314257,
+    "seen": 1797418288.465528,
+    "ast_hash": "3c25167c6a3da7c7ebf900d1263c7e3a",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-inside-form.html": {
-    "mtime": 1797414354.333469,
-    "seen": 1797414376.674958,
-    "ast_hash": "bcebb0fd01b7dad0463f377b19afa8fd",
+    "mtime": 1797418284.3132174,
+    "seen": 1797418288.465515,
+    "ast_hash": "452373139518020b4dc1c5f7d051ec0d",
     "semantic_hash": ""
   },
   "src/bindings/Probe.ts": {
-    "mtime": 1797414540.8023813,
-    "seen": 1797414550.401273,
+    "mtime": 1797418417.0385551,
+    "seen": 1797418425.435833,
     "ast_hash": "afc44bbc1e41e5f504710ad130946e14",
     "semantic_hash": ""
   },
@@ -1278,51 +1278,51 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-sub-ask.html": {
-    "mtime": 1797414354.333699,
-    "seen": 1797414376.674963,
-    "ast_hash": "3490a341fd28377478aab2a0f8b5994e",
+    "mtime": 1797418284.313836,
+    "seen": 1797418288.465525,
+    "ast_hash": "d668554739ad7e78387513fa9c63affe",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-add-sub-drop.html": {
-    "mtime": 1797414354.3335836,
-    "seen": 1797414376.674963,
-    "ast_hash": "8bf384648a868e9db35fe6f324a99089",
+    "mtime": 1797418284.313538,
+    "seen": 1797418288.465526,
+    "ast_hash": "24b9bea8797d1a8136d9d4eec1e32f99",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-menu-edit.html": {
-    "mtime": 1797414354.335055,
-    "seen": 1797414376.674966,
-    "ast_hash": "7ff56e22f75a6bd48d82060823f9d72e",
+    "mtime": 1797418284.318557,
+    "seen": 1797418288.465534,
+    "ast_hash": "3a7612339bb96a3a288b62bccbb5a130",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-menu-gone.html": {
-    "mtime": 1797414354.334934,
-    "seen": 1797414376.674967,
-    "ast_hash": "f9c989fa6c6168b495d5c61088127549",
+    "mtime": 1797418284.3182216,
+    "seen": 1797418288.465535,
+    "ast_hash": "15fe12c9abdc17213d65c8170bc2301e",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-menu-proposal.html": {
-    "mtime": 1797414354.3345428,
-    "seen": 1797414376.674967,
-    "ast_hash": "8e6822c6b7335b441654da89ff830640",
+    "mtime": 1797418284.316976,
+    "seen": 1797418288.465536,
+    "ast_hash": "a7c4e7d8d6b3abbc2cf10ddac900b409",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-menu-remove.html": {
-    "mtime": 1797414354.3351755,
-    "seen": 1797414376.674968,
-    "ast_hash": "ede9ac239839dbcd3aa608fe92faed64",
+    "mtime": 1797418284.319542,
+    "seen": 1797418288.465537,
+    "ast_hash": "06e90e3b1905f54351e00d1c96ffbcd5",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-menu-sub.html": {
-    "mtime": 1797414354.3348129,
-    "seen": 1797414376.674968,
-    "ast_hash": "f458074ac74881da8ed53397c4acefa8",
+    "mtime": 1797418284.3178892,
+    "seen": 1797418288.465538,
+    "ast_hash": "d363ae47cb6a757c6bc5a596867e426c",
     "semantic_hash": ""
   },
   ".hallmark/preview/home-menu.html": {
-    "mtime": 1797414354.3346837,
-    "seen": 1797414376.6749692,
-    "ast_hash": "4ae61f8ff55c816125e5671af3c84a2a",
+    "mtime": 1797418284.3174145,
+    "seen": 1797418288.4655402,
+    "ast_hash": "3ef222e13d717320b6865b8025c3f4bd",
     "semantic_hash": ""
   },
   "src/lib/recent.ts": {
@@ -1374,44 +1374,44 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/actions-filter.html": {
-    "mtime": 1797414354.3369107,
-    "seen": 1797414376.674944,
-    "ast_hash": "ab1be600ed4a6039eb2428cdbad0a582",
+    "mtime": 1797418284.3265007,
+    "seen": 1797418288.465485,
+    "ast_hash": "037bfdcac7bd0fe25d47ee2ecf14ccdf",
     "semantic_hash": ""
   },
   ".hallmark/preview/actions-home.html": {
-    "mtime": 1797414354.337043,
-    "seen": 1797414376.674944,
-    "ast_hash": "b2ae3a3b483060a01f7ab91fe84dae04",
+    "mtime": 1797418284.3268054,
+    "seen": 1797418288.465487,
+    "ast_hash": "f7e5913f7a85ec4f2e3f6402ad7f5cc7",
     "semantic_hash": ""
   },
   ".hallmark/preview/actions-proposal.html": {
-    "mtime": 1797414354.3363426,
-    "seen": 1797414376.674945,
-    "ast_hash": "8c8d5261b1a3b88139202a2f395cf7f4",
+    "mtime": 1797418284.324672,
+    "seen": 1797418288.465488,
+    "ast_hash": "6a6c694e31225c1f9c1f3cd3ccf60cdb",
     "semantic_hash": ""
   },
   ".hallmark/preview/actions.html": {
-    "mtime": 1797414354.3366218,
-    "seen": 1797414376.674946,
-    "ast_hash": "55e3ef5ee2ccae458bc9cb64950f540f",
+    "mtime": 1797418284.3257232,
+    "seen": 1797418288.465489,
+    "ast_hash": "3a5cf2e881b2a88b4465d73bd73b7a6f",
     "semantic_hash": ""
   },
   ".hallmark/preview/merge-blocked.html": {
-    "mtime": 1797414354.3276916,
-    "seen": 1797414376.674974,
-    "ast_hash": "5dea19f7125c5a5a95adaf0c76882959",
+    "mtime": 1797418284.2608447,
+    "seen": 1797418288.4655519,
+    "ast_hash": "c123fab6a033a55dcdfbd7ccf10bc5cd",
     "semantic_hash": ""
   },
   ".hallmark/preview/pull-blocked.html": {
-    "mtime": 1797414354.3274193,
-    "seen": 1797414376.674975,
-    "ast_hash": "f84a29923656e4d8122d3b9226e6ca78",
+    "mtime": 1797418284.259832,
+    "seen": 1797418288.4655528,
+    "ast_hash": "9067473dcd430389654c3c2c1cba7999",
     "semantic_hash": ""
   },
   ".hallmark/preview/app-icon.png": {
-    "mtime": 1797414354.2981813,
-    "seen": 1797414376.674989,
+    "mtime": 1797418284.1735206,
+    "seen": 1797418288.465585,
     "ast_hash": "a429d400508b06a7b803a8e79c95e618",
     "semantic_hash": ""
   },
@@ -1422,21 +1422,21 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/changes-with-file.html": {
-    "mtime": 1797414354.3234987,
-    "seen": 1797414376.674947,
-    "ast_hash": "f5e1f8feb27c06406b51a55c2c520afd",
+    "mtime": 1797418284.245364,
+    "seen": 1797418288.465493,
+    "ast_hash": "a8eb5308f26477a4790cdcc50c065d77",
     "semantic_hash": ""
   },
   ".hallmark/preview/log-output-fail.html": {
-    "mtime": 1797414354.3244405,
-    "seen": 1797414376.674973,
-    "ast_hash": "6c57047049387a3b05b448a4d1792f7f",
+    "mtime": 1797418284.2487004,
+    "seen": 1797418288.465548,
+    "ast_hash": "dcc32f109f5543e189b1ebd3da8b0ad9",
     "semantic_hash": ""
   },
   ".hallmark/preview/log-output.html": {
-    "mtime": 1797414354.3239765,
-    "seen": 1797414376.674973,
-    "ast_hash": "ab16970d0c02ceda0898dec5de5ac3d9",
+    "mtime": 1797418284.2472253,
+    "seen": 1797418288.4655502,
+    "ast_hash": "a45ff03f0f59bb7c38d82a57ca2ab5b4",
     "semantic_hash": ""
   },
   "src/lib/logOut.ts": {
@@ -1452,14 +1452,14 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/log-who-nyct.html": {
-    "mtime": 1797414354.3242092,
-    "seen": 1797414376.674974,
-    "ast_hash": "bd81473f38c229175088ea82e8faa8e5",
+    "mtime": 1797418284.2480454,
+    "seen": 1797418288.4655511,
+    "ast_hash": "7bffdc413355b32565e6682bea17a42a",
     "semantic_hash": ""
   },
   "src/bindings/By.ts": {
-    "mtime": 1797414540.7539914,
-    "seen": 1797414550.401265,
+    "mtime": 1797418417.0196598,
+    "seen": 1797418425.435816,
     "ast_hash": "f23567e7263a61ef284d61149dcf23d7",
     "semantic_hash": ""
   },
@@ -1488,9 +1488,9 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/home-list.html": {
-    "mtime": 1797414354.3323903,
-    "seen": 1797414376.674966,
-    "ast_hash": "625a5c905ef8bc7d9413e37126fb1524",
+    "mtime": 1797418284.3085968,
+    "seen": 1797418288.4655318,
+    "ast_hash": "0f4e684f6c47e3f4fc6e8cab32dbe234",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -1506,33 +1506,33 @@
     "semantic_hash": ""
   },
   ".hallmark/preview/graph-busy.html": {
-    "mtime": 1797414354.3259628,
-    "seen": 1797414376.6749492,
-    "ast_hash": "1c09f336ed4c686d84d4be62652769da",
+    "mtime": 1797418284.2542355,
+    "seen": 1797418288.465497,
+    "ast_hash": "e9b45160db21da1f5b7194e88c58bc8d",
     "semantic_hash": ""
   },
   ".hallmark/preview/graph-filter.html": {
-    "mtime": 1797414354.3257103,
-    "seen": 1797414376.67495,
-    "ast_hash": "cdd33fab1c4e85832350f94e064cf182",
+    "mtime": 1797418284.2530825,
+    "seen": 1797418288.4654982,
+    "ast_hash": "daee2c06e1f4688cfeec58b72bac83fe",
     "semantic_hash": ""
   },
   ".hallmark/preview/graph-head.html": {
-    "mtime": 1797414354.3254108,
-    "seen": 1797414376.67495,
-    "ast_hash": "adc6126591b1bfd5b080a06d205c2605",
+    "mtime": 1797418284.2519526,
+    "seen": 1797418288.465499,
+    "ast_hash": "3c93086817e97bb431176fc5fd4689aa",
     "semantic_hash": ""
   },
   ".hallmark/preview/graph-proposal.html": {
-    "mtime": 1797414354.32484,
-    "seen": 1797414376.6749508,
-    "ast_hash": "65a26e1efbff1a96f6408c726573deef",
+    "mtime": 1797418284.2502291,
+    "seen": 1797418288.4655008,
+    "ast_hash": "d30dde787dbce0a4fc590c80fdeddf19",
     "semantic_hash": ""
   },
   ".hallmark/preview/graph.html": {
-    "mtime": 1797414354.325123,
-    "seen": 1797414376.6749508,
-    "ast_hash": "821be88bf312a292061594ac31feeed5",
+    "mtime": 1797418284.2512083,
+    "seen": 1797418288.465502,
+    "ast_hash": "6e8744c9ebba9f0844431a70d7ecec36",
     "semantic_hash": ""
   },
   "tests/graph.test.ts": {
