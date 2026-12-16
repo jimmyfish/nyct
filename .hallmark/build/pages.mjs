@@ -324,7 +324,7 @@ export function submodules({ screen = "submodules", bar = strip("platform") } = 
       <span class="c-end">${x.state ? `<span class="sub-flag">${ic("circle-alert")}<span class="visually-hidden">Needs a fix</span></span>` : badges(x)}</span>
     </button></div>`;
   const group = (label, list) => list.length ? `<div class="row group" data-ctx="grp-subs"><span class="group-name">${label}</span><span class="count">${list.length}</span></div>\n    ${list.map(row).join("\n    ")}` : "";
-  const sidebar = `  <div class="side-head"><h2>Submodules</h2><span class="side-acts" data-menu-host><button type="button" class="btn btn--quiet side-btn" aria-haspopup="menu" aria-expanded="false" data-menu="subs-all">${ic("layers")}All ${subs.length}${ic("chevron-down")}</button>
+  const sidebar = `  <div class="side-head"><h2>Submodules</h2><span class="side-acts" data-menu-host><button type="button" class="icon-btn" title="Read the submodules again (⌘R)" aria-label="Read the submodules again">${ic("refresh-cw")}</button><button type="button" class="btn btn--quiet side-btn" aria-haspopup="menu" aria-expanded="false" data-menu="subs-all">${ic("layers")}All ${subs.length}${ic("chevron-down")}</button>
     <div class="menu" id="menu-subs-all" role="menu" hidden>
       <button type="button" role="menuitem">${ic("undo-2")}Check out every recorded commit</button>
       <button type="button" role="menuitem">${ic("cloud-download")}Fetch every submodule</button>

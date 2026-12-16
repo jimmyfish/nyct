@@ -119,7 +119,8 @@ export type Slice<A> = (set: Set, get: Get) => A;
 /** RepoActions (store/repos.ts) is the core every other slice may call:
  *  - act(root, label, fn): runs a write with busy set, then refresh(root); a thrown git error becomes a Notice
  *    and act resolves to undefined. Every write in every slice goes through act.
- *  - refresh(root): snapshot, log, submodules (when read before), worktrees (when read before) and the command log, together.
+ *  - refresh(root, withSubmodules?): snapshot, log, worktrees (when read before) and the command log, together; the
+ *    submodules only with withSubmodules or before their first read.
  *  - patchRepo(root, fn): an immutable update of one RepoState.
  *  - openDialog(kind, arg?) for the active tab, closeDialog()
  *  - notify(notice), openCtx(x, y, items), closeCtx(), openRepo(path, parent?), setView(root, view), openSettings(section?)

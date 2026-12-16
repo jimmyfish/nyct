@@ -198,6 +198,9 @@ export function SubmodulesPane({ root }: { root: string }) {
       <div className="side-head">
         <h2>Submodules</h2>
         <span className="side-acts">
+          <button type="button" className="icon-btn" title="Read the submodules again (⌘R)" aria-label="Read the submodules again" onClick={() => void st.loadSubmodules(root)}>
+            <Icon name="refresh-cw" />
+          </button>
           <button type="button" className="btn btn--quiet side-btn" aria-haspopup="menu" disabled={!list.length} onClick={(e) => ctxBelow(e.currentTarget, allItems)}>
             <Icon name="layers" />
             All {list.length}

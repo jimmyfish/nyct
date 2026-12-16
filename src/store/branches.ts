@@ -75,7 +75,11 @@ export const branchActions: Slice<BranchActions> = (set, get) => {
       const remote = snap?.refs.some((r) => r.kind === "remote" && r.name === name) && !snap.refs.some((r) => r.kind === "local" && r.name === name);
       // git switch makes a local branch that tracks origin/x when given x
       const target = remote ? splitRemote(name, snap?.remotes ?? []).branch : name;
-      return done(root, `Switch to ${target}`, () => api.switchBranch(root, target, get().settings.submodules.updateOnSwitch));
+      // another branch can carry another .gitmodules and other recorded commits
+      return done(root, `Switch to ${target}`, () => api.switchBranch(root, target, get().settings.submodules.updateOnSwitch)).then(async (ok) => {
+        if (ok) await get().loadSubmodules(root);
+        return ok;
+      });
     },
     createBranch: (root, name, start) => done(root, `Create ${name}`, () => api.createBranch(root, name, start)),
     renameBranch: async (root, old, name) => {

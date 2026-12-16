@@ -57,7 +57,7 @@ export function runMenu(id: string) {
       requestAnimationFrame(() => window.dispatchEvent(new CustomEvent("nyct:filter")));
       break;
     case "refresh":
-      void st.refresh(root);
+      void st.refresh(root, true);
       break;
     case "new-branch":
       st.openDialog("new-branch");

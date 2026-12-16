@@ -31,8 +31,9 @@ export type RepoActions = {
    *  of the group's submodules is active makes the head the active tab */
   foldGroup: (head: string, folded: boolean) => void;
   setView: (root: string, view: View) => void;
-  /** snapshot, log, submodules, worktrees (once read) and the command log, together */
-  refresh: (root: string) => Promise<void>;
+  /** snapshot, log, worktrees (once read) and the command log, together; the submodules too only with
+   *  withSubmodules (opening the tab, View > Refresh), since their list rarely changes */
+  refresh: (root: string, withSubmodules?: boolean) => Promise<void>;
   /** a write: queued behind any other, busy set while it runs, then refresh(root). A thrown git error becomes a
    *  Notice and act resolves to undefined */
   act: <T>(root: string, label: string, fn: () => Promise<T>) => Promise<T | undefined>;
@@ -192,7 +193,7 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
       };
     });
     get().saveWorkspace();
-    await get().refresh(root);
+    await get().refresh(root, true);
     return root;
   }
 
@@ -309,16 +310,18 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
       if (view === "worktrees" && get().repos[root].worktrees === null) void get().loadWorktrees(root);
     },
 
-    refresh: async (root) => {
+    refresh: async (root, withSubmodules = false) => {
       if (!get().repos[root]) return;
       const n = (reads.get(root) ?? 0) + 1;
       reads.set(root, n);
       get().patchRepo(root, () => ({ loading: true }));
-      // .gitmodules is not in the snapshot, so the list is simply asked for; a repository without one gives []
+      // the submodules only when asked (open, View > Refresh) or before their first read; a repository without
+      // .gitmodules gives [] without running git
+      const subsRead = withSubmodules || get().repos[root].submodules === null ? api.submodules(root) : Promise.resolve(null);
       const snapRead = api.snapshot(root);
       // the worktrees only once their view has read them, counted against the snapshot's default branch
       const wtRead = get().repos[root].worktrees !== null ? snapRead.then((s) => api.worktrees(root, s.default_branch)) : Promise.resolve(null);
-      const [snap, log, subs, wts] = await Promise.allSettled([snapRead, api.log(root), api.submodules(root), wtRead]);
+      const [snap, log, subs, wts] = await Promise.allSettled([snapRead, api.log(root), subsRead, wtRead]);
       void get().refreshLog();
       if (reads.get(root) !== n || !get().repos[root]) return;
       if (snap.status === "rejected") {
@@ -329,7 +332,7 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
         snap: snap.value,
         // an unborn branch has no log to read
         log: log.status === "fulfilled" ? log.value : snap.value.head.unborn ? [] : r.log,
-        submodules: subs.status === "fulfilled" ? subs.value : (r.submodules ?? []),
+        submodules: subs.status === "fulfilled" && subs.value ? subs.value : (r.submodules ?? (subs.status === "rejected" ? [] : null)),
         ...(wts.status === "fulfilled" && wts.value
           ? { worktrees: wts.value, worktreesView: { ...r.worktreesView, selected: pickWorktree(wts.value, r.worktreesView.selected), error: null } }
           : {}),

@@ -91,7 +91,7 @@ function Pane({ repo }: { repo: RepoState }) {
             <strong>Couldn't read {repo.name}</strong>
             <span className="msg">{repo.error}</span>
             <div className="actions">
-              <button type="button" className="btn" onClick={() => void useStore.getState().refresh(repo.root)}>
+              <button type="button" className="btn" onClick={() => void useStore.getState().refresh(repo.root, true)}>
                 <Icon name="refresh-cw" />
                 Try again
               </button>

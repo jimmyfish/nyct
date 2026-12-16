@@ -1,5 +1,5 @@
 // Submodules: the superproject's list (RepoState.submodules), the one picked, and the writes. Every write runs
-// through the core act, so it shows as busy and the list is read again after.
+// through the core act, so it shows as busy; the list is read again after it, since act's refresh skips it.
 import { api, errText } from "../lib/api";
 import type { RemoteOpts, Submodule } from "../types";
 import type { Slice } from "./types";
@@ -45,10 +45,12 @@ export const submoduleActions: Slice<SubmoduleActions> = (_set, get) => ({
   recordSubmodules: async (root, paths) => {
     if (!paths.length) return;
     await get().act(root, paths.length === 1 ? `Record ${paths[0]}` : `Record ${plural(paths.length, "submodule")}`, () => api.submoduleRecord(root, paths));
+    await get().loadSubmodules(root);
   },
   updateSubmodules: async (root, paths) => {
     if (!paths.length) return;
     await get().act(root, paths.length === 1 ? `Check out the recorded commit in ${paths[0]}` : `Check out ${plural(paths.length, "recorded commit")}`, () => api.submoduleUpdate(root, paths));
+    await get().loadSubmodules(root);
   },
   syncSubmodules: async (root, paths, op) => {
     if (!paths.length) return;
@@ -59,5 +61,6 @@ export const submoduleActions: Slice<SubmoduleActions> = (_set, get) => ({
     await get().act(root, paths.length === 1 ? `${verb} ${paths[0]}` : `${verb} ${plural(paths.length, "submodule")}`, async () => {
       for (const p of paths) await api.remote(subRoot(root, p), op, opts);
     });
+    await get().loadSubmodules(root);
   },
 });

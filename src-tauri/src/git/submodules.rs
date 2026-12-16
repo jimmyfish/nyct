@@ -38,7 +38,11 @@ struct Declared {
 
 /// .gitmodules in declaration order; empty when the file is not there.
 fn declared(repo: &str) -> Vec<Declared> {
-    // exit 1: no .gitmodules, or no matching key
+    // no file, no git call: a repository without submodules leaves no failed line in the command log
+    if !abs_path(repo, ".gitmodules").exists() {
+        return vec![];
+    }
+    // exit 1: no matching key
     let out = run_code(repo, &["config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.(path|url)$"]).map(|(_, o)| o).unwrap_or_default();
     let mut v: Vec<Declared> = vec![];
     for l in out.lines() {
