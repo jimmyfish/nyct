@@ -16,7 +16,7 @@ const tint = (n) => `--fg: var(--proj-${n}-fg); --bg: var(--proj-${n}-bg)`;
 // Home before the add: ledger-api is the one not on it yet
 const HOME = [R.platform, R.mailer, R.cart];
 const NEW = R.ledger, SUB = R["ui-kit"], PARENT = R.platform;
-// the tile's mark, the same on Home, the strip and here: a submodule the workflow mark; every top-level repository the
+// the tile's mark, the same on Home, the strip and here: a submodule the tree-structure mark; every top-level repository the
 // logo of its main remote's host (lib/host.ts), the folder mark when the host is unknown (home-pages.mjs REPOS.icon)
 const mark = (r) => r.icon;
 // a folder that is not a repository, the one made-up path on these screens
@@ -105,7 +105,7 @@ function subAsk({ id = "ar-sub" } = {}) {
   const opt = (x, checked, title, line) => `<label class="ar-opt"><input type="radio" name="${id}-which"${checked ? " checked" : ""}><span class="proj-tile" style="${tint(x.tile)}">${ic(mark(x))}</span><span class="ar-opt-text"><strong>${title}</strong><span>${line}</span></span></label>`;
   return `<div class="backdrop" id="${id}" hidden>
   <div class="dialog ask ar" role="dialog" aria-modal="true" aria-labelledby="${id}-h">
-    <header class="ask-head"><span class="ask-badge">${ic("layers")}</span><div><h3 id="${id}-h">${esc(SUB.name)} is a submodule of ${esc(PARENT.name)}</h3><p>Add just ${esc(SUB.name)}, or ${esc(PARENT.name)}, the repository it sits in?</p></div></header>
+    <header class="ask-head"><span class="ask-badge">${ic("tree-structure")}</span><div><h3 id="${id}-h">${esc(SUB.name)} is a submodule of ${esc(PARENT.name)}</h3><p>Add just ${esc(SUB.name)}, or ${esc(PARENT.name)}, the repository it sits in?</p></div></header>
     <fieldset class="ar-which"><legend class="visually-hidden">What to add</legend>
       ${opt(SUB, true, `Just ${esc(SUB.name)}`, `${esc(SUB.root)}. Its own tab, grouped with ${esc(PARENT.name)}’s when both are open`)}
       ${opt(PARENT, false, esc(PARENT.name), `${esc(PARENT.root)}. ${esc(SUB.name)} and its other submodules show under its Submodules`)}
@@ -132,7 +132,7 @@ function listDialog({ id = "ar-list" } = {}) {
           <label class="ar-item-name" for="${rid}">${esc(x.r.name)}<span class="ar-item-kind">${esc(x.kind)}</span></label>
           <code class="ar-item-where" id="${rid}-w">${esc(x.r.root)}</code>
           <span class="ar-item-meta">${ic("git-branch")}${esc(x.r.branch)}</span>
-          ${x.r === SUB ? `<span class="ar-item-meta ar-item-ask">${ic("layers")}A submodule of ${esc(PARENT.name)}. Add <span class="seg ar-seg" role="group" aria-label="What to add for ${esc(SUB.name)}"><button type="button" aria-pressed="true">just ${esc(SUB.name)}</button><button type="button" aria-pressed="false">${esc(PARENT.name)}</button></span></span>` : ""}
+          ${x.r === SUB ? `<span class="ar-item-meta ar-item-ask">${ic("tree-structure")}A submodule of ${esc(PARENT.name)}. Add <span class="seg ar-seg" role="group" aria-label="What to add for ${esc(SUB.name)}"><button type="button" aria-pressed="true">just ${esc(SUB.name)}</button><button type="button" aria-pressed="false">${esc(PARENT.name)}</button></span></span>` : ""}
           <span class="ar-item-meta">Commits as ${esc(ME.author)}, your global identity</span>
         </div>
         <button type="button" class="icon-btn ar-review" aria-label="Review and edit ${esc(x.r.name)}" title="Review and edit" data-open="ar-review">${ic("file-pen-line")}</button>
@@ -202,7 +202,7 @@ ${FLOWS.map(([h, line, list], i) => `    <section class="prop-sec" aria-labelled
         <ul class="prop-list" data-tone="kept">
           ${item("folder-git-2", "A repository’s folder", "That repository.")}
           ${item("folder", "A folder inside one", "The repository it sits in, as git finds it from there.")}
-          ${item("layers", "A submodule", "Asked first, dropped or picked: just the submodule, or the repository it sits in. In the list, on its row.")}
+          ${item("tree-structure", "A submodule", "Asked first, dropped or picked: just the submodule, or the repository it sits in. In the list, on its row.")}
           ${item("circle-alert", "Anything else", "Nothing. Said while dragging, and a row that cannot be ticked in the list.")}
         </ul>
       </div>
@@ -213,7 +213,8 @@ ${FLOWS.map(([h, line, list], i) => `    <section class="prop-sec" aria-labelled
           ${item("check", "Review", "The connection form: “n of N”, Review the next one, Back to the list.")}
           ${item("check", "The colours", "connColors.ts and its ColorPicker: the eight --proj-N tokens nyct has today.")}
           ${item("check", "Identity here", "nyct’s own Settings switch, and its identity commands.")}
-          ${item("logo-github", "Host logos everywhere", "Every top-level repository shows its host’s logo on Home, its tab and here; a submodule the workflow mark.")}
+          ${item("logo-github", "Host logos everywhere", "Every top-level repository shows its host’s logo on Home, its tab and here; a submodule the tree-structure mark.")}
+          ${item("plugs-connected", "A superproject on no known host", "Its tile is the plugs-connected mark; any other repository on no known host keeps the folder.")}
         </ul>
       </div>
     </section>
@@ -247,7 +248,7 @@ export const addPages = () => [
   { file: "home-add-drop.html", html: home({ screen: "home-add-drop", over: drop({ icon: "folder-plus", colour: NEW.tile, title: `Drop to add ${esc(NEW.name)}`, line: esc(NEW.root) }) }) },
   { file: "home-add-inside.html", html: home({ screen: "home-add-inside", over: drop({ icon: "folder-plus", colour: NEW.tile, title: `Drop to add ${esc(NEW.name)}`, line: `${esc(NEW.root)}/src is inside it` }) }) },
   { file: "home-add-inside-form.html", html: withDialog("home-add-inside-form", addDialog({ note: `<code>src</code> is a folder inside ${esc(NEW.name)}, so ${esc(NEW.name)} is what gets added.` }), "ar") },
-  { file: "home-add-sub-drop.html", html: home({ screen: "home-add-sub-drop", over: drop({ icon: "workflow", colour: SUB.tile, title: `Drop to add ${esc(SUB.name)}`, line: `${esc(SUB.root)}, a submodule of ${esc(PARENT.name)}. Next: just ${esc(SUB.name)}, or ${esc(PARENT.name)}?` }) }) },
+  { file: "home-add-sub-drop.html", html: home({ screen: "home-add-sub-drop", over: drop({ icon: "tree-structure", colour: SUB.tile, title: `Drop to add ${esc(SUB.name)}`, line: `${esc(SUB.root)}, a submodule of ${esc(PARENT.name)}. Next: just ${esc(SUB.name)}, or ${esc(PARENT.name)}?` }) }) },
   { file: "home-add-sub-ask.html", html: withDialog("home-add-sub-ask", subAsk(), "ar-sub") },
   { file: "home-add-sub.html", html: withDialog("home-add-sub", addDialog({ r: SUB, note: `${esc(SUB.name)}, a submodule of ${esc(PARENT.name)}, on ${esc(SUB.branch)}.` }), "ar") },
   { file: "home-add-own.html", html: withDialog("home-add-own", addDialog({ own: true }), "ar") },

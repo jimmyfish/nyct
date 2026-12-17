@@ -4,8 +4,8 @@
 // The group, as Chrome draws its tab groups: the superproject's tab is the group's chip, filled in its colour; a line in
 // that colour runs under the group's tabs, and the group's open tab is outlined in it, the outline curving into the
 // line. Open, the superproject's own tab is a tab like the others, outlined. The superproject's tile is its host's logo (GitHub here, from its
-// origin remote; the layers mark when the host is unknown). A submodule's tile is the workflow mark (the
-// owner's pick; in the rail it is Worktrees). Inside its group a submodule needs no "in platform"; a submodule whose superproject is
+// origin remote; the plugs-connected mark when the host is unknown). A submodule's tile is the tree-structure mark (the
+// owner's pick, so it is never read as the rail's Worktrees mark). Inside its group a submodule needs no "in platform"; a submodule whose superproject is
 // not open stands alone and keeps it.
 //
 // Moving: press a tab and drag. It lifts and follows the pointer, a dashed slot shows where it will land, and the
@@ -30,13 +30,13 @@ const P = D.platform;
 const TABS = {
   ledger: { name: D.repo.name, n: 2, icon: "logo-github" }, // every top-level repository: its host's logo
   platform: { name: P.name, n: 4, icon: "logo-github" }, // its host's logo, from its origin remote
-  mailer: { name: "mailer", n: 5, icon: "workflow", sub: true },
-  payments: { name: "payments", n: 1, icon: "workflow", sub: true },
+  mailer: { name: "mailer", n: 5, icon: "tree-structure", sub: true },
+  payments: { name: "payments", n: 1, icon: "tree-structure", sub: true },
   ops: { name: "ops-scripts", n: 3, icon: "folder-git-2" }, // no remote on a known host: the folder mark
   // a second superproject, for two groups side by side
   web: { name: "web", n: 6, icon: "logo-gitlab" },
-  tokens: { name: "design-tokens", n: 7, icon: "workflow", sub: true, of: "web" },
-  icons: { name: "icon-set", n: 8, icon: "workflow", sub: true, of: "web" },
+  tokens: { name: "design-tokens", n: 7, icon: "tree-structure", sub: true, of: "web" },
+  icons: { name: "icon-set", n: 8, icon: "tree-structure", sub: true, of: "web" },
 };
 let ACTIVE = "mailer";
 

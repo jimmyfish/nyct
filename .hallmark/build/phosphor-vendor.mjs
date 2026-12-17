@@ -11,7 +11,7 @@ const w = {}; new Function("window", fs.readFileSync(`${H}/Playgrounds/rea/voidH
 const V = w.PHOSPHOR.body;
 const PICK = { "file-diff": "git-diff", "git-commit-horizontal": "git-commit", "git-merge": "git-merge", "git-compare": "arrows-left-right",
   archive: "archive", "archive-restore": "box-arrow-up", "cloud-download": "cloud-arrow-down", "folder-git-2": "folder-simple",
-  text: "text-align-left", "git-branch-plus": "git-fork", layers: "stack", broom: "broom" };
+  text: "text-align-left", "git-branch-plus": "git-fork", "tree-structure": "tree-structure", "plugs-connected": "plugs-connected", broom: "broom" };
 // drawn here, as ypacapy draws its own x: a stroke on the 256 grid
 const OWN = { "wrap-text": '<path fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M40 64h176M40 128h144a32 32 0 0 1 0 64h-48M160 168l-24 24l24 24M40 192h48"/>' };
 const names = eval(fs.readFileSync(kitPath, "utf8").match(/const ICONS = (\[[\s\S]*?\]);/)[1]);

@@ -30,7 +30,7 @@ export const REPOS = (() => {
   const sub = (s, tile) => {
     const [ahead, behind] = s.upAB ? s.upAB.split("\t").map(Number) : [0, 0]; // HEAD...@{u}: only on this side, then only upstream
     const [t, ...m] = s.last.split("|");
-    return { name: s.path, root: root(s.path), href: s.path === "mailer" ? "./submodule-repo.html" : "./submodules.html", tile, icon: "workflow",
+    return { name: s.path, root: root(s.path), href: s.path === "mailer" ? "./submodule-repo.html" : "./submodules.html", tile, icon: "tree-structure",
       branch: s.branch, upstream: !!s.upstream, ahead, behind, changes: s.files.map((f) => ({ l: porcelain(f.st), path: f.path })),
       last: { t: Number(t), a: s.log[0]?.a, s: m.join("|") }, log: s.log.map((c) => ({ s: c.s, a: c.a, t: c.t })) };
   };

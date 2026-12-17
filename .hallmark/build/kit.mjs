@@ -18,7 +18,7 @@ const ICONS = ["house", "x", "plus", "search", "settings", "chevron-down", "chev
   "file-diff", "history", "git-branch", "git-commit-horizontal", "git-merge", "git-compare", "archive", "archive-restore", "square-terminal",
   "arrow-up", "arrow-down", "cloud-download", "cloud", "undo-2", "rotate-ccw", "folder-git-2", "folder-open", "folder", "tag", "copy", "trash-2",
   "triangle-alert", "circle-check", "circle-x", "circle-alert", "panel-left-close", "panel-left-open", "chevrons-down-up", "chevrons-up-down", "columns-2", "rows-3", "external-link", "text", "file-pen-line",
-  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "layers", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text", "folder-plus", "lock", "workflow", "broom",
+  "git-branch-plus", "refresh-cw", "eye", "circle-dot", "list-checks", "download", "settings-2", "id-card", "type", "arrow-up-down", "key-round", "wrench", "hard-drive", "circle-arrow-down", "link", "eye-off", "info", "code", "wrap-text", "folder-plus", "lock", "workflow", "tree-structure", "plugs-connected", "broom",
   "logo-github", "logo-bitbucket", "logo-gitlab", "logo-gitea", "logo-mercurial", "logo-sapling", "logo-subversion",
   "logo-codeberg", "logo-azure-repos", "logo-aws-codecommit", "logo-sourceforge", "logo-rhodecode"];
 export const SPRITE = `<!-- icons: Phosphor Icons 2.1.1 duotone (MIT, phosphoricons.com), customised as in ypacapy -->
@@ -170,7 +170,7 @@ ${active === "first" ? "" : `
       <button type="button" class="icon-btn ptab-close" aria-label="Close ${esc(D.platform.name)}" title="Close">${ic("x")}</button>
     </div>
     <div class="ptab ptab--project" data-ctx="repo" data-sub data-ingroup aria-current="page">
-      <a class="ptab-main" href="./submodule-repo.html" title="mailer, a submodule of ${esc(D.platform.name)}"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-5-fg); --bg: var(--proj-5-bg)">${ic("workflow")}</span><span class="ptab-name">mailer</span></a>
+      <a class="ptab-main" href="./submodule-repo.html" title="mailer, a submodule of ${esc(D.platform.name)}"><span class="proj-tile proj-tile--sm" style="--fg: var(--proj-5-fg); --bg: var(--proj-5-bg)">${ic("tree-structure")}</span><span class="ptab-name">mailer</span></a>
       <button type="button" class="icon-btn ptab-close" aria-label="Close mailer" title="Close">${ic("x")}</button>
     </div>
     </div>` : `<div class="ptab ptab--project" data-ctx="repo"${active === "platform" ? ' aria-current="page"' : ""}>
@@ -192,7 +192,7 @@ export function rail(active, { subs = 0, worktrees = D.worktrees.trees.length - 
   ${item("branches", "git-branch", "Branches and tags", "./branches.html")}
   ${item("stash", "archive", `Stashes (${D.snap.stashes.length})`, "./stash.html")}
   ${item("worktrees", "workflow", `Worktrees (${worktrees})`, "./worktrees.html")}
-  ${subs ? item("submodules", "layers", `Submodules (${subs})`, "./submodules.html") : ""}
+  ${subs ? item("submodules", "tree-structure", `Submodules (${subs})`, "./submodules.html") : ""}
   <span class="rail-spacer"></span>
   <button type="button" class="rail-item side-toggle" aria-label="Hide the sidebar  ⌘\\" title="Hide the sidebar  ⌘\\">${ic("panel-left-close", "ico-lg")}</button>
   <button type="button" class="rail-item" data-open-log aria-controls="log" aria-expanded="false" aria-label="Command log  ⌘J" title="Command log  ⌘J">${ic("square-terminal", "ico-lg")}</button>
@@ -447,7 +447,7 @@ export function ctxMenus() {
     m("repo", [
       { icon: "cloud-download", label: "Fetch" }, { icon: "folder-open", label: "Show in Finder" }, { icon: "square-terminal", label: "Open in terminal" },
       { icon: "copy", label: "Copy path" }, "-",
-      { icon: "layers", label: "Show in its superproject", only: "sub", href: "./submodules.html" },
+      { icon: "tree-structure", label: "Show in its superproject", only: "sub", href: "./submodules.html" },
       { icon: "chevrons-down-up", label: "Collapse group", only: "ingroup", not: "folded", act: "collapse" },
       { icon: "chevrons-up-down", label: "Expand group", only: "folded", act: "expand" },
       { icon: "x", label: "Close" }, { icon: "x", label: "Close other repositories" },

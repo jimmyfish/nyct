@@ -37,7 +37,7 @@ function proposal() {
         <ul class="prop-list" data-tone="kept">
           ${item("folder-git-2", "nyct .", "The repository you are in, from its root, even from a folder inside it.")}
           ${item("folder", "nyct ~/code/ledger-api", "That one. Relative paths are read from where you typed.")}
-          ${item("layers", "nyct inside a submodule", "Opens its superproject, grouped, as a Shelves click does.")}
+          ${item("tree-structure", "nyct inside a submodule", "Opens its superproject, grouped, as a Shelves click does.")}
           ${item("copy", "nyct already open", "A new tab in the open window, or the tab it already has. Never a second nyct.")}
           ${item("circle-alert", "Not a repository", "nyct opens on Home and says so.")}
         </ul>

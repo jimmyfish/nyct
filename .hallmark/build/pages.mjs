@@ -332,7 +332,7 @@ export function submodules({ screen = "submodules", bar = strip("platform") } = 
       <span class="c-end">${x.state ? `<span class="sub-flag">${ic("circle-alert")}<span class="visually-hidden">Needs a fix</span></span>` : badges(x)}</span>
     </button></div>`;
   const group = (label, list) => list.length ? `<div class="row group" data-ctx="grp-subs"><span class="group-name">${label}</span><span class="count">${list.length}</span></div>\n    ${list.map(row).join("\n    ")}` : "";
-  const sidebar = `  <div class="side-head"><h2>Submodules</h2><span class="side-acts" data-menu-host><button type="button" class="icon-btn" title="Read the submodules again (⌘R)" aria-label="Read the submodules again">${ic("refresh-cw")}</button><button type="button" class="btn btn--quiet side-btn" aria-haspopup="menu" aria-expanded="false" data-menu="subs-all">${ic("layers")}All ${subs.length}${ic("chevron-down")}</button>
+  const sidebar = `  <div class="side-head"><h2>Submodules</h2><span class="side-acts" data-menu-host><button type="button" class="icon-btn" title="Read the submodules again (⌘R)" aria-label="Read the submodules again">${ic("refresh-cw")}</button><button type="button" class="btn btn--quiet side-btn" aria-haspopup="menu" aria-expanded="false" data-menu="subs-all">${ic("tree-structure")}All ${subs.length}${ic("chevron-down")}</button>
     <div class="menu" id="menu-subs-all" role="menu" hidden>
       <button type="button" role="menuitem">${ic("undo-2")}Check out every recorded commit</button>
       <button type="button" role="menuitem">${ic("cloud-download")}Fetch every submodule</button>
@@ -383,7 +383,7 @@ export function submodules({ screen = "submodules", bar = strip("platform") } = 
   </table></div>
   <h3 class="sec-h">What recording does</h3>
   <ul class="forecast">
-    <li>${ic("layers")}<span>${esc(P.name)}'s next commit points ${esc(sel.path)} at ${esc(sel.current)}, not ${esc(sel.recorded)}</span></li>
+    <li>${ic("tree-structure")}<span>${esc(P.name)}'s next commit points ${esc(sel.path)} at ${esc(sel.current)}, not ${esc(sel.recorded)}</span></li>
     ${out ? `<li data-tone="warn">${ic("triangle-alert")}<span>${plural(out, "commit")} only exist on your machine. Push ${esc(sel.branch)} first, or nobody else can check out ${esc(P.name)}</span></li>` : ""}
     ${sel.dirty ? `<li>${ic("file-pen-line")}<span>The ${plural(sel.dirty, "edited file")} inside stay as they are. They are not part of ${esc(sel.current)}</span></li>` : ""}
   </ul>
@@ -416,13 +416,13 @@ export function subRepo({ screen = "submodule-repo", bar = strip("sub") } = {}) 
     <div class="row group" data-ctx="grp-changes"><label class="row-check" title="Include every file"><input type="checkbox" data-all aria-label="Include every file"></label><span class="group-name">${plural(fl.length, "changed file")}</span><span class="count">0 in the commit</span></div>
     ${fileTree(fl, sel)}
   </div>
-  <div class="side-foot">${ic("layers")}<span>A submodule of <b>${esc(P.name)}</b></span><a class="link" href="./submodules.html">Show in ${esc(P.name)}</a></div>`;
+  <div class="side-foot">${ic("tree-structure")}<span>A submodule of <b>${esc(P.name)}</b></span><a class="link" href="./submodules.html">Show in ${esc(P.name)}</a></div>`;
   const env = repoBar({ branch: x.branch, ahead: out });
   const commit = commitLine({ count: 0, disabled: true, title: "Tick a file first" });
   const work = `<div class="req-title">
   <span class="name name--static">${esc(x.branch)}</span>
   <span class="path">tracks ${esc(x.upstream)}, ${plural(out, "commit")} not pushed</span>
-  <span class="rt-end">${ic("layers")}<span>${esc(P.name)} records ${esc(x.recorded)}, you are at ${esc(x.current)}.</span><a class="link" href="./submodules.html">Record it there</a></span>
+  <span class="rt-end">${ic("tree-structure")}<span>${esc(P.name)} records ${esc(x.recorded)}, you are at ${esc(x.current)}.</span><a class="link" href="./submodules.html">Record it there</a></span>
 </div>
 <div class="subtabs">
   <button type="button" class="subtab" aria-pressed="true">Diff</button>

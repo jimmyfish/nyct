@@ -9,7 +9,7 @@ import { doc, strip, ic, esc, dir, ask } from "./kit.mjs";
 const OP = { merge: "Merging" };
 const GONE = { ...R.catalog, gone: true };
 const LIST = [R.ledger, R.platform, R.mailer, R["ui-kit"], R.cart, GONE];
-const isSub = (r) => r.icon === "workflow";
+const isSub = (r) => r.icon === "tree-structure";
 
 // a tile, its ⋯ beside it (a button cannot sit inside the tile's own button)
 const tile = (r, open) => `<li class="hl-item${open ? " menu-open" : ""}" data-ctx="home"${isSub(r) ? " data-sub" : ""}${r.gone ? " data-gone" : ""}>
@@ -27,7 +27,7 @@ const menu = ({ shown = null } = {}) => {
   const b = (icon, label, { only, not, open, danger, kbd } = {}) => `<button type="button" role="menuitem"${only ? ` data-only="${only}"` : ""}${not ? ` data-not="${not}"` : ""}${open ? ` data-open="${open}"` : ""}${danger ? ' class="danger"' : ""}${shown && ((only && !shown.has(only)) || (not && shown.has(not))) ? " hidden" : ""}>${ic(icon)}${label}${kbd ? `<kbd>${kbd}</kbd>` : ""}</button>`;
   return `<div class="menu ctx-menu" id="ctx-home" role="menu"${shown ? ` style="left: ${shown.x}px; top: ${shown.y}px"` : " hidden"}>
   ${b("folder-open", "Open", { not: "gone", kbd: "↩" })}
-  ${b("layers", `Open ${esc(R.platform.name)}`, { only: "sub" })}
+  ${b("tree-structure", `Open ${esc(R.platform.name)}`, { only: "sub" })}
   ${b("wrench", "Find the folder…", { only: "gone" })}
   <hr>
   ${b("file-pen-line", "Edit…", { open: "hm-edit" })}
@@ -96,7 +96,7 @@ function proposal() {
       <h2 id="items-h">The menu</h2>
       <ul class="prop-list" data-tone="kept">
         ${item("folder-open", "Open", "As a click or Enter. Not on a tile whose folder is gone.")}
-        ${item("layers", "Open platform", "A submodule’s tile only: its superproject, with the submodule picked under Submodules, as the tab’s Show in its superproject.")}
+        ${item("tree-structure", "Open platform", "A submodule’s tile only: its superproject, with the submodule picked under Submodules, as the tab’s Show in its superproject.")}
         ${item("wrench", "Find the folder…", "A gone folder only: pick where it went; nyct moves its name, colour and tab there.")}
         ${item("file-pen-line", "Edit…", "The add form: name, colour, Commit as. The tab and the tile change on Save.")}
         ${item("folder-open", "Show in Finder, Open in terminal, Copy path", "As the tab’s menu has them.")}

@@ -83,7 +83,7 @@ export function settingsDialog({ section = "remotes", cli = "off" } = {}) {
     ["remotes", "link", "Remotes"], ["repo-identity", "id-card", "Identity here"], ["ignore", "eye-off", "Ignored files"],
     ["group", "Everywhere"],
     ["identity", "id-card", "Identity"], ["appearance", "type", "Appearance"], ["commits", "git-commit-horizontal", "Commits"],
-    ["sync", "arrow-up-down", "Pull and push"], ["submodules", "layers", "Submodules"], ["accounts", "key-round", "Accounts"],
+    ["sync", "arrow-up-down", "Pull and push"], ["submodules", "tree-structure", "Submodules"], ["accounts", "key-round", "Accounts"],
     ["tools", "wrench", "Tools"], ["data", "hard-drive", "Data on this Mac"], ["updates", "circle-arrow-down", "Updates"],
   ];
   const navHtml = nav.map((n) => n[0] === "group" ? `<li class="group">${esc(n[1])}</li>`
