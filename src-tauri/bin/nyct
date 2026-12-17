@@ -1,0 +1,16 @@
+#!/bin/sh
+# nyct: open a folder in nyct from the terminal (`nyct .`), like VS Code's `code`.
+# Installed as a symlink at /usr/local/bin/nyct pointing into nyct.app/Contents/Resources/bin/nyct,
+# so the app bundle is found from this script's own (absolute) link target.
+# `open -n` starts a second nyct process; the single-instance plugin hands its argument to the running
+# one and the second process quits, so the folder opens in the window you already have.
+
+self=$(readlink "$0" || echo "$0")
+app="${self%/Contents/Resources/bin/nyct}"
+dir="${1:-.}"
+abs=$(cd "$dir" 2>/dev/null && pwd -P) || { echo "nyct: no such folder: $dir" >&2; exit 1; }
+
+case "$app" in
+  *.app) exec open -n -a "$app" --args "$abs" ;;
+  *) exec open -n -b app.nyct.desktop --args "$abs" ;;
+esac

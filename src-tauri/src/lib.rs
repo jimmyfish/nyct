@@ -1,3 +1,4 @@
+mod cli;
 mod fonts;
 mod git;
 mod paths;
@@ -5,9 +6,13 @@ mod settings;
 mod workspace;
 
 #[cfg(test)]
+mod cli_tests;
+#[cfg(test)]
 mod git_tests;
 #[cfg(test)]
 mod tests;
+
+use std::path::Path;
 
 use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::{Emitter, Manager};
@@ -26,6 +31,17 @@ fn open_command_log() {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // first, so a second launch (`nyct .`) hands its folder over and quits before anything else starts
+        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+            if let Some(p) = cli::path_arg(&argv, Path::new(&cwd)) {
+                let _ = app.emit("open-repo", p);
+            }
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             open_command_log();
@@ -179,6 +195,9 @@ pub fn run() {
             workspace::save_workspace,
             paths::data_paths,
             fonts::list_fonts,
+            cli::cli_status,
+            cli::cli_install,
+            cli::cli_remove,
         ])
         .run(tauri::generate_context!())
         .expect("nyct failed to start");

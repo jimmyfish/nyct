@@ -15,10 +15,11 @@ async fn yours<T: Send + 'static>(f: impl FnOnce() -> GitResult<T> + Send + 'sta
 
 // ---------- app ----------
 
-/// The repository named on the command line or in NYCT_REPO, if any.
+/// The repository named on the command line (made absolute, so `nyct .` works) or in NYCT_REPO, if any.
 #[tauri::command]
 pub fn initial_repo() -> Option<String> {
-    std::env::args().nth(1).filter(|a| !a.starts_with('-')).or_else(|| std::env::var("NYCT_REPO").ok())
+    let argv: Vec<String> = std::env::args().collect();
+    crate::cli::path_arg(&argv, &std::env::current_dir().unwrap_or_default()).or_else(|| std::env::var("NYCT_REPO").ok())
 }
 
 #[tauri::command]
