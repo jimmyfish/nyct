@@ -1,7 +1,7 @@
 # Graph Report - nyct  (2026-12-17)
 
 ## Corpus Check
-- 172 files · ~798,549 words
+- 172 files · ~793,094 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 49 file(s) not represented in the graph (top: .css 41, (none) 4, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2b5a5759`
+- Built from commit: `f3837d81`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -107,8 +107,8 @@
 ## Import Cycles
 - 2-file cycle: `src-tauri/src/git.rs -> src-tauri/src/git/repo.rs -> src-tauri/src/git.rs`
 - 2-file cycle: `src-tauri/src/git.rs -> src-tauri/src/git/os.rs -> src-tauri/src/git.rs`
-- 2-file cycle: `src-tauri/src/git.rs -> src-tauri/src/git/config.rs -> src-tauri/src/git.rs`
 - 2-file cycle: `src-tauri/src/git.rs -> src-tauri/src/git/conflicts.rs -> src-tauri/src/git.rs`
+- 2-file cycle: `src-tauri/src/git.rs -> src-tauri/src/git/config.rs -> src-tauri/src/git.rs`
 - 2-file cycle: `src-tauri/src/git.rs -> src-tauri/src/git/remotes.rs -> src-tauri/src/git.rs`
 - 3-file cycle: `src-tauri/src/git.rs -> src-tauri/src/git/mock.rs -> src-tauri/src/git/history.rs -> src-tauri/src/git.rs`
 - 3-file cycle: `src-tauri/src/git.rs -> src-tauri/src/git/conflicts.rs -> src-tauri/src/git/repo.rs -> src-tauri/src/git.rs`
@@ -349,17 +349,17 @@ Nodes (3): Added, By, LogEntry
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `Icon` to `CommitInfo.tsx`, `ChangesPane.tsx`, `Icon`, `GraphPane.tsx`, `Home.tsx`, `Strip.tsx`, `package.json`, `BranchDialogs.tsx`, `SettingsModal.tsx`, `CommandLog.tsx`, `add.ts`, `AddRepo.tsx`, `BranchesPane.tsx`, `WorktreeDialogs.tsx`, `Actions.tsx`, `WorktreesPane.tsx`, `SubmodulesPane.tsx`, `tabSlide.ts`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `GitResult` connect `changes.rs` to `commands.rs`, `run_code`, `config.rs`, `stash.rs`, `worktrees.rs`, `git.rs`, `blocking`, `history.rs`, `remotes.rs`, `os.rs`, `repo.rs`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Are the 11 inferred relationships involving `s()` (e.g. with `home_heads_gives_a_submodule_its_parent_and_remote()` and `home_heads_keeps_the_order_and_count_of_the_roots()`) actually correct?**
   _`s()` has 11 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Nyct`, `You`, `Off` to the rest of the system?**
   _6 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `CommitInfo.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.11224489795918367 - nodes in this community are weakly interconnected._
-- **Why does `useStore` connect `Icon` to `CommitInfo.tsx`, `Home.tsx`, `SettingsModal.tsx`, `AddRepo.tsx`, `Actions.tsx`, `WorktreesPane.tsx`, `submodules.ts`, `SubmodulesPane.tsx`, `Icon`, `GraphPane.tsx`, `ChangesPane.tsx`, `Strip.tsx`, `tabGroups.test.ts`, `store.ts`, `BranchDialogs.tsx`, `add.ts`, `BranchesPane.tsx`, `WorktreeDialogs.tsx`, `branches.ts`, `CommandLog.tsx`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `tab()` connect `tabGroups.test.ts` to `page.js`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Should `src/types.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.0672316384180791 - nodes in this community are weakly interconnected._
-- **Why does `GitResult` connect `changes.rs` to `commands.rs`, `run_code`, `config.rs`, `stash.rs`, `worktrees.rs`, `git.rs`, `blocking`, `history.rs`, `remotes.rs`, `os.rs`, `repo.rs`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `useStore` connect `Icon` to `CommitInfo.tsx`, `Home.tsx`, `SettingsModal.tsx`, `AddRepo.tsx`, `Actions.tsx`, `WorktreesPane.tsx`, `submodules.ts`, `SubmodulesPane.tsx`, `Icon`, `GraphPane.tsx`, `ChangesPane.tsx`, `Strip.tsx`, `tabGroups.test.ts`, `store.ts`, `BranchDialogs.tsx`, `add.ts`, `BranchesPane.tsx`, `WorktreeDialogs.tsx`, `branches.ts`, `CommandLog.tsx`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
