@@ -28,6 +28,9 @@ export const ACTIONS = [
   ["App", "folder-open", "Open repository…", "⌘O", false],
   ["App", "refresh-cw", "Refresh", "⌘R", true],
   ["App", "settings", "Settings", "⌘,", false],
+  // off until run, as VS Code's Shell Command: Install 'code' command in PATH; both listed always, as VS Code lists them
+  ["App", "square-terminal", "Install nyct command in PATH", "", false],
+  ["App", "square-terminal", "Uninstall nyct command from PATH", "", false],
 ];
 
 // the name with each typed run marked, matched anywhere in it, case ignored

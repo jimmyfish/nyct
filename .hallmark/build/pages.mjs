@@ -9,6 +9,7 @@ import { worktreePages } from "./worktree-pages.mjs";
 import { tabPages } from "./tab-pages.mjs";
 import { actionsDialog, proposal as actionsProposal } from "./actions-pages.mjs";
 import * as G from "./graph-pages.mjs";
+import { cliPages } from "./cli-pages.mjs";
 import { doc, strip, rail, repoBar, commitLine, diffEditor, diffStat, overlays, logbar, ask, ic, st, esc, short, plural, when, dayGroup, full, iso, base, dir, pathTree, folderRow, highlight, extOf, MINUS } from "./kit.mjs";
 
 const H = D.snap.head;
@@ -528,5 +529,6 @@ export const pages = () => [
   { file: "actions.html", html: changes({ as: "actions", extra: actionsDialog() }).replace("<body", '<body data-open-on-load="actions"') },
   { file: "actions-filter.html", html: changes({ as: "actions-filter", extra: actionsDialog({ q: "pu" }) }).replace("<body", '<body data-open-on-load="actions"') },
   { file: "actions-home.html", html: shelves({ screen: "actions-home", extra: actionsDialog({ home: true }) }).replace("<body", '<body data-open-on-load="actions"') },
+  ...cliPages({ changes, shelves }),
   { file: "settings.html", html: changes({ as: "settings" }).replace("<body", '<body data-open-on-load="settings"') },
 ];

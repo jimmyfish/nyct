@@ -11,9 +11,10 @@ const GIT_VERSION = sh("git", ["--version"]).replace(/^git version /, "");
 const APP_VERSION = JSON.parse(fs.readFileSync(new URL("../../src-tauri/tauri.conf.json", import.meta.url), "utf8")).version;
 const ME = D.byHash.get(D.snap.head.hash);
 
-const item = (label, desc, ctl, forId) => `
+// under: a path set right below the label (the git and nyct commands), so the control column keeps only buttons
+const item = (label, desc, ctl, forId, under) => `
           <div class="set-item">
-            <div class="set-text">${forId ? `<label for="${forId}">${label}</label>` : `<span class="set-label">${label}</span>`}${desc ? `<span class="desc">${desc}</span>` : ""}</div>
+            <div class="set-text">${forId ? `<label for="${forId}">${label}</label>` : `<span class="set-label">${label}</span>`}${under ? path(under) : ""}${desc ? `<span class="desc">${desc}</span>` : ""}</div>
             <div class="set-ctl">${ctl}</div>
           </div>`;
 const sw = (id, on, extra = "") => `<input id="${id}" class="switch" type="checkbox" role="switch"${on ? " checked" : ""}${extra}>`;
@@ -43,14 +44,39 @@ const fontRow = (id, label, desc, ph, prop, sizeProp, sizes, def, lead, list) =>
             </div>
           </div>`;
 const path = (p) => `<span class="set-path">${esc(p)}</span>`;
-const pane = (key, title, body, on = false) => `
-      <div class="set-pane" data-pane="${key}"${on ? "" : " hidden"}>
+// the pane settingsDialog opens on, set as it starts
+let open = "remotes";
+const pane = (key, title, body) => `
+      <div class="set-pane" data-pane="${key}"${key === open ? "" : " hidden"}>
         <h3>${title}</h3>${body}
       </div>`;
 const list = (...items) => `<div class="set-list">${items.join("")}
         </div>`;
 
-export function settingsDialog() {
+// the command line: off until you install it, as VS Code's code command is (Actions: Install nyct command in PATH).
+// off: not installed · asking: macOS asks for your password · on: installed · failed: cancelled or refused · taken: another nyct is there
+const CLI_BIN = "/usr/local/bin/nyct";
+const cliRow = (state) => {
+  const label = "Command line";
+  const how = "Type <code>nyct .</code> in a terminal to open the repository you are in";
+  const row = {
+    off: item(label, how, `<button type="button" class="btn">${ic("square-terminal")}Install nyct command</button>`),
+    asking: item(label, "Your Mac asks for your password: /usr/local/bin belongs to the system", `<button type="button" class="btn" aria-busy="true" disabled><span class="spinner" aria-hidden="true"></span>Installing…</button>`),
+    on: item(label, how, `<button type="button" class="btn">Remove</button>`, undefined, CLI_BIN),
+    failed: item(label, how, `<button type="button" class="btn">${ic("square-terminal")}Try again</button>`),
+    taken: item(label, `Another program called nyct is at ${CLI_BIN}`, `<button type="button" class="btn">Replace…</button>`),
+  }[state];
+  const note = {
+    failed: `<p class="set-note set-note--error">${ic("circle-alert")}Not installed: the password prompt was cancelled.</p>`,
+    taken: `<p class="set-note">${ic("info")}Replace asks first, and says what the other one is.</p>`,
+  }[state] ?? "";
+  return { row, note };
+};
+
+/** section: the pane open first; cli: the command line row's state */
+export function settingsDialog({ section = "remotes", cli = "off" } = {}) {
+  open = section;
+  const c = cliRow(cli);
   const repo = D.repo.name;
   const nav = [
     ["group", repo],
@@ -61,7 +87,7 @@ export function settingsDialog() {
     ["tools", "wrench", "Tools"], ["data", "hard-drive", "Data on this Mac"], ["updates", "circle-arrow-down", "Updates"],
   ];
   const navHtml = nav.map((n) => n[0] === "group" ? `<li class="group">${esc(n[1])}</li>`
-    : `<li><button type="button" data-section="${n[0]}"${n[0] === "remotes" ? ' aria-current="true"' : ""}>${ic(n[1])}${n[2]}</button></li>`).join("\n        ");
+    : `<li><button type="button" data-section="${n[0]}"${n[0] === section ? ' aria-current="true"' : ""}>${ic(n[1])}${n[2]}</button></li>`).join("\n        ");
   return `<div class="backdrop" id="settings" hidden>
   <div class="dialog wide set-dlg" role="dialog" aria-modal="true" aria-labelledby="set-t">
     <div class="sh-head">
@@ -76,7 +102,7 @@ export function settingsDialog() {
       <div class="set-panes">
 ${pane("remotes", `Remotes of ${esc(repo)}`, list(
     item("origin", "Fetch and push", `${path("git@github.com:example/ledger-api.git")}<button type="button" class="btn">Edit…</button>`),
-  ) + `<button type="button" class="btn">${ic("plus")}Add a remote…</button>`, true)}
+  ) + `<button type="button" class="btn">${ic("plus")}Add a remote…</button>`)}
 ${pane("repo-identity", `Identity in ${esc(repo)}`, list(
     item("Use a different name or email here", `Otherwise commits here use your global identity: ${esc(ME.author)}, ${esc(ME.email)}`, sw("set-own-id", false, ' data-enables="repo-id"'), "set-own-id"),
     item("Name", "", text("set-repo-name", "", ME.author, ' data-group="repo-id" disabled'), "set-repo-name"),
@@ -142,8 +168,9 @@ ${pane("tools", "Tools", list(
     item("Editor", "Open in editor, from a file or a line", choice("set-editor", ["Visual Studio Code", "Zed", "Sublime Text", "Xcode", "Choose an app…"], "Visual Studio Code"), "set-editor"),
     item("Terminal", "Open in terminal, from a repository tab", choice("set-term", ["Terminal", "iTerm", "Ghostty", "Warp", "Choose an app…"], "Terminal"), "set-term"),
     item("Merge tool", "For conflicts you would rather solve elsewhere", choice("set-merge", ["nyct", "FileMerge", "Kaleidoscope", "From git config"], "nyct"), "set-merge"),
-    item("git", `Version ${esc(GIT_VERSION)}`, `${path(GIT_PATH)}<button type="button" class="btn">Change…</button>`),
-  ))}
+    item("git", `Version ${esc(GIT_VERSION)}`, `<button type="button" class="btn">Change…</button>`, undefined, GIT_PATH),
+    c.row,
+  ) + c.note)}
 ${pane("data", "Data on this Mac", list(
     item("Settings", "", path("~/.config/nyct/settings.toml")),
     item("Repositories", "The ones on Home. No passwords.", path("~/.config/nyct/repositories.toml")),
