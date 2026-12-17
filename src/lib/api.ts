@@ -1,10 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Commit, CommitDetail, DataPaths, FileStat, FontList, Forecast, GitTool, HomeHead, Identity, Lineage, LogEntry, Probe, Remote, RemoteOpts, RepoInfo, Settings, Snapshot, Submodule, Workspace, WorktreeInfo } from "../types";
+import type { Cli, Commit, CommitDetail, DataPaths, FileStat, FontList, Forecast, GitTool, HomeHead, Identity, Lineage, LogEntry, Probe, Remote, RemoteOpts, RepoInfo, Settings, Snapshot, Submodule, Workspace, WorktreeInfo } from "../types";
 
 /** Every Tauri command, typed. Rust errors arrive as strings (git's own error text). `repo` is a repository root. */
 export const api = {
   // ---------- app ----------
-  /** the repository named on the command line or in NYCT_REPO, if any */
+  /** the repository named on the command line or in NYCT_REPO, if any, as an absolute path */
   initialRepo: () => invoke<string | null>("initial_repo"),
   /** settings.toml as the frontend wrote it; {} the first time */
   loadSettings: () => invoke<Partial<Settings>>("load_settings"),
@@ -17,6 +17,12 @@ export const api = {
   listFonts: () => invoke<FontList>("list_fonts"),
   /** the git nyct runs and its version */
   gitTool: () => invoke<GitTool>("git_tool"),
+  /** the nyct terminal command: off, on (path links to this app) or taken (another program is at path) */
+  cliStatus: () => invoke<Cli>("cli_status"),
+  /** links path to the app's script; macOS asks for the password. replace: overwrite a taken path. Rejects with
+   *  "cancelled" when the password prompt is cancelled */
+  cliInstall: (replace: boolean) => invoke<Cli>("cli_install", { replace }),
+  cliRemove: () => invoke<Cli>("cli_remove"),
   commandLog: () => invoke<LogEntry[]>("command_log"),
   /** repo: only what ran there; null, everything */
   clearLog: (repo: string | null) => invoke<void>("clear_log", { repo }),

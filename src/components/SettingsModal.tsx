@@ -6,6 +6,7 @@ import { useStore } from "../store";
 import type { SettingsSection } from "../store/types";
 import { DEFAULT_SETTINGS, type DataPaths, type GitTool, type Identity, type Remote, type Settings } from "../types";
 import { api, errText } from "../lib/api";
+import { useCli } from "../lib/cli";
 import { MONO_FALLBACK, MONO_FONTS, UI_FALLBACK, UI_FONTS, face, stack, systemFonts } from "../lib/fonts";
 import { tilde } from "../lib/platform";
 import { DEFAULT_SCHEME } from "../lib/themes";
@@ -122,11 +123,13 @@ export function RemoteDialogHost() {
 
 // ---------- the rows: settings.mjs's item, sw, unit, choice, seg, text, path ----------
 
-function Item({ label, desc, htmlFor, children }: { label: ReactNode; desc?: ReactNode; htmlFor?: string; children?: ReactNode }) {
+/** under: a path set right below the label (the git and nyct commands), so the control column keeps only buttons */
+function Item({ label, desc, htmlFor, under, children }: { label: ReactNode; desc?: ReactNode; htmlFor?: string; under?: ReactNode; children?: ReactNode }) {
   return (
     <div className="set-item">
       <div className="set-text">
         {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <span className="set-label">{label}</span>}
+        {under && <Path>{under}</Path>}
         {desc && <span className="desc">{desc}</span>}
       </div>
       <div className="set-ctl">{children}</div>
@@ -904,16 +907,103 @@ function ToolsPane() {
         <Item label="Merge tool" desc="For conflicts you would rather solve elsewhere" htmlFor="set-merge">
           <AppChoice id="set-merge" value={t.mergeTool} apps={MERGE_TOOLS} chooser={false} onChange={(mergeTool) => to({ mergeTool })} />
         </Item>
-        <Item label="git" desc={git ? `Version ${git.version}` : undefined}>
-          <Path>{git?.path ?? "git"}</Path>
+        <Item label="git" desc={git ? `Version ${git.version}` : undefined} under={git?.path ?? "git"}>
           {/* nyct runs the git on PATH; picking another one has no command yet */}
           <button type="button" className="btn" disabled>
             Change…
           </button>
         </Item>
+        <CliRow />
       </div>
+      <CliNote />
     </Pane>
   );
+}
+
+/** the nyct command: `nyct .` in a terminal opens the repository you are in. Off until installed, as VS Code's code
+ *  command is (Actions: Install nyct command in PATH). Preview: settings.mjs's cliRow */
+function CliRow() {
+  const { cli, busy, error } = useCli();
+  const [asking, setAsking] = useState(false);
+  useEffect(() => void useCli.getState().load(), []);
+  const how = (
+    <>
+      Type <code>nyct .</code> in a terminal to open the repository you are in
+    </>
+  );
+  const label = "Command line";
+  const install = (replace = false) => void useCli.getState().install(replace);
+
+  if (busy)
+    return (
+      <Item label={label} desc="Your Mac asks for your password: /usr/local/bin belongs to the system">
+        <button type="button" className="btn" aria-busy="true" disabled>
+          <span className="spinner" aria-hidden="true" />
+          Installing…
+        </button>
+      </Item>
+    );
+  if (cli?.state === "on")
+    return (
+      <Item label={label} desc={how} under={cli.path}>
+        <button type="button" className="btn" onClick={() => void useCli.getState().remove()}>
+          Remove
+        </button>
+      </Item>
+    );
+  if (cli?.state === "taken")
+    return (
+      <Item label={label} desc={`Another program called nyct is at ${cli.path}`}>
+        <button type="button" className="btn" onClick={() => setAsking(true)}>
+          Replace…
+        </button>
+        {asking && (
+          <Ask
+            tone="danger"
+            icon="square-terminal"
+            title="Replace the other nyct?"
+            sub={`Another program called nyct is at ${cli.path}. nyct's own command takes its place, and your Mac asks for your password.`}
+            item={<Path>{cli.target ?? cli.path}</Path>}
+            go="Replace"
+            danger
+            onGo={() => {
+              setAsking(false);
+              install(true);
+            }}
+            onClose={() => setAsking(false)}
+          />
+        )}
+      </Item>
+    );
+  return (
+    <Item label={label} desc={how}>
+      <button type="button" className="btn" onClick={() => install()}>
+        <Icon name="square-terminal" />
+        {error ? "Try again" : "Install nyct command"}
+      </button>
+    </Item>
+  );
+}
+
+/** under the Tools list: why the last install failed, or what Replace does */
+function CliNote() {
+  const { cli, busy, error } = useCli();
+  if (busy) return null;
+  if (cli?.state === "taken")
+    return (
+      <p className="set-note">
+        <Icon name="info" />
+        Replace asks first, and says what the other one is.
+      </p>
+    );
+  if (error && cli?.state !== "on")
+    return (
+      <p className="set-note set-note--error">
+        <Icon name="circle-alert" />
+        Not installed: {error}.
+      </p>
+    );
+  return null;
 }
 
 function DataPane() {

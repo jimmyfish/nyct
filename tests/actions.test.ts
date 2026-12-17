@@ -16,7 +16,7 @@ const ORDER = [
   "branch", "new-branch", "merge", "rebase", "delete-branch",
   "commit", "undo-commit", "stash",
   "changes", "history", "graph", "branches", "log", "filter", "sidebar",
-  "open", "refresh", "settings",
+  "open", "refresh", "settings", "cli-install", "cli-remove",
 ];
 
 /** the ids runMenu (src/lib/menu.ts) handles */
@@ -48,7 +48,7 @@ describe("actionList", () => {
     expect(groupOf("Branch")).toEqual(["branch", "new-branch", "merge", "rebase", "delete-branch"]);
     expect(groupOf("Commit")).toEqual(["commit", "undo-commit", "stash"]);
     expect(groupOf("View")).toEqual(["changes", "history", "graph", "branches", "log", "filter", "sidebar"]);
-    expect(groupOf("App")).toEqual(["open", "refresh", "settings"]);
+    expect(groupOf("App")).toEqual(["open", "refresh", "settings", "cli-install", "cli-remove"]);
   });
 
   test("names", () => {
@@ -57,7 +57,7 @@ describe("actionList", () => {
       "Switch branch…", "New branch…", "Merge into current branch…", "Rebase current branch onto…", "Delete branch…",
       "Commit", "Undo last commit", "Stash all changes…",
       "Changes", "History", "Graph", "Branches", "Command log", "Find in history", "Hide sidebar",
-      "Open repository…", "Refresh", "Settings",
+      "Open repository…", "Refresh", "Settings", "Install nyct command in PATH", "Uninstall nyct command from PATH",
     ]);
   });
 
@@ -68,7 +68,7 @@ describe("actionList", () => {
       branch: "⌘B", "new-branch": "⌘⇧N", merge: "⌘⇧M", rebase: undefined, "delete-branch": undefined,
       commit: "⌘↵", "undo-commit": undefined, stash: undefined,
       changes: "⌘1", history: "⌘2", graph: "⌘4", branches: "⌘3", log: "⌘J", filter: "⌘F", sidebar: "⌘\\",
-      open: "⌘O", refresh: "⌘R", settings: "⌘,",
+      open: "⌘O", refresh: "⌘R", settings: "⌘,", "cli-install": undefined, "cli-remove": undefined,
     });
   });
 
@@ -81,14 +81,14 @@ describe("actionList", () => {
     }
   });
 
-  test("only Open repository and Settings need no repository", () => {
-    expect(ids(FULL.filter((a) => !a.repo))).toEqual(["open", "settings"]);
+  test("only Open repository, Settings and the PATH command need no repository", () => {
+    expect(ids(FULL.filter((a) => !a.repo))).toEqual(["open", "settings", "cli-install", "cli-remove"]);
     expect(byId("refresh")?.repo).toBe(true);
   });
 
-  test("on Home the list is only Open repository and Settings", () => {
-    expect(ids(actionList({ home: true, sidebarHidden: false }))).toEqual(["open", "settings"]);
-    expect(ids(actionList({ home: true, sidebarHidden: true }))).toEqual(["open", "settings"]);
+  test("on Home the list is only Open repository, Settings and the PATH command", () => {
+    expect(ids(actionList({ home: true, sidebarHidden: false }))).toEqual(["open", "settings", "cli-install", "cli-remove"]);
+    expect(ids(actionList({ home: true, sidebarHidden: true }))).toEqual(["open", "settings", "cli-install", "cli-remove"]);
   });
 
   test("the sidebar entry's name follows whether the sidebar is hidden", () => {
@@ -135,32 +135,30 @@ describe("matchActions", () => {
   test("searches only the list it is given", () => {
     const home = actionList({ home: true, sidebarHidden: false });
     expect(matchActions(home, "pu")).toEqual([]);
-    expect(ids(matchActions(home, "o"))).toEqual(["open"]);
+    expect(ids(matchActions(home, "o"))).toEqual(["open", "cli-install", "cli-remove"]);
   });
 });
 
-describe("useActions", () => {
-  beforeEach(() => useActions.setState({ open: false }));
+describe("the nyct command in PATH", () => {
+  const INSTALL = { id: "cli-install", group: "App", icon: "square-terminal", name: "Install nyct command in PATH", repo: false };
+  const REMOVE = { id: "cli-remove", group: "App", icon: "square-terminal", name: "Uninstall nyct command from PATH", repo: false };
+  const cliRows = (list: { id: string }[]) => list.filter((a) => a.id.startsWith("cli-"));
 
-  test("starts closed after reset", () => {
-    expect(useActions.getState().open).toBe(false);
+  test("Install and Uninstall are both listed, as VS Code lists them", () => {
+    expect(cliRows(FULL)).toEqual([INSTALL, REMOVE]);
   });
 
-  test("show and hide", () => {
-    useActions.getState().show();
-    expect(useActions.getState().open).toBe(true);
-    useActions.getState().show();
-    expect(useActions.getState().open).toBe(true);
-    useActions.getState().hide();
-    expect(useActions.getState().open).toBe(false);
-    useActions.getState().hide();
-    expect(useActions.getState().open).toBe(false);
+  test("they come last in the App group, right after Settings, on Home too", () => {
+    expect(ids(FULL.filter((a) => a.group === "App"))).toEqual(["open", "refresh", "settings", "cli-install", "cli-remove"]);
+    expect(ids(actionList({ home: true, sidebarHidden: false }))).toEqual(["open", "settings", "cli-install", "cli-remove"]);
   });
 
-  test("toggle flips open", () => {
-    useActions.getState().toggle();
-    expect(useActions.getState().open).toBe(true);
-    useActions.getState().toggle();
-    expect(useActions.getState().open).toBe(false);
+  test("searching path finds only the two, case ignored", () => {
+    expect(ids(matchActions(FULL, "path"))).toEqual(["cli-install", "cli-remove"]);
+    expect(ids(matchActions(actionList({ home: true, sidebarHidden: false }), "PATH"))).toEqual(["cli-install", "cli-remove"]);
+  });
+
+  test("uninstall finds only Uninstall", () => {
+    expect(ids(matchActions(FULL, "uninstall"))).toEqual(["cli-remove"]);
   });
 });

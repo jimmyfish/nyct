@@ -7,7 +7,7 @@ import { pruneFolds, readFolds, setFold, type FoldTree } from "../lib/folds";
 import { blockedFiles, type Blocked } from "../lib/blocked";
 import { basename } from "../lib/platform";
 import { focusGroups, groupHeadOf, moveTabs, normalizeTabs, pruneFolded } from "../lib/tabGroups";
-import type { Workspace } from "../types";
+import type { Probe, Workspace } from "../types";
 import { pickWorktree } from "./worktrees";
 import type { MenuItem, Notice, RepoState, SettingsSection, Slice, View } from "./types";
 
@@ -18,6 +18,9 @@ export type RepoActions = {
   openFolder: () => Promise<void>;
   /** opens a repository in a tab (or brings its tab forward); parent is the superproject's root for a submodule */
   openRepo: (path: string, parent?: string) => Promise<void>;
+  /** opens the repository a path lies in (the nyct command, `nyct .`): a submodule with its superproject, as a Home
+   *  click does; a path in no repository says so and shows Home */
+  openPath: (path: string) => Promise<void>;
   closeTab: (root: string) => void;
   /** every repository tab but this one */
   closeOthers: (root: string) => void;
@@ -259,6 +262,27 @@ export const repoActions: Slice<RepoActions> = (set, get) => {
 
     openRepo: async (path, parent) => {
       await openTab(path, parent, true);
+    },
+
+    openPath: async (path) => {
+      const name = basename(path.replace(/[\\/]+$/, "")) || path;
+      let probe: Probe | undefined;
+      try {
+        probe = (await api.probe([path]))[0];
+      } catch (e) {
+        get().notify({ tone: "error", text: `Couldn't read ${name}`, detail: errText(e) });
+        get().activate("home");
+        return;
+      }
+      if (!probe?.root) {
+        get().notify({ tone: "error", text: `${name} is not a repository`, detail: path });
+        get().activate("home");
+        return;
+      }
+      if (probe.parent) {
+        await get().openRepo(probe.parent);
+        await get().openRepo(probe.root, probe.parent);
+      } else await get().openRepo(probe.root);
     },
 
     closeTab: (root) => dropTabs([root]),

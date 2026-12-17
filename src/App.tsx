@@ -1,4 +1,5 @@
 import "./App.css";
+import { listen } from "@tauri-apps/api/event";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { Actions } from "./components/Actions";
 import { AddRepo } from "./components/AddRepo";
@@ -77,8 +78,9 @@ async function start(ready: () => void) {
   await st.loadSettings();
   ready();
   await st.loadWorkspace();
+  // `nyct <path>` (or NYCT_REPO): the repository that path lies in, its superproject too for a submodule
   const first = await api.initialRepo().catch(() => null);
-  if (first) await useStore.getState().openRepo(first);
+  if (first) await useStore.getState().openPath(first);
 }
 
 /** The pane for the tab's screen. Each draws its sidebar and its work area; the panel holds them and the log bar. */
@@ -162,6 +164,12 @@ export default function App() {
   useEffect(() => applyLook(settings, osDark), [settings, osDark]);
 
   useEffect(() => listenMenu(), []);
+
+  // `nyct <path>` while nyct is open: the running window opens it (a new tab, or the tab it already has)
+  useEffect(() => {
+    const off = listen<string>("open-repo", (e) => void useStore.getState().openPath(e.payload));
+    return () => void off.then((f) => f());
+  }, []);
 
   // back in the window: the repository in front is read again (an edit, a commit made in a terminal)
   useEffect(() => {

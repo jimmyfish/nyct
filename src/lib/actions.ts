@@ -9,7 +9,8 @@ export type ActionGroup = "Sync" | "Branch" | "Commit" | "View" | "App";
 export type Action = { id: string; group: ActionGroup; icon: IconName; name: string; keys?: string; repo: boolean };
 
 /** Every action, in the menu's order. On Home only the ones that work without a repository are left; the sidebar row
- *  names what it will do, so it reads Show or Hide as the sidebar is now. */
+ *  names what it will do, so it reads Show or Hide as the sidebar is now. The nyct command lists Install and Uninstall
+ *  both, as VS Code does for code: each says so when there is nothing for it to do. */
 export function actionList(opts: { home: boolean; sidebarHidden: boolean }): Action[] {
   const all: Action[] = [
     { id: "pull", group: "Sync", icon: "arrow-down", name: "Pull", keys: "⌘⌥↓", repo: true },
@@ -37,6 +38,9 @@ export function actionList(opts: { home: boolean; sidebarHidden: boolean }): Act
     // Home has nothing to refresh, so Refresh counts as a repository's action
     { id: "refresh", group: "App", icon: "refresh-cw", name: "Refresh", keys: "⌘R", repo: true },
     { id: "settings", group: "App", icon: "settings", name: "Settings", keys: "⌘,", repo: false },
+    // off until run, as VS Code's Shell Command: Install 'code' command in PATH
+    { id: "cli-install", group: "App", icon: "square-terminal", name: "Install nyct command in PATH", repo: false },
+    { id: "cli-remove", group: "App", icon: "square-terminal", name: "Uninstall nyct command from PATH", repo: false },
   ];
   return opts.home ? all.filter((a) => !a.repo) : all;
 }

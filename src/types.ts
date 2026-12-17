@@ -4,6 +4,8 @@
 import type { Folds } from "./lib/folds";
 
 export type { Change } from "./bindings/Change";
+export type { Cli } from "./bindings/Cli";
+export type { CliState } from "./bindings/CliState";
 export type { Commit } from "./bindings/Commit";
 export type { CommitDetail } from "./bindings/CommitDetail";
 export type { DataPaths } from "./bindings/DataPaths";

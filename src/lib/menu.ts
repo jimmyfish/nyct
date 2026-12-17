@@ -6,6 +6,7 @@ import { useSidebar } from "../components/RepoBar";
 import { useStore } from "../store";
 import type { View } from "../store/types";
 import { useActions } from "./actions";
+import { useCli } from "./cli";
 import { api } from "./api";
 
 /** what a menu id does; exported for the keys App handles itself */
@@ -26,6 +27,10 @@ export function runMenu(id: string) {
   }
   if (id === "settings") {
     st.openSettings();
+    return;
+  }
+  if (id === "cli-install" || id === "cli-remove") {
+    void runCli(id);
     return;
   }
   const root = st.active;
@@ -95,6 +100,45 @@ export function runMenu(id: string) {
       st.openDialog("stash");
       break;
   }
+}
+
+/** Install or Remove the nyct command, from Actions. Another program called nyct is never replaced from here:
+ *  Settings > Tools asks first and names it. */
+async function runCli(id: "cli-install" | "cli-remove") {
+  const cli = useCli.getState();
+  const notify = useStore.getState().notify;
+  if (id === "cli-remove") {
+    // listed always, as Install is: with nothing of nyct's there it says so instead of failing
+    await cli.load();
+    const now = useCli.getState().cli;
+    if (now?.state === "off") {
+      notify({ tone: "ok", text: "The nyct command isn't installed" });
+      return;
+    }
+    if (now?.state === "taken") {
+      notify({ tone: "warn", text: "The nyct command isn't installed", detail: `${now.path} belongs to another program, so it stays.` });
+      return;
+    }
+    if (await cli.remove()) notify({ tone: "ok", text: "Uninstalled the nyct command" });
+    else notify({ tone: "error", text: "Couldn't uninstall the nyct command", detail: useCli.getState().error ?? undefined });
+    return;
+  }
+  await cli.load();
+  if (useCli.getState().cli?.state === "on") {
+    notify({ tone: "ok", text: "The nyct command is already installed" });
+    return;
+  }
+  if (useCli.getState().cli?.state === "taken") {
+    useStore.getState().openSettings("tools");
+    return;
+  }
+  if (await cli.install()) {
+    notify({ tone: "ok", text: "Installed: nyct . opens the repository you are in" });
+    return;
+  }
+  // it was taken after all (found while installing): Settings says what is there and offers Replace
+  if (useCli.getState().cli?.state === "taken") useStore.getState().openSettings("tools");
+  else notify({ tone: "error", text: "Couldn't install the nyct command", detail: useCli.getState().error ?? undefined });
 }
 
 /** listens to the native menu; returns the unlisten */
