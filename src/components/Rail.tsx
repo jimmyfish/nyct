@@ -40,7 +40,7 @@ export function Rail({ root }: { root: string }) {
       {item("branches", "git-branch", "Branches and tags")}
       {item("stashes", "archive", `Stashes (${stashes})`)}
       {item("worktrees", "workflow", `Worktrees (${worktrees})`)}
-      {subs > 0 && item("submodules", "layers", `Submodules (${subs})`)}
+      {subs > 0 && item("submodules", "tree-structure", `Submodules (${subs})`)}
       <span className="rail-spacer" />
       <button type="button" className="rail-item side-toggle" aria-label={sideLabel} title={sideLabel} onClick={() => useSidebar.getState().toggle()}>
         <Icon name={sideHidden ? "panel-left-open" : "panel-left-close"} className="ico-lg" />

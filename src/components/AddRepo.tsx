@@ -146,7 +146,7 @@ function DropOverlay({ probes }: { probes: Probe[] }) {
     title = `Drop to add ${name}`;
     if (p.parent) {
       const parent = basename(norm(p.parent)) || p.parent;
-      icon = "workflow";
+      icon = "tree-structure";
       line = `${tilde(p.root)}, a submodule of ${parent}. Next: just ${name}, or ${parent}?`;
     } else line = p.inside ? `${tilde(p.root)}/${p.inside} is inside it` : tilde(p.root);
   }
@@ -494,7 +494,7 @@ function SubAsk({ item }: { item: AddItem }) {
   return (
     <Dialog
       className="ask ar"
-      icon="layers"
+      icon="tree-structure"
       title={`${item.name} is a submodule of ${parentName}`}
       sub={`Add just ${item.name}, or ${parentName}, the repository it sits in?`}
       onClose={() => st.cancelAdd()}
@@ -511,7 +511,7 @@ function SubAsk({ item }: { item: AddItem }) {
     >
       <fieldset className="ar-which">
         <legend className="visually-hidden">What to add</legend>
-        {opt("self", item.colour, "workflow", `Just ${item.name}`, `${tilde(item.root)}. Its own tab, grouped with ${parentName}’s when both are open`)}
+        {opt("self", item.colour, "tree-structure", `Just ${item.name}`, `${tilde(item.root)}. Its own tab, grouped with ${parentName}’s when both are open`)}
         {opt(
           "parent",
           colourOf(recent, parent),
@@ -590,7 +590,7 @@ function ListDialog({ items, ticked, leftOut, me }: { items: AddItem[]; ticked: 
                 )}
                 {sub && (
                   <span className="ar-item-meta ar-item-ask">
-                    <Icon name="layers" />A submodule of {parentName}. Add{" "}
+                    <Icon name="tree-structure" />A submodule of {parentName}. Add{" "}
                     {/* biome-ignore lint/a11y/useSemanticElements: an inline segmented control inside a sentence; a fieldset would break the line and bring its own border */}
                     <span className="seg ar-seg" role="group" aria-label={`What to add for ${x.name}`}>
                       <button type="button" aria-pressed={x.pick === "self"} onClick={() => void st.pickSub("self", i)}>

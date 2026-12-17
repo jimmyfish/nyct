@@ -128,7 +128,7 @@ export function Home() {
     const parent = f?.parent ?? null;
     return [
       ...(gone ? [] : [{ icon: "folder-open", label: "Open", kbd: "↩", onSelect: () => void open(root) }]),
-      ...(parent ? [{ icon: "layers", label: `Open ${nameOf(recent, parent, basename(parent) || parent)}`, onSelect: () => void showInSuperproject(root, parent) }] : []),
+      ...(parent ? [{ icon: "tree-structure", label: `Open ${nameOf(recent, parent, basename(parent) || parent)}`, onSelect: () => void showInSuperproject(root, parent) }] : []),
       ...(gone ? [{ icon: "wrench", label: "Find the folder…", onSelect: () => void st.relocateRepo(root) }] : []),
       "-",
       { icon: "file-pen-line", label: "Edit…", onSelect: () => void st.editRepo(root) },

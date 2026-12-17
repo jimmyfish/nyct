@@ -46,7 +46,7 @@ export function repoMenu(root: string, parent?: string, group?: { head: string; 
     { icon: "square-terminal", label: "Open in terminal", onSelect: () => void api.openTerminal(root).catch(fail("open the terminal")) },
     { icon: "copy", label: "Copy path", onSelect: () => copyText(root) },
     "-",
-    ...(parent ? [{ icon: "layers", label: "Show in its superproject", onSelect: () => void showInSuperproject(root, parent) }] : []),
+    ...(parent ? [{ icon: "tree-structure", label: "Show in its superproject", onSelect: () => void showInSuperproject(root, parent) }] : []),
     ...fold,
     { icon: "x", label: "Close", onSelect: () => st.closeTab(root) },
     { icon: "x", label: "Close other repositories", disabled: useStore.getState().workspace.tabs.length < 2, onSelect: () => st.closeOthers(root) },
@@ -359,7 +359,7 @@ export function Strip() {
   const busy = useStore((s) => s.busy);
   const settingsOpen = useStore((s) => s.settingsOpen !== null);
   const recent = useStore((s) => s.workspace.recent);
-  // which repositories hold submodules: their tile is the layers mark, as the preview's platform
+  // which repositories hold submodules: their tile, with no known host, is the plugs-connected mark
   const withSubs = useStore((s) => s.workspace.tabs.filter((t) => (s.repos[t.root]?.submodules?.length ?? 0) > 0).map((t) => t.root).join("\n"));
   const tabPeek = useStore((s) => s.tabPeek);
   const st = useStore.getState();
@@ -405,8 +405,8 @@ export function Strip() {
   const tops = units.flatMap((u) => (u.kind === "group" ? [u.head.root] : !u.tab.parent ? [u.tab.root] : []));
   const hosts = useHostLogos(tops);
 
-  // a submodule's tile is the workflow mark (the owner's pick); any other's, open or the chip, the logo of its host
-  // (GitHub, GitLab and the rest, from its main remote), else the layers mark when it holds submodules, else the folder
+  // a submodule's tile is the tree-structure mark (the owner's pick); any other's, open or the chip, the logo of its host
+  // (GitHub, GitLab and the rest, from its main remote), else the plugs-connected mark when it holds submodules, else the folder
   const icon = (t: TabEntry, kind: Kind) =>
     repoIcon({ sub: kind !== "head" && !!t.parent, remote: hosts.get(t.root), holder: kind === "head" || holders.has(t.root) });
   // the name the owner gave it, else its folder's

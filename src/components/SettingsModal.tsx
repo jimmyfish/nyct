@@ -32,7 +32,7 @@ const GLOBAL_NAV: NavItem[] = [
   { key: "appearance", icon: "type", label: "Appearance" },
   { key: "commits", icon: "git-commit-horizontal", label: "Commits" },
   { key: "sync", icon: "arrow-up-down", label: "Pull and push" },
-  { key: "submodules", icon: "layers", label: "Submodules" },
+  { key: "submodules", icon: "tree-structure", label: "Submodules" },
   { key: "accounts", icon: "key-round", label: "Accounts" },
   { key: "tools", icon: "wrench", label: "Tools" },
   { key: "data", icon: "hard-drive", label: "Data on this Mac" },

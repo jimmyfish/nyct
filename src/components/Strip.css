@@ -142,7 +142,7 @@
     var(--color-paper) 10px
   );
 }
-/* the chip: the superproject's name on its colour, its layers mark bare, no × (as Chrome's group label). It closes
+/* the chip: the superproject's name on its colour, its tile's mark bare, no × (as Chrome's group label). It closes
  * from its right-click menu, or a middle click, like any tab */
 .ptab-group > .ptab[data-head]:not([aria-current="page"]) {
   height: 24px;

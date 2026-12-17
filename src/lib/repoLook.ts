@@ -42,9 +42,9 @@ export function tint(n: number): CSSProperties {
   return { "--fg": `var(--proj-${n}-fg)`, "--bg": `var(--proj-${n}-bg)` } as CSSProperties;
 }
 
-/** a submodule draws "workflow"; any other repository its main remote's host logo, else "layers" when it holds
+/** a submodule draws "tree-structure"; any other repository its main remote's host logo, else "plugs-connected" when it holds
  *  submodules, else "folder-git-2" */
 export function repoIcon(o: { sub: boolean; remote?: string | null; holder?: boolean }): IconName {
-  if (o.sub) return "workflow";
-  return (o.remote ? hostLogo(o.remote) : null) ?? (o.holder ? "layers" : "folder-git-2");
+  if (o.sub) return "tree-structure";
+  return (o.remote ? hostLogo(o.remote) : null) ?? (o.holder ? "plugs-connected" : "folder-git-2");
 }

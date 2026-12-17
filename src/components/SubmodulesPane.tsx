@@ -202,7 +202,7 @@ export function SubmodulesPane({ root }: { root: string }) {
             <Icon name="refresh-cw" />
           </button>
           <button type="button" className="btn btn--quiet side-btn" aria-haspopup="menu" disabled={!list.length} onClick={(e) => ctxBelow(e.currentTarget, allItems)}>
-            <Icon name="layers" />
+            <Icon name="tree-structure" />
             All {list.length}
             <Icon name="chevron-down" />
           </button>
@@ -542,7 +542,7 @@ function SubDetail({ root, name, x, warnUnpushed, onRecord, onOpen }: { root: st
             <h3 className="sec-h">What recording does</h3>
             <ul className="forecast">
               <li>
-                <Icon name="layers" />
+                <Icon name="tree-structure" />
                 <span>
                   {name}'s next commit points {x.path} at {head}
                   {x.recorded ? `, not ${rec}` : ""}
